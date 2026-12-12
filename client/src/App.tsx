@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BarChart3, BookOpen, Map as MapIcon, Route as RouteIcon, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, Database, Map as MapIcon, Route as RouteIcon, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react';
 import { DataProvider, useData } from './lib/data';
 import { formatPct } from './lib/format';
 import { hrefFor, useRoute, type View } from './lib/route';
@@ -10,6 +10,7 @@ const views: Record<View, ReturnType<typeof lazy>> = {
   scorecard: lazy(() => import('./views/ScorecardView')),
   planner: lazy(() => import('./views/PlannerView')),
   corridors: lazy(() => import('./views/CorridorsView')),
+  data: lazy(() => import('./views/DataView')),
   method: lazy(() => import('./views/MethodView')),
 };
 
@@ -18,6 +19,7 @@ const NAV: { view: View; label: string; Icon: LucideIcon }[] = [
   { view: 'scorecard', label: 'Scorecard', Icon: BarChart3 },
   { view: 'planner', label: 'Planner', Icon: SlidersHorizontal },
   { view: 'corridors', label: 'Corridors', Icon: RouteIcon },
+  { view: 'data', label: 'Data', Icon: Database },
   { view: 'method', label: 'Method', Icon: BookOpen },
 ];
 

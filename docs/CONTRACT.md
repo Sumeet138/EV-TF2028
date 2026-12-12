@@ -30,7 +30,13 @@ Run everything: `uv run --no-project --with pandas --with pyarrow --with openpyx
 | `corridors.json` | `Corridor[]` |
 | `sites.json` | `Site[]` |
 | `scenarios.json` | `Scenarios` |
-| `meta.json` | `Meta` |
+| `meta.json` | `Meta` (`integration` holds charger listings, merged stations and snapshot dates per source, for the Data page) |
+
+## API
+
+`server/src/index.ts` serves read-only JSON under `/api`: `health`, `national`, `states`, `states/:name`, `districts` (`?state=`, `?band=`), `districts/:id`, `chargers` (`?state=`, `?districtId=`), `corridors`, `sites` (`?districtId=`), `meta`.
+
+`/api/chargers` and the Data page CSV serve the same `ChargerRecord` rows (built in `client/src/lib/chargerRecords.ts` and mirrored in the server). They never carry station names, phone numbers or contacts.
 
 ## Honesty rules
 
@@ -42,7 +48,7 @@ Run everything: `uv run --no-project --with pandas --with pyarrow --with openpyx
 ## App
 
 - React 19, Vite 8, TypeScript. `maplibre-gl` for the map. `lucide-react` for icons. Charts are plain SVG in React, no chart library.
-- Routes are hash based, handled in `client/src/App.tsx`: `#/map`, `#/scorecard`, `#/planner`, `#/corridors`, `#/method`. A `?d=<DistrictId>` or `?s=<State>` param carries the selection between views.
+- Routes are hash based, handled in `client/src/App.tsx`: `#/map`, `#/scorecard`, `#/planner`, `#/corridors`, `#/data`, `#/method`. A `?d=<DistrictId>` or `?s=<State>` param carries the selection between views.
 - Data loads through `useData()` in `client/src/lib/data.tsx`. Views never fetch directly.
 - All formatting goes through `client/src/lib/format.ts`.
 - Styling is plain CSS with the tokens in `client/src/styles/tokens.css`. Each view owns one CSS file beside it. See `DESIGN.md`.

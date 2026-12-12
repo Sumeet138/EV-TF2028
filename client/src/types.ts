@@ -125,6 +125,36 @@ export interface Meta {
   assumptions: Assumption[];
   norms: { urbanSpacingKm: number; highwaySpacingKm: number; source: string };
   validation: { check: string; result: string; pass: boolean }[];
+  /** How raw charger listings became the published stations. Shown on the Data page. */
+  integration?: Integration;
+}
+
+export interface Integration {
+  listingsRaw: number; // Point listings across all charger sources
+  listingsInIndia: number; // After dropping points outside India
+  stations: number; // After dedupe; equals chargers.json rows
+  rule: string;
+  sources: {
+    name: string; // Label used in chargers.json sources
+    listings: number; // Raw listings from this source
+    stations: number; // Merged stations this source appears in
+    primary: number; // Stations whose name and position come from this source
+    snapshot: string; // YYYY-MM or YYYY-MM-DD
+    url: string;
+  }[];
+  pending: { name: string; rows: number; snapshot: string; reason: string }[];
+}
+
+/** One charger as served by GET /api/chargers and the Data page download. No names or contacts. */
+export interface ChargerRecord {
+  id: string; // "ch00001", matches data/processed/chargers_clean.csv
+  lat: number;
+  lon: number;
+  source: string; // Source that supplied the position
+  operator: string; // Network operator when the source is the operator's own map, else ""
+  districtId: DistrictId;
+  district: string;
+  state: string;
 }
 
 export type ScenarioKey = 'low' | 'base' | 'high';

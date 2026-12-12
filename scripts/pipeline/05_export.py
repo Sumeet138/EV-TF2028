@@ -150,6 +150,39 @@ chargers = {"sources": SRC, "rows": [[round(r.lat, 5), round(r.lon, 5), int(r.si
                                      for r in chg.itertuples()]}
 
 
+# ---------- integration summary (Data page): listings per source, merged stations, snapshot dates ----------
+# Snapshot dates: "fetched" stamps inside the raw files (Ola, ChargeMOD, Relux, Zeon), the Overpass timestamp (OSM),
+# the commit that added the Tata Power, Statiq and OCM exports (2026-10-29), and the BEE file name (Dec 2024).
+INTEG = [  # label in chargers.json, data.csv source prefixes, snapshot, url
+    ("Tata Power", ["Tata Power EZ Charge map"], "2026-10-29", "https://ezcharge.tatapower.com/evselfcare"),
+    ("Statiq", ["Statiq map"], "2026-10-29", "https://www.statiq.in/ev-charging-station"),
+    ("BEE", ["BEE EV Yatra snapshot Dec 2024"], "2024-12", "https://evyatra.beeindia.gov.in"),
+    ("OCM", ["Open Charge Map"], "2026-10-29", "https://openchargemap.org"),
+    ("Operators", ["Ola locator", "ChargeMOD locator", "Relux locator"], "2026-10-30", ""),
+    ("OSM", ["OpenStreetMap"], "2026-10-29", "https://www.openstreetmap.org"),
+]
+assert [x[0] for x in INTEG] == SRC
+pts = data[(data.layer == "charger") & (data.level == "point")]
+touched = chg.sources.str.split("|").explode().value_counts()
+primary = chg.si.value_counts()
+integration = {
+    "listingsRaw": int(len(pts)),
+    "listingsInIndia": int(chg.listings.sum()),
+    "stations": found,
+    "rule": "Two listings are the same station when they are within 30 m, or within 100 m and their names match "
+            "(one name's words contain the other's, or name similarity of 0.6 or more). Linked listings merge into one station; "
+            "its name and position come from the first source in the order Tata Power, Statiq, BEE, OCM, operator locators, OSM.",
+    "sources": [{"name": n, "listings": int(pts.source.isin(src).sum()), "stations": int(touched.get(n, 0)),
+                 "primary": int(primary.get(i, 0)), "snapshot": snap, "url": url}
+                for i, (n, src, snap, url) in enumerate(INTEG)],
+    "pending": [{"name": "Zeon locator", "rows": int(((data.layer == "charger_pending") & (data.source == "Zeon locator")).sum()),
+                 "snapshot": "2026-10-30",
+                 "reason": "Collected after the Round 1 figures were fixed. Held back until it is merged, so the published counts stay stable."}],
+}
+assert sum(s["primary"] for s in integration["sources"]) == found
+assert integration["listingsInIndia"] <= integration["listingsRaw"]
+
+
 def kv(tags):
     v = [float(x) for x in re.split(r"[;,]", tags.get("voltage", "")) if re.fullmatch(r"\s*\d+(\.\d+)?\s*", x)]
     return round(max(v) / 1000, 1) if v else None
@@ -186,6 +219,8 @@ sources = [
     {"name": "OpenStreetMap (amenity=charging_station)", "layer": "Chargers", "rows": cnt(source="OpenStreetMap", layer="charger"), "licence": "ODbL", "url": "https://www.openstreetmap.org"},
     {"name": "BEE EV Yatra snapshot, Dec 2024", "layer": "Chargers", "rows": cnt(source="BEE EV Yatra snapshot Dec 2024"), "licence": "Unclear: public GitHub copy, no licence", "url": "https://evyatra.beeindia.gov.in"},
     {"name": "Open Charge Map", "layer": "Chargers", "rows": cnt(source="Open Charge Map"), "licence": "CC BY 4.0 (contributor data)", "url": "https://openchargemap.org"},
+    {"name": "Ola, ChargeMOD and Relux locators", "layer": "Chargers", "rows": cnt(layer="charger", source="Ola locator") + cnt(layer="charger", source="ChargeMOD locator") + cnt(layer="charger", source="Relux locator"), "licence": "Scraped from public sites", "url": ""},
+    {"name": "Zeon locator (pending, not in the counts)", "layer": "Chargers", "rows": cnt(layer="charger_pending", source="Zeon locator"), "licence": "Scraped from public site", "url": ""},
     {"name": "Parliament replies and PIB", "layer": "Official state charger counts", "rows": cnt(layer="charger_official"), "licence": "Govt document", "url": "https://sansad.in"},
     {"name": "India Data Portal VAHAN", "layer": "EV registrations by RTO, 2022-2026", "rows": cnt(layer="ev_registrations_rto"), "licence": "ODC-BY", "url": "https://indiadataportal.com"},
     {"name": "PM GatiShakti MoRTH National Highways", "layer": "Road geometry (June 2022)", "rows": 10317, "licence": "Govt open data", "url": "https://indiadataportal.com"},
@@ -215,10 +250,17 @@ checks = [
     ("Forecast chargers required never falls 2027 to 2035", all(x["forecast"]["2027"]["chargersRequired"] <= x["forecast"]["2035"]["chargersRequired"] for x in districts), "all districts"),
     ("Gap band is 1-5 and consistent with score order", all(1 <= x["gapBand"] <= 5 for x in districts)
      and max(x["gapScore"] for x in districts if x["gapBand"] == 1) <= min(x["gapScore"] for x in districts if x["gapBand"] == 5), "bands 1-5"),
+    ("Charger listings merge into the published stations", integration["stations"] == len(chargers["rows"]) < integration["listingsInIndia"],
+     f"{integration['listingsInIndia']:,} listings in India -> {integration['stations']:,} stations"),
     ("Polygon file under 2 MB", (DEST / "districts.geojson").stat().st_size < MAX_GEO, f"{(DEST / 'districts.geojson').stat().st_size / 2**20:.2f} MB, tolerance {tol:.3f} deg"),
 ]
+assump.append({"id": "charger-snapshots", "label": "Charger source snapshot dates",
+               "value": "; ".join(f"{x['name']} {x['snapshot']}" for x in integration["sources"]) + f"; Zeon {integration['pending'][0]['snapshot']}",
+               "source": "Fetch stamps in the raw files (Ola, ChargeMOD, Relux, Zeon), the Overpass timestamp (OSM), the BEE file name (Dec 2024), "
+                         "and the date of the commit that added the Tata Power, Statiq and OCM exports (no stamp in those files)",
+               "kind": "assumed"})
 meta = {"generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sources": sources, "assumptions": assump, "norms": norms,
-        "validation": [{"check": c, "result": r, "pass": bool(p)} for c, p, r in checks]}
+        "integration": integration, "validation": [{"check": c, "result": r, "pass": bool(p)} for c, p, r in checks]}
 
 # ---------- write + final asserts ----------
 sizes = {n: write(n, o) for n, o in [("districts.json", districts), ("states.json", states), ("national.json", national),

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export type View = 'map' | 'scorecard' | 'planner' | 'corridors' | 'method';
-export const VIEWS: View[] = ['map', 'scorecard', 'planner', 'corridors', 'method'];
+export type View = 'map' | 'scorecard' | 'planner' | 'corridors' | 'data' | 'method';
+export const VIEWS: View[] = ['map', 'scorecard', 'planner', 'corridors', 'data', 'method'];
 
 export interface Route {
   view: View;

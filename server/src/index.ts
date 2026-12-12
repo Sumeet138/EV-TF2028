@@ -22,6 +22,21 @@ const sites = load<any[]>('sites.json');
 const meta = load<any>('meta.json');
 const districtById = new Map(districts.map((d) => [d.id, d]));
 
+// Privacy-safe charger rows: same fields and order as the Data page download (client/src/lib/chargerRecords.ts).
+// Station names are not served: some hold phone numbers or a person's name.
+const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
+const chargersFile = load<{ sources: string[]; rows: [number, number, number, string, number][] }>('chargers.json');
+const chargerRecords = chargersFile.rows.map(([lat, lon, si, , di], i) => {
+  const source = chargersFile.sources[si];
+  const d = districts[di];
+  return {
+    id: `ch${String(i + 1).padStart(5, '0')}`,
+    lat, lon, source,
+    operator: OPERATOR_SOURCES.has(source) ? source : '',
+    districtId: d.id, district: d.name, state: d.state,
+  };
+});
+
 const app = express();
 app.disable('x-powered-by');
 app.use(
@@ -66,6 +81,13 @@ api.get('/districts/:id', (req, res) => {
   const d = districtById.get(req.params.id);
   if (!d) return notFound(res, `District "${req.params.id}"`);
   res.json({ ...d, sites: sites.filter((s) => s.districtId === d.id) });
+});
+api.get('/chargers', (req, res) => {
+  const { state, districtId } = req.query;
+  let out = chargerRecords;
+  if (typeof state === 'string') out = out.filter((c) => c.state.toLowerCase() === state.toLowerCase());
+  if (typeof districtId === 'string') out = out.filter((c) => c.districtId === districtId);
+  res.json(out);
 });
 api.get('/corridors', (_req, res) => res.json(corridors));
 api.get('/sites', (req, res) => {
