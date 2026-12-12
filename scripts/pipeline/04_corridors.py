@@ -157,7 +157,7 @@ for nh, path, states, st, length in pick:
     ]
     segs = sorted(segs, key=lambda s: -s["km"])[:12]
     simp = np.asarray(LineString(path).simplify(0.002).coords)  # ~200 m; length is computed from the full path
-    dense[f"nh-{nh}"] = sm
+    dense[f"nh-{nh}"] = samp  # lon/lat samples; callers project with to_m (storing sm here projected twice)
     corridors.append({
         "id": f"nh-{nh}", "name": f"NH {nh}",
         "path": [[round(float(x), 3), round(float(y), 3)] for x, y in simp],
