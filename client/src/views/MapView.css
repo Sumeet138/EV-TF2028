@@ -55,3 +55,49 @@
 .sw-5 { background: var(--gap-5); }
 
 .map-loading { position: absolute; top: var(--sp-4); left: 50%; transform: translateX(-50%); margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-control); font-weight: 500; }
+
+/* District names: DOM text over the canvas, no font tiles needed */
+.map-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.map-labels span {
+  position: absolute; left: 0; top: 0; white-space: nowrap; font-size: var(--fs-12); font-weight: 600; color: var(--ink);
+  text-shadow: 0 0 2px var(--white), 0 0 2px var(--white), 0 0 3px var(--white);
+}
+
+/* Bivariate legend */
+.biv { display: grid; grid-template-columns: 64px 1fr; gap: var(--sp-3); align-items: center; margin: var(--sp-2) 0; }
+.biv-grid { display: grid; grid-template-columns: repeat(3, 1fr); width: 64px; height: 64px; }
+.map-legend .biv-grid i { width: auto; height: auto; border-radius: 0; }
+.biv-axes { margin: 0; display: grid; gap: var(--sp-1); font-size: var(--fs-12); color: var(--ink-soft); line-height: 1.3; }
+.map-legend .biv-names { gap: var(--sp-1); }
+.map-legend .biv-names li { display: block; line-height: 1.35; }
+.map-legend .biv-names i { display: inline-block; width: 10px; height: 10px; margin-right: var(--sp-1); vertical-align: -1px; }
+.map-legend details summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.map-legend details p { margin: var(--sp-1) 0 0; }
+
+/* Point layer legend */
+.map-overlay-legend { list-style: none; margin: var(--sp-2) 0 0; padding: var(--sp-2) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--sp-2); }
+.map-overlay-legend li { display: grid; gap: 2px; }
+.map-overlay-legend span { display: flex; align-items: center; gap: var(--sp-2); }
+.map-legend .map-overlay-legend i.dot { width: 10px; height: 10px; border-radius: 50%; }
+.map-legend .map-overlay-legend i.dot.sm { width: 7px; height: 7px; }
+.map-legend .map-overlay-legend i.dot.ring { box-shadow: 0 0 0 1.5px var(--ink); }
+.map-legend .map-overlay-legend i.line { width: 18px; height: 2px; border-radius: 0; }
+.map-legend .map-overlay-legend i.line.thick { height: 4px; }
+.src-keys { flex-wrap: wrap; gap: 2px var(--sp-2) !important; font-size: var(--fs-12); color: var(--ink-soft); }
+.src-keys span { gap: var(--sp-1) !important; }
+.map-warn { color: var(--rani); }
+
+/* Clicked point (site or charger) */
+.map-point {
+  position: absolute; top: var(--sp-3); right: 56px; width: 280px; padding: var(--sp-3); z-index: 4;
+  background: var(--white); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); color: var(--ink); font-size: var(--fs-13);
+}
+.map-point h3 { margin: 0 var(--sp-5) var(--sp-1) 0; font-family: var(--font-display); font-size: var(--fs-16); }
+.map-point p { margin: 0 0 var(--sp-1); }
+.map-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-13); }
+.map-links a { color: var(--ink); display: inline-flex; align-items: center; gap: 4px; }
+.map-point .map-links { margin-bottom: 0; }
+@media (max-width: 900px) { .map-point { left: var(--sp-3); right: var(--sp-3); width: auto; top: auto; bottom: 64%; } }
+.map-legend { max-height: calc(100% - 40px); overflow-y: auto; overflow-x: hidden; width: 260px; box-sizing: border-box; overscroll-behavior: contain; }
+.map-tip { max-width: 340px; line-height: 1.4; }
+.map-controls, .map-legend { z-index: 2; } /* above district labels */

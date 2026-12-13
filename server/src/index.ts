@@ -9,7 +9,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.resolve(here, '../../client/public/data');
 const DIST = path.resolve(here, '../../client/dist');
 const PORT = Number(process.env.PORT) || 5000;
-const TILES = 'https://tiles.openfreemap.org';
+// Basemap tiles: Esri Light Gray (default) and Esri World Imagery (satellite toggle), both keyless.
+const TILES = ['https://server.arcgisonline.com'];
 
 // Loaded once at startup; a missing file stops the server with the file name.
 const load = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')) as T;
@@ -46,9 +47,9 @@ app.use(
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"], // MapLibre sets inline styles
-        imgSrc: ["'self'", 'data:', 'blob:', TILES],
+        imgSrc: ["'self'", 'data:', 'blob:', ...TILES],
         fontSrc: ["'self'", 'data:'],
-        connectSrc: ["'self'", TILES],
+        connectSrc: ["'self'", ...TILES],
         workerSrc: ["'self'", 'blob:'], // MapLibre workers
         childSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],

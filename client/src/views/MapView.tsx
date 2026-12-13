@@ -2,23 +2,37 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MLMap, ExpressionSpecification, MapLayerMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { X } from 'lucide-react';
+import { ExternalLink, X } from 'lucide-react';
 import { useData, useChargers, useSubstations } from '../lib/data';
 import { setParams, useRoute, hrefFor } from '../lib/route';
-import { formatIN, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { bivariateBreaks, bivariateClass, bivariateMeaning, chargersPer1000, describeDistrict, type BivBreaks, type BivClass } from '../lib/bivariate';
+import { googleMapsUrl, streetViewUrl } from '../lib/mapLinks';
 import { Select, Milestone, ModelledTag } from '../ui';
-import type { District, GapBand } from '../types';
+import type { District, GapBand, Site } from '../types';
 import './MapView.css';
 
-type Mode = 'gap' | 'evpc';
-type Overlay = 'chargers' | 'substations' | 'corridors' | 'sites' | 'streets';
-const OVERLAYS: [Overlay, string][] = [
-  ['chargers', 'Chargers'], ['substations', 'Substations'], ['corridors', 'Corridors'],
-  ['sites', 'Candidate sites'], ['streets', 'Streets'],
-];
+type Mode = 'biv' | 'gap' | 'evpc';
+type Basemap = 'light' | 'satellite' | 'none';
+type Overlay = 'chargers' | 'substations' | 'corridors' | 'sites';
+const MODES: [Mode, string][] = [['biv', 'EVs and chargers'], ['gap', 'Gap score'], ['evpc', 'EVs per charger']];
+const BASEMAPS: [Basemap, string][] = [['light', 'Streets'], ['satellite', 'Satellite'], ['none', 'None']];
+const OVERLAYS: [Overlay, string][] = [['chargers', 'Chargers'], ['substations', 'Substations'], ['corridors', 'Corridors'], ['sites', 'Candidate sites']];
 const EVPC_STEPS = [50, 100, 200, 400]; // EVs per charger break points for the alternate layer
+const LABEL_ZOOM = 6; // district names appear from here
+const FILL_OPACITY: Record<Basemap, number> = { none: 1, light: 0.62, satellite: 0.4 };
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const SRC_COLORS = ['--indigo-dye', '--parrot', '--peacock-700', '--sindoor', '--marigold', '--rani'];
+const TYPE_LABEL: Record<Site['chargerType'], string> = { ac: 'AC', dc30: 'DC 30 kW', dc60: 'DC 60 kW', dc120: 'DC 120 kW' };
+const BIV = [0, 1, 2].flatMap((e) => [0, 1, 2].map((c) => `${e}-${c}`));
+
+// Keyless tiles. CARTO now watermarks keyless requests ("API KEY REQUIRED"), so the light map is Esri Light Gray.
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const ESRI_GRAY = 'Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community';
+const BASEMAP_SOURCES = {
+  'bm-light': { type: 'raster', tileSize: 256, maxzoom: 16, tiles: [`${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`], attribution: `Tiles © ${ESRI_GRAY}` },
+  'bm-satellite': { type: 'raster', tileSize: 256, maxzoom: 18, tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community' },
+} as const;
 
 function bounds(geom: unknown): [number, number, number, number] {
   const b: [number, number, number, number] = [180, 90, -180, -90];
@@ -42,6 +56,17 @@ function hatch(): ImageData {
   return g.getImageData(0, 0, 8, 8);
 }
 
+/** A point the user clicked: a site or a charger, shown with map links. */
+interface PointInfo { title: string; lines: string[]; lat: number; lon: number }
+
+function MapLinks({ lat, lon }: { lat: number; lon: number }) {
+  return (
+    <p className="map-links">
+      <a href={googleMapsUrl(lat, lon)} target="_blank" rel="noreferrer">Open in Google Maps <ExternalLink aria-hidden="true" size={12} /></a>
+      <a href={streetViewUrl(lat, lon)} target="_blank" rel="noreferrer">Street View <ExternalLink aria-hidden="true" size={12} /></a>
+    </p>
+  );
+}
 
 export default function MapView() {
   const data = useData();
@@ -49,24 +74,32 @@ export default function MapView() {
   const { districts, districtById, geo, national, states } = data;
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MLMap | null>(null);
-  const [mode, setMode] = useState<Mode>('gap');
-  const [on, setOn] = useState<Record<Overlay, boolean>>({ chargers: false, substations: false, corridors: false, sites: false, streets: false });
+  const [mode, setMode] = useState<Mode>('biv');
+  const [basemap, setBasemap] = useState<Basemap>(() => (navigator.onLine === false ? 'none' : 'light'));
+  const [tilesFailed, setTilesFailed] = useState(false);
+  const [on, setOn] = useState<Record<Overlay, boolean>>({ chargers: false, substations: false, corridors: false, sites: false });
   const [stateF, setStateF] = useState('');
   const [query, setQuery] = useState('');
   const [painted, setPainted] = useState(false);
   const [tip, setTip] = useState<{ x: number; y: number; d: District } | null>(null);
+  const [point, setPoint] = useState<PointInfo | null>(null);
   const selected = route.d ? districtById.get(route.d) ?? null : null;
   const autoPicked = useRef<string | null>(null); // the seeded worst district keeps the national view
-  const selRef = useRef(route.d);
-  selRef.current = route.d;
+
+  const breaks: BivBreaks = useMemo(() => ({
+    evs: bivariateBreaks(districts.map((d) => d.evs)),
+    chargers: bivariateBreaks(districts.map(chargersPer1000)),
+  }), [districts]);
+  const bivOf = (d: District): BivClass => bivariateClass(d.evs, chargersPer1000(d), breaks);
 
   const fc = useMemo(() => ({
     ...geo,
     features: geo.features.map((f) => {
       const d = districtById.get(f.properties.id);
-      return { ...f, properties: { id: f.properties.id, state: d?.state ?? '', band: !d || isUnscored(d) ? 0 : d.gapBand, evpc: d?.evsPerCharger ?? -1 } };
+      const c = d ? bivariateClass(d.evs, chargersPer1000(d), breaks) : null;
+      return { ...f, properties: { id: f.properties.id, state: d?.state ?? '', band: !d || isUnscored(d) ? 0 : d.gapBand, evpc: d?.evsPerCharger ?? -1, biv: c ? `${c.ev}-${c.ch}` : '' } };
     }),
-  }), [geo, districtById]);
+  }), [geo, districtById, breaks]);
   const geomById = useMemo(() => new Map(geo.features.map((f) => [f.properties.id, f.geometry])), [geo]);
 
   const unscored = selected ? isUnscored(selected) : false;
@@ -83,17 +116,31 @@ export default function MapView() {
       container: el.current!,
       style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': css('--chalk') } }] },
       bounds: [68, 6, 98, 36.5], fitBoundsOptions: { padding: 20 }, attributionControl: { compact: true },
-      minZoom: 2.5, maxZoom: 14,
+      minZoom: 2.5, maxZoom: 16,
     });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    // Basemap fallback: if tiles keep failing before any arrives, drop to the blank style.
+    let tileErrors = 0, tileLoaded = false;
+    m.on('error', (e) => {
+      const id = (e as { sourceId?: string }).sourceId;
+      if (!id?.startsWith('bm-') || tileLoaded) return;
+      if (++tileErrors >= 4) { setBasemap('none'); setTilesFailed(true); }
+    });
+    m.on('data', (e) => {
+      if ((e as { sourceId?: string; tile?: unknown }).tile && (e as { sourceId?: string }).sourceId?.startsWith('bm-')) tileLoaded = true;
+    });
     m.on('load', () => {
       m.addImage('hatch', hatch());
+      for (const [id, src] of Object.entries(BASEMAP_SOURCES)) m.addSource(id, src as never);
+      for (const id of ['bm-light', 'bm-satellite']) m.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' } });
       m.addSource('districts', { type: 'geojson', data: fc as never, promoteId: 'id' });
       m.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', paint: { 'fill-color': css('--gap-none'), 'fill-opacity': 1 } });
       m.addLayer({ id: 'district-hatch', type: 'fill', source: 'districts', filter: ['==', ['get', 'band'], 0], paint: { 'fill-pattern': 'hatch' } });
-      m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': css('--white'), 'line-width': 0.4 } });
+      m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': css('--white'), 'line-width': 0.5 } });
       m.addLayer({ id: 'district-sel', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': css('--ink'), 'line-width': 2.5 } });
+      const pointLayers = () => ['sites', 'ch-pt', 'ch-cluster'].filter((l) => m.getLayer(l));
       m.on('click', 'district-fill', (e: MapLayerMouseEvent) => {
+        if (pointLayers().length && m.queryRenderedFeatures(e.point, { layers: pointLayers() }).length) return; // a point was clicked
         const id = e.features?.[0]?.properties?.id as string | undefined;
         if (id) setParams({ d: id });
       });
@@ -104,6 +151,7 @@ export default function MapView() {
         setTip(d ? { x: e.point.x, y: e.point.y, d } : null);
       });
       m.on('mouseleave', 'district-fill', () => { m.getCanvas().style.cursor = ''; setTip(null); });
+      m.on('movestart', () => setTip(null)); // wheel zoom moves the map under a still cursor
       setMap(m);
       m.once('idle', () => setPainted(true));
     });
@@ -111,18 +159,28 @@ export default function MapView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // base layer mode + state dim + streets opacity
+  // basemap visibility
+  useEffect(() => {
+    if (!map) return;
+    map.setLayoutProperty('bm-light', 'visibility', basemap === 'light' ? 'visible' : 'none');
+    map.setLayoutProperty('bm-satellite', 'visibility', basemap === 'satellite' ? 'visible' : 'none');
+  }, [map, basemap]);
+
+  // fill colour by mode, state dim, opacity over the basemap
   useEffect(() => {
     if (!map) return;
     const g = [1, 2, 3, 4, 5].flatMap((b) => [b, css(`--gap-${b}`)]);
-    const color: ExpressionSpecification = mode === 'gap'
-      ? ['match', ['get', 'band'], ...g, css('--gap-none')] as never
-      : ['step', ['get', 'evpc'], css('--gap-none'), 0, css('--gap-1'), EVPC_STEPS[0], css('--gap-2'), EVPC_STEPS[1], css('--gap-3'), EVPC_STEPS[2], css('--gap-4'), EVPC_STEPS[3], css('--gap-5')] as never;
+    const color: ExpressionSpecification = mode === 'biv'
+      ? ['match', ['get', 'biv'], ...BIV.flatMap((k) => [k, css(`--biv-${k}`)]), css('--gap-none')] as never
+      : mode === 'gap'
+        ? ['match', ['get', 'band'], ...g, css('--gap-none')] as never
+        : ['step', ['get', 'evpc'], css('--gap-none'), 0, css('--gap-1'), EVPC_STEPS[0], css('--gap-2'), EVPC_STEPS[1], css('--gap-3'), EVPC_STEPS[2], css('--gap-4'), EVPC_STEPS[3], css('--gap-5')] as never;
     map.setPaintProperty('district-fill', 'fill-color', color);
-    map.setFilter('district-hatch', mode === 'gap' ? ['==', ['get', 'band'], 0] : ['<', ['get', 'evpc'], 0]);
-    const base = on.streets ? 0.55 : 1;
-    map.setPaintProperty('district-fill', 'fill-opacity', stateF ? ['case', ['==', ['get', 'state'], stateF], base, 0.2] : base);
-  }, [map, mode, stateF, on.streets]);
+    map.setFilter('district-hatch', mode === 'gap' ? ['==', ['get', 'band'], 0] : mode === 'evpc' ? ['<', ['get', 'evpc'], 0] : ['==', ['get', 'biv'], '']);
+    const base = FILL_OPACITY[basemap];
+    map.setPaintProperty('district-fill', 'fill-opacity', stateF ? ['case', ['==', ['get', 'state'], stateF], base, Math.min(base, 0.2)] : base);
+    map.setPaintProperty('district-line', 'line-color', css(basemap === 'satellite' ? '--marigold' : '--white'));
+  }, [map, mode, stateF, basemap]);
 
   // selection highlight, fit, restore from URL
   useEffect(() => {
@@ -159,12 +217,14 @@ export default function MapView() {
   };
   const stateOpts = [{ value: '', label: 'All states' }, ...states.map((s) => ({ value: s.name, label: s.name }))];
   const distOpts = [{ value: '', label: 'Choose a district' }, ...inState.map((d) => ({ value: d.id, label: stateF ? d.name : label(d) }))];
+  const selClass = selected ? bivOf(selected) : null;
 
   return (
     <div className="mapview">
-      <div ref={el} className="map-canvas" aria-label="Map of India by district charging gap" />
+      <div ref={el} className="map-canvas" aria-label="Map of India by district: EVs against chargers" />
       {!painted && <p className="map-loading" role="status">Drawing 735 districts</p>}
-      {map && <Overlays map={map} on={on} />}
+      {map && <DistrictLabels map={map} districts={districts} />}
+      {map && <Overlays map={map} on={on} onPoint={setPoint} />}
 
       <div className="map-controls">
         <Select label="State" value={stateF} options={stateOpts} onChange={chooseState} />
@@ -176,10 +236,19 @@ export default function MapView() {
           <datalist id="map-districts">{inState.map((d) => <option key={d.id} value={label(d)} />)}</datalist>
         </div>
         <fieldset className="map-layers">
-          <legend>Layers</legend>
-          {([['gap', 'Gap score'], ['evpc', 'EVs per charger']] as [Mode, string][]).map(([k, l]) => (
+          <legend>Colour districts by</legend>
+          {MODES.map(([k, l]) => (
             <label key={k}><input type="radio" name="mode" checked={mode === k} onChange={() => setMode(k)} />{l}</label>
           ))}
+        </fieldset>
+        <fieldset className="map-layers">
+          <legend>Background</legend>
+          {BASEMAPS.map(([k, l]) => (
+            <label key={k}><input type="radio" name="basemap" checked={basemap === k} onChange={() => { setBasemap(k); setTilesFailed(false); }} />{l}</label>
+          ))}
+        </fieldset>
+        <fieldset className="map-layers">
+          <legend>Layers</legend>
           {OVERLAYS.map(([k, l]) => (
             <label key={k}><input type="checkbox" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />{l}</label>
           ))}
@@ -187,28 +256,52 @@ export default function MapView() {
       </div>
 
       <div className="map-legend">
-        <strong>{mode === 'gap' ? 'Charging gap' : 'EVs per charger'} {mode === 'evpc' && <ModelledTag />}</strong>
-        <ul>
-          {([1, 2, 3, 4, 5] as GapBand[]).map((b) => (
-            <li key={b}><i className={`sw-${b}`} />
-              {mode === 'gap' ? gapBandLabel(b)
-                : b === 1 ? `Under ${EVPC_STEPS[0]}` : b === 5 ? `${EVPC_STEPS[3]}+` : `${EVPC_STEPS[b - 2]} to ${EVPC_STEPS[b - 1]}`}
-            </li>
-          ))}
-          <li><i className="hatch" />No data</li>
-        </ul>
+        {mode === 'biv' ? <BivLegend breaks={breaks} /> : (
+          <>
+            <strong>{mode === 'gap' ? 'Charging gap' : 'EVs per charger'} {mode === 'evpc' && <ModelledTag />}</strong>
+            <ul>
+              {([1, 2, 3, 4, 5] as GapBand[]).map((b) => (
+                <li key={b}><i className={`sw-${b}`} />
+                  {mode === 'gap' ? gapBandLabel(b)
+                    : b === 1 ? `Under ${EVPC_STEPS[0]}` : b === 5 ? `${EVPC_STEPS[3]}+` : `${EVPC_STEPS[b - 2]} to ${EVPC_STEPS[b - 1]}`}
+                </li>
+              ))}
+              <li><i className="hatch" />No data</li>
+            </ul>
+          </>
+        )}
+        <OverlayLegend on={on} />
         <p className="map-coverage">
-          Inventory covers {formatPct(national.coverageShare)} of {formatIN(national.chargersOfficial)} official stations
-          (as of {national.chargersOfficialAsOf}). A gap is not proof there are no chargers.
+          Inventory covers {formatPct(national.coverageShare)} of {formatIN(national.chargersOfficial)} official stations. A gap is not proof there are no chargers.
         </p>
-        {on.streets && <p className="map-coverage">Streets: OpenFreeMap, OpenStreetMap contributors.</p>}
+        <details className="map-coverage">
+          <summary>About this map</summary>
+          <p>Official station count as of {national.chargersOfficialAsOf}. District boundaries follow the official district dataset used for every figure (geoBoundaries, LGD-based, 2021), whatever the background map shows. District names appear when you zoom in.</p>
+        </details>
+        {tilesFailed && <p className="map-coverage map-warn" role="status">Background tiles did not load, so the map shows districts only.</p>}
       </div>
 
       {tip && (
-        <div className="map-tip" style={{ left: tip.x + 12, top: tip.y + 12 }} role="presentation">
-          <b>{tip.d.name}</b>, {tip.d.state}<br />
-          {isUnscored(tip.d) ? 'No data' : `${gapBandLabel(tip.d.gapBand)}, score ${formatIN(tip.d.gapScore)}`}
+        <div className="map-tip" role="presentation" style={{
+          left: tip.x > (el.current?.clientWidth ?? 0) - 360 ? undefined : tip.x + 12,
+          right: tip.x > (el.current?.clientWidth ?? 0) - 360 ? (el.current?.clientWidth ?? 0) - tip.x + 12 : undefined,
+          top: tip.y > (el.current?.clientHeight ?? 0) - 140 ? undefined : tip.y + 12,
+          bottom: tip.y > (el.current?.clientHeight ?? 0) - 140 ? (el.current?.clientHeight ?? 0) - tip.y + 12 : undefined,
+        }}>
+          {describeDistrict(tip.d, bivOf(tip.d))}
+          {mode === 'gap' && (
+            <> {isUnscored(tip.d) ? 'It has no gap score, because no Census record matched.' : `Gap score ${formatIN(tip.d.gapScore)} of 100, ${gapBandLabel(tip.d.gapBand).toLowerCase()}.`}</>
+          )}
         </div>
+      )}
+
+      {point && (
+        <aside className="map-point" aria-label={point.title}>
+          <button className="map-sheet-x" onClick={() => setPoint(null)} aria-label="Close point details"><X size={16} /></button>
+          <h3>{point.title}</h3>
+          {point.lines.map((l) => <p key={l}>{l}</p>)}
+          <MapLinks lat={point.lat} lon={point.lon} />
+        </aside>
       )}
 
       {selected && (
@@ -220,16 +313,21 @@ export default function MapView() {
             sub={`${selected.name}, ${selected.state}`} animate={false} />
           <div className="map-sheet-body">
             <h2>{selected.name} <ModelledTag note={selected.evsSource === 'rto' ? 'Modelled. State VAHAN total split using registrations at the RTOs matched to this district.' : 'Modelled. No RTO matched this district, so the state VAHAN total is split using district indicators.'} /></h2>
+            {selClass && (
+              <p className="map-band"><i style={{ background: `var(--biv-${selClass.ev}-${selClass.ch})` }} />
+                {bivariateMeaning(selClass)}</p>
+            )}
             <p className="map-band"><i className={`sw-${unscored ? 0 : selected.gapBand}`} />
               {unscored ? 'No data, not scored' : `${gapBandLabel(selected.gapBand)}, gap score ${formatIN(selected.gapScore)} of 100`}</p>
             {selected.gapDrivers.length > 0 && <ul className="map-drivers">{selected.gapDrivers.map((x) => <li key={x}>{x}</li>)}</ul>}
             <dl>
+              <div><dt>EVs</dt><dd>{formatIN(selected.evs)} <ModelledTag /></dd></div>
               <div><dt>Chargers found</dt><dd>{formatIN(selected.chargers)}</dd></div>
               <div><dt>Adjusted for coverage</dt><dd>{formatIN(selected.chargersAdjusted, 1)}</dd></div>
               <div><dt>To add by 2030</dt><dd>{formatIN(selected.forecast['2030'].chargersToAdd)} <ModelledTag /></dd></div>
-              <div><dt>Confidence</dt><dd>{selected.confidence}</dd></div>
             </dl>
             {selected.evsPerCharger == null && <p className="map-note">We found no chargers here. The inventory is partial, so this may be a data gap, not an absence.</p>}
+            <MapLinks lat={selected.lat} lon={selected.lon} />
             <a className="btn btn-primary" href={hrefFor('planner', { d: selected.id })}>Plan this district</a>
           </div>
         </aside>
@@ -238,23 +336,108 @@ export default function MapView() {
   );
 }
 
-/** Overlay layers; each child mounts only when toggled so lazy files load on demand. */
-function Overlays({ map, on }: { map: MLMap; on: Record<Overlay, boolean> }) {
+function BivLegend({ breaks }: { breaks: BivBreaks }) {
+  const rows = [2, 1, 0]; // chargers per EV high at the top
+  const r = (v: number) => formatIN(v, 1);
   return (
     <>
-      {on.chargers && <ChargerLayer map={map} />}
-      {on.substations && <SubstationLayer map={map} />}
-      {on.corridors && <CorridorLayer map={map} />}
-      {on.sites && <SiteLayer map={map} />}
-      {on.streets && <StreetLayer map={map} />}
+      <strong>EVs against chargers <ModelledTag note="EVs are modelled; chargers are stations found in our inventory." /></strong>
+      <div className="biv">
+        <div className="biv-grid" role="img" aria-label="Three by three colour grid: EVs left to right, chargers per 1,000 EVs bottom to top">
+          {rows.flatMap((c) => [0, 1, 2].map((e) => <i key={`${e}-${c}`} style={{ background: `var(--biv-${e}-${c})` }} />))}
+        </div>
+        <p className="biv-axes"><span>↑ Chargers per 1,000 EVs</span><span>→ EVs (modelled)</span></p>
+      </div>
+      <ul className="biv-names">
+        <li><i style={{ background: 'var(--biv-2-0)' }} /><b>Under-served</b>: many EVs, few chargers for them</li>
+        <li><i style={{ background: 'var(--biv-0-2)' }} /><b>Ahead of demand</b>: few EVs, many chargers for them</li>
+        <li><i style={{ background: 'var(--biv-2-2)' }} /><b>Busy</b>: many EVs, chargers keeping up</li>
+        <li><i style={{ background: 'var(--biv-0-0)' }} /><b>Early</b>: few EVs, few chargers</li>
+      </ul>
+      <p className="map-coverage">Thirds of all districts. EVs: up to {formatIN(breaks.evs[0])}, up to {formatIN(breaks.evs[1])}, more. Chargers per 1,000 EVs: up to {r(breaks.chargers[0])}, up to {r(breaks.chargers[1])}, more.</p>
     </>
   );
 }
 
-function useLayers(map: MLMap, add: () => void, ids: string[], sources: string[], deps: unknown[]) {
+function OverlayLegend({ on }: { on: Record<Overlay, boolean> }) {
+  const { sites } = useData();
+  const ch = useChargers();
+  if (!Object.values(on).some(Boolean)) return null;
+  return (
+    <ul className="map-overlay-legend">
+      {on.chargers && (
+        <li>
+          <span><i className="dot" style={{ background: 'var(--peacock-700)' }} /><b>Chargers</b>, numbered circles are clusters; click to zoom in</span>
+          {ch.status === 'ready' && (
+            <span className="src-keys">{ch.data.sources.map((s, i) => (
+              <span key={s}><i className="dot sm" style={{ background: `var(${SRC_COLORS[i % SRC_COLORS.length]})` }} />{s}</span>
+            ))}</span>
+          )}
+        </li>
+      )}
+      {on.substations && <li><span><i className="dot sm" style={{ background: 'var(--indigo-dye)' }} /><b>Substations</b> (OpenStreetMap)</span></li>}
+      {on.corridors && (
+        <li><span><i className="line" style={{ background: 'var(--peacock-900)' }} /><b>National highway corridors</b></span>
+          <span><i className="line thick" style={{ background: 'var(--rani)' }} />Stretch longer than the 25 km spacing norm</span></li>
+      )}
+      {on.sites && <li><span><i className="dot ring" style={{ background: 'var(--marigold)' }} /><b>Candidate sites</b> ({formatIN(sites.length)}), click for details</span></li>}
+    </ul>
+  );
+}
+
+/** District names as DOM text from LABEL_ZOOM, so they need no font tiles and survive a tile failure. */
+function DistrictLabels({ map, districts }: { map: MLMap; districts: District[] }) {
+  const [labels, setLabels] = useState<{ id: string; name: string; x: number; y: number }[]>([]);
+  const byArea = useMemo(() => [...districts].sort((a, b) => b.areaKm2 - a.areaKm2), [districts]);
   useEffect(() => {
-    add();
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (map.getZoom() < LABEL_ZOOM) { setLabels([]); return; }
+        const b = map.getBounds();
+        // Greedy declutter: larger districts first, skip a name whose box would overlap one already placed.
+        const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+        const out: { id: string; name: string; x: number; y: number }[] = [];
+        for (const d of byArea) {
+          if (!b.contains([d.lon, d.lat])) continue;
+          const p = map.project([d.lon, d.lat]);
+          const w = d.name.length * 3.6 + 4, box = { x0: p.x - w, x1: p.x + w, y0: p.y - 8, y1: p.y + 8 };
+          if (placed.some((q) => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) continue;
+          placed.push(box);
+          out.push({ id: d.id, name: d.name, x: p.x, y: p.y });
+        }
+        setLabels(out);
+      });
+    };
+    update();
+    map.on('move', update);
+    return () => { cancelAnimationFrame(frame); map.off('move', update); };
+  }, [map, byArea]);
+  return (
+    <div className="map-labels" aria-hidden="true">
+      {labels.map((l) => <span key={l.id} style={{ transform: `translate(${l.x}px, ${l.y}px) translate(-50%, -50%)` }}>{l.name}</span>)}
+    </div>
+  );
+}
+
+/** Overlay layers; each child mounts only when toggled so lazy files load on demand. */
+function Overlays({ map, on, onPoint }: { map: MLMap; on: Record<Overlay, boolean>; onPoint: (p: PointInfo) => void }) {
+  return (
+    <>
+      {on.chargers && <ChargerLayer map={map} onPoint={onPoint} />}
+      {on.substations && <SubstationLayer map={map} />}
+      {on.corridors && <CorridorLayer map={map} />}
+      {on.sites && <SiteLayer map={map} onPoint={onPoint} />}
+    </>
+  );
+}
+
+function useLayers(map: MLMap, add: () => (() => void) | void, ids: string[], sources: string[], deps: unknown[]) {
+  useEffect(() => {
+    const off = add();
     return () => {
+      off?.();
       if (!map.getStyle()) return;
       ids.forEach((i) => map.getLayer(i) && map.removeLayer(i));
       sources.forEach((s) => map.getSource(s) && map.removeSource(s));
@@ -263,7 +446,8 @@ function useLayers(map: MLMap, add: () => void, ids: string[], sources: string[]
   }, deps);
 }
 
-function ChargerLayer({ map }: { map: MLMap }) {
+function ChargerLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => void }) {
+  const { districts } = useData();
   const r = useChargers();
   const ready = r.status === 'ready' ? r.data : null;
   useLayers(map, () => {
@@ -271,14 +455,23 @@ function ChargerLayer({ map }: { map: MLMap }) {
     const colors = SRC_COLORS.map(css);
     map.addSource('chargers', {
       type: 'geojson', cluster: true, clusterRadius: 40, clusterMaxZoom: 9,
-      data: { type: 'FeatureCollection', features: ready.rows.map((c) => ({ type: 'Feature', properties: { s: c[2], n: c[3] }, geometry: { type: 'Point', coordinates: [c[1], c[0]] } })) } as never,
+      data: { type: 'FeatureCollection', features: ready.rows.map((c) => ({ type: 'Feature', properties: { s: c[2], di: c[4] }, geometry: { type: 'Point', coordinates: [c[1], c[0]] } })) } as never,
     });
     map.addLayer({ id: 'ch-cluster', type: 'circle', source: 'chargers', filter: ['has', 'point_count'], paint: { 'circle-color': css('--peacock-700'), 'circle-opacity': 0.85, 'circle-radius': ['step', ['get', 'point_count'], 10, 50, 14, 500, 19], 'circle-stroke-color': css('--white'), 'circle-stroke-width': 1 } });
-    map.addLayer({ id: 'ch-pt', type: 'circle', source: 'chargers', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['match', ['get', 's'], ...ready.sources.flatMap((_, i) => [i, colors[i % colors.length]]), colors[0]] as never, 'circle-radius': 3.5, 'circle-stroke-color': css('--white'), 'circle-stroke-width': 0.8 } });
-    map.on('click', 'ch-cluster', (e: MapLayerMouseEvent) => {
+    map.addLayer({ id: 'ch-pt', type: 'circle', source: 'chargers', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['match', ['get', 's'], ...ready.sources.flatMap((_, i) => [i, colors[i % colors.length]]), colors[0]] as never, 'circle-radius': 4, 'circle-stroke-color': css('--white'), 'circle-stroke-width': 0.8 } });
+    const zoomIn = (e: MapLayerMouseEvent) => {
       const f = e.features?.[0]; if (!f) return;
       (map.getSource('chargers') as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id).then((z) => map.easeTo({ center: (f.geometry as unknown as { coordinates: number[] }).coordinates as [number, number], zoom: z }));
-    });
+    };
+    const show = (e: MapLayerMouseEvent) => {
+      const f = e.features?.[0]; if (!f) return;
+      const [lon, lat] = (f.geometry as unknown as { coordinates: [number, number] }).coordinates;
+      const d = districts[f.properties.di as number];
+      onPoint({ title: 'Charging station', lat, lon, lines: [`Listed by ${ready.sources[f.properties.s as number]}.`, d ? `${d.name}, ${d.state}.` : ''].filter(Boolean) });
+    };
+    map.on('click', 'ch-cluster', zoomIn);
+    map.on('click', 'ch-pt', show);
+    return () => { map.off('click', 'ch-cluster', zoomIn); map.off('click', 'ch-pt', show); };
   }, ['ch-cluster', 'ch-pt'], ['chargers'], [ready]);
   return null;
 }
@@ -306,37 +499,29 @@ function CorridorLayer({ map }: { map: MLMap }) {
   return null;
 }
 
-function SiteLayer({ map }: { map: MLMap }) {
-  const { sites } = useData();
+function SiteLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => void }) {
+  const { sites, districtById, corridors } = useData();
   useLayers(map, () => {
-    map.addSource('sites', { type: 'geojson', data: { type: 'FeatureCollection', features: sites.map((s) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } as never });
-    map.addLayer({ id: 'sites', type: 'circle', source: 'sites', paint: { 'circle-color': css('--marigold'), 'circle-radius': 5, 'circle-stroke-color': css('--ink'), 'circle-stroke-width': 1.5 } });
+    map.addSource('sites', { type: 'geojson', data: { type: 'FeatureCollection', features: sites.map((s, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) } as never });
+    map.addLayer({ id: 'sites', type: 'circle', source: 'sites', paint: { 'circle-color': css('--marigold'), 'circle-radius': 6, 'circle-stroke-color': css('--ink'), 'circle-stroke-width': 1.5 } });
+    const show = (e: MapLayerMouseEvent) => {
+      const s = sites[e.features?.[0]?.properties?.i as number];
+      if (!s) return;
+      const d = districtById.get(s.districtId);
+      const cor = s.corridor ? corridors.find((c) => c.id === s.corridor) : null;
+      onPoint({
+        title: `Candidate site ${s.rank}${d ? `, ${d.name}` : ''}`, lat: s.lat, lon: s.lon,
+        lines: [
+          `${TYPE_LABEL[s.chargerType]}, ${s.connectors} connectors. Nearest substation ${formatKm(s.nearestSubstationKm)}.`,
+          ...(cor ? [`On ${cor.name}.`] : []),
+          s.reason,
+        ],
+      });
+    };
+    const enter = () => { map.getCanvas().style.cursor = 'pointer'; };
+    map.on('click', 'sites', show);
+    map.on('mouseenter', 'sites', enter);
+    return () => { map.off('click', 'sites', show); map.off('mouseenter', 'sites', enter); };
   }, ['sites'], ['sites'], [sites]);
   return null;
 }
-
-/** OpenFreeMap positron, vector layers without labels (no glyph/sprite dependency). Fails silently. */
-function StreetLayer({ map }: { map: MLMap }) {
-  useEffect(() => {
-    let added: { layers: string[]; sources: string[] } = { layers: [], sources: [] };
-    let live = true;
-    fetch('https://tiles.openfreemap.org/styles/positron').then((r) => r.json()).then((st) => {
-      if (!live || !map.getStyle()) return;
-      for (const [k, s] of Object.entries(st.sources)) { map.addSource('ofm-' + k, s as never); added.sources.push('ofm-' + k); }
-      for (const l of st.layers) {
-        if (l.type === 'symbol' || l.type === 'background') continue;
-        map.addLayer({ ...l, id: 'ofm-' + l.id, source: 'ofm-' + l.source }, 'district-line');
-        added.layers.push('ofm-' + l.id);
-      }
-    }).catch(() => undefined);
-    return () => {
-      live = false;
-      if (!map.getStyle()) return;
-      added.layers.forEach((i) => map.getLayer(i) && map.removeLayer(i));
-      added.sources.forEach((s) => map.getSource(s) && map.removeSource(s));
-      added = { layers: [], sources: [] };
-    };
-  }, [map]);
-  return null;
-}
-

@@ -23,6 +23,16 @@
   --gap-4: #d6085e;
   --gap-5: #85033a;
   --gap-none: #e4e7e4;
+  /* Bivariate map, --biv-<EV third>-<charger third>: EVs pale to rani, chargers pale to ink, multiplied */
+  --biv-0-0: #e8e6e5;
+  --biv-1-0: #e794b3;
+  --biv-2-0: #cc0859;
+  --biv-0-1: #a1acab;
+  --biv-1-1: #a06f85;
+  --biv-2-1: #8e0642;
+  --biv-0-2: #415255;
+  --biv-1-2: #413543;
+  --biv-2-2: #390321;
 
   /* shell text */
   --on-peacock: #10201f;
