@@ -42,6 +42,13 @@ export function gapBandLabel(band: GapBand): string {
   return BANDS[band];
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-03-01" -> "1 Mar 2026". Reads the date as written, no time zone shift. */
+export function formatDay(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 /** Export writes no-census districts as score 0, band 1; never present those as well served. */
 export function isUnscored(d: { gapScore: number; confidence: string }): boolean {
   return d.gapScore === 0 && d.confidence === 'low';

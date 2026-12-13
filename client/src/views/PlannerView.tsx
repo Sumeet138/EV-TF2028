@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Download, RotateCcw } from 'lucide-react';
-import { useData } from '../lib/data';
+import { Download, Printer, RotateCcw } from 'lucide-react';
+import { useCities, useData } from '../lib/data';
 import { useRoute, setParams } from '../lib/route';
-import { formatIN, formatPct, formatKm, isUnscored } from '../lib/format';
+import { formatDay, formatIN, formatPct, formatKm, isUnscored } from '../lib/format';
 import { estimate } from '../lib/estimator';
+import { cityScope, effectiveChargers } from '../lib/planning';
 import { Button, Milestone, ModelledTag, Panel, Select, Slider, Stat, Table, Tabs, type Column } from '../ui';
 import type { Forecast, ScenarioKey, Site } from '../types';
+import { FundFirst } from './FundFirst';
+import { DistrictBrief } from './DistrictBrief';
 import './PlannerView.css';
 
 type Year = '2027' | '2030' | '2035';
@@ -13,6 +16,7 @@ const YEARS: Year[] = ['2027', '2030', '2035'];
 const SCEN = [{ id: 'low' as const, label: 'Low' }, { id: 'base' as const, label: 'Base' }, { id: 'high' as const, label: 'High' }];
 const TYPES = [['ac', 'AC'], ['dc30', 'DC 30 kW'], ['dc60', 'DC 60 kW'], ['dc120', 'DC 120 kW']] as const;
 const ALL = '__all';
+const CITY = 'city:'; // scope value prefix for a city, e.g. "city:pune"
 
 const sumF = (fs: Forecast[]): Forecast =>
   fs.reduce<Forecast>((a, f) => ({
@@ -24,12 +28,15 @@ const sumF = (fs: Forecast[]): Forecast =>
 const csvCell = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 export default function PlannerView() {
-  const { districts, states, sites, scenarios, districtById } = useData();
+  const { districts, states, sites, scenarios, districtById, stateByName } = useData();
+  const citiesFile = useCities();
+  const cities = citiesFile.status === 'ready' ? citiesFile.data : [];
   const route = useRoute();
   const def = scenarios.defaults;
 
   const initD = route.d ? districtById.get(route.d) : undefined;
-  const [state, setState] = useState(initD?.state ?? route.s ?? [...states].filter((s) => districts.some((d) => d.state === s.name && !isUnscored(d))).sort((a, b) => b.chargersToAdd2030 - a.chargersToAdd2030)[0]?.name ?? '');
+  // `area` is a state name, or CITY + city id for a city scope.
+  const [area, setArea] = useState(initD?.state ?? route.s ?? [...states].filter((s) => districts.some((d) => d.state === s.name && !isUnscored(d))).sort((a, b) => b.chargersToAdd2030 - a.chargersToAdd2030)[0]?.name ?? '');
   const [dist, setDist] = useState(initD?.id ?? ALL);
   const [year, setYear] = useState<Year>('2030');
   const [scen, setScen] = useState<ScenarioKey>('base');
@@ -43,14 +50,25 @@ export default function PlannerView() {
     () => ({ publicShare: share, utilisation: util, fleetMix: { '2W': m2, '3W': m3, '4W': m4 } }),
     [share, util, m2, m3, m4],
   );
+  const city = area.startsWith(CITY) ? cities.find((c) => CITY + c.id === area) ?? null : null;
+  const state = city ? districtById.get(city.districtIds[0])?.state ?? '' : area.startsWith(CITY) ? '' : area;
   const inState = useMemo(() => districts.filter((d) => d.state === state && !isUnscored(d)), [districts, state]);
   const unscored = districts.filter((d) => d.state === state && isUnscored(d)).length;
-  const scope = useMemo(() => (dist === ALL ? inState : inState.filter((d) => d.id === dist)), [inState, dist]);
+  const scope = useMemo(
+    () => (city ? inState.filter((d) => city.districtIds.includes(d.id)) : dist === ALL ? inState : inState.filter((d) => d.id === dist)),
+    [inState, dist, city],
+  );
   const per = useMemo(
     () => inState.map((d) => ({ d, f: estimate(d, year, scen, overrides, scenarios) })),
     [inState, year, scen, overrides, scenarios],
   );
-  const total = useMemo(() => sumF(per.filter((p) => scope.includes(p.d)).map((p) => p.f)), [per, scope]);
+  const inScope = useMemo(() => per.filter((p) => scope.includes(p.d)), [per, scope]);
+  const cityView = useMemo(() => (city ? cityScope(city, inScope) : null), [city, inScope]);
+  const total = useMemo(() => cityView?.forecast ?? sumF(inScope.map((p) => p.f)), [cityView, inScope]);
+  const found = city ? city.chargers : scope.reduce((a, d) => a + d.chargers, 0);
+  const uptime = stateByName.get(state)?.uptime;
+  const effective = effectiveChargers(found, uptime);
+  const briefDistrict = !city && dist !== ALL ? districtById.get(dist) : undefined;
   const next = useMemo(() => [...per].sort((a, b) => b.f.chargersToAdd - a.f.chargersToAdd).slice(0, 4), [per]);
   const scopeIds = useMemo(() => new Set(scope.map((d) => d.id)), [scope]);
   const picks = useMemo(
@@ -66,8 +84,15 @@ export default function PlannerView() {
   ].filter(Boolean) as string[];
 
   const reset = () => { setShare(def.publicShare); setUtil(def.utilisation); setM2(def.fleetMix['2W']); setM3(def.fleetMix['3W']); };
-  const pickState = (s: string) => { setState(s); setDist(ALL); setParams({ s, d: null }); };
+  const pickState = (s: string) => { setArea(s); setDist(ALL); setParams({ s: s.startsWith(CITY) ? null : s, d: null }); };
   const pickDist = (id: string) => { setDist(id); setParams({ d: id === ALL ? null : id }); };
+  const openDistrict = (id: string) => {
+    const d = districtById.get(id);
+    if (!d) return;
+    setArea(d.state); setDist(id); setParams({ s: d.state, d: id });
+    document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const scopeName = city ? `${city.name} city` : dist === ALL ? state : districtById.get(dist)?.name ?? state;
 
   const exportCsv = () => {
     const head = ['district', 'state', 'year', 'scenario', 'site_rank', 'charger_type', 'connectors', 'evs_covered_modelled', 'nearest_substation_km', 'corridor', 'reason'];
@@ -103,9 +128,10 @@ export default function PlannerView() {
       <div className="plan-grid">
         <Panel title="Inputs" className="plan-in" actions={<Button variant="ghost" onClick={reset} disabled={!changed.length}><RotateCcw aria-hidden="true" /> Reset to defaults</Button>}>
           <div className="plan-fields">
-            <Select label="State" value={state} options={states.map((s) => ({ value: s.name, label: s.name }))} onChange={pickState} />
-            <Select label="District (optional)" value={dist}
-              options={[{ value: ALL, label: 'All districts' }, ...inState.map((d) => ({ value: d.id, label: d.name }))]} onChange={pickDist} />
+            <Select label="State or city" value={area} onChange={pickState}
+              options={[...states.map((s) => ({ value: s.name, label: s.name })), ...cities.map((c) => ({ value: CITY + c.id, label: `${c.name} city (urban area)` }))]} />
+            {!city && <Select label="District (optional)" value={dist}
+              options={[{ value: ALL, label: 'All districts' }, ...inState.map((d) => ({ value: d.id, label: d.name }))]} onChange={pickDist} />}
             <Select label="Year" value={year} options={YEARS.map((y) => ({ value: y, label: y }))} onChange={setYear} />
           </div>
           <Tabs label="Scenario" value={scen} items={SCEN} onChange={setScen} />
@@ -126,13 +152,32 @@ export default function PlannerView() {
         </Panel>
 
         <div className="plan-out">
-          <Panel title={`${dist === ALL ? state : districtById.get(dist)?.name ?? state} in ${year}, ${scen} scenario`}>
+          <Panel title={`${scopeName} in ${year}, ${scen} scenario`}
+            actions={briefDistrict && <Button variant="ghost" onClick={() => window.print()}><Printer aria-hidden="true" /> Print district brief</Button>}>
             <dl className="plan-stats">
               <Stat label="Chargers to add" value={formatIN(total.chargersToAdd)} modelled />
               <Stat label="Chargers required" value={formatIN(total.chargersRequired)} modelled />
               <Stat label="EVs" value={formatIN(total.evs)} modelled />
               <Stat label="Energy demand" value={formatIN(total.demandMWhPerDay, 1)} unit="MWh per day" modelled />
             </dl>
+            {city && cityView && (
+              <p className="plan-sub">
+                Inside the {city.name} urban centre ({formatIN(city.areaKm2)} km²): {formatIN(cityView.population2025)} people <ModelledTag />,{' '}
+                {formatIN(cityView.evsNow)} EVs today <ModelledTag />, {formatIN(cityView.chargers)} chargers found,{' '}
+                {cityView.evsPerCharger == null ? 'no' : formatIN(cityView.evsPerCharger)} EVs per charger. {year} figures are the district totals
+                {' '}times {formatPct(cityView.share)}, the city's share of its districts' modelled EVs.
+              </p>
+            )}
+            <dl className="plan-stats plan-today">
+              <Stat label="Chargers found today" value={formatIN(found)} />
+              <Stat label="Effective chargers" value={effective == null ? 'No figure' : formatIN(effective)} unit="oil-company stations only" />
+            </dl>
+            {uptime && (
+              <p className="plan-sub plan-note">
+                Effective chargers = chargers found x {formatPct(uptime.share)}, the share of {state}'s oil-company stations working on {formatDay(uptime.asOf)}.
+                {' '}It covers oil-company stations only and is not used in the estimates.
+              </p>
+            )}
             <h3 className="plan-h3">Type split <ModelledTag /></h3>
             <ul className="plan-split">
               {TYPES.map(([k, label]) => {
@@ -161,8 +206,15 @@ export default function PlannerView() {
         {picks.length ? (
           <Table caption="Recommended sites" columns={siteCols} rows={picks} rowKey={(s) => s.id} />
         ) : <p className="plan-sub">No candidate sites for this selection.</p>}
-        <p className="plan-sub">Candidates for survey. Land and grid capacity are not checked.</p>
+        <p className="plan-sub">
+          Candidates for survey. Land and grid capacity are not checked.
+          {city && ` Sites cover the whole of ${city.districtIds.map((id) => districtById.get(id)?.name ?? id).join(' and ')}, not only the urban area.`}
+        </p>
       </Panel>
+
+      <FundFirst onOpen={openDistrict} />
+
+      {briefDistrict && <DistrictBrief d={briefDistrict} overrides={overrides} changed={changed} />}
     </div>
   );
 }

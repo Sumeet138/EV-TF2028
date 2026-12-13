@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useData } from '../lib/data';
 import { hrefFor, navigate, setParams, useRoute } from '../lib/route';
-import { formatCompactIN, formatIN, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { formatCompactIN, formatDay, formatIN, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { effectiveChargers } from '../lib/planning';
 import { BarList, Button, EmptyState, ModelledTag, Panel, Stat, Table, type Column } from '../ui';
 import type { State } from '../types';
 import './ScorecardView.css';
@@ -47,7 +48,7 @@ function LineChart({ pts, title, desc, fmtY, fmtX, note }: {
 
 const unscored = isUnscored;
 
-const cmpN = (f: (s: State) => number | null) => (a: State, b: State) => (f(a) ?? -1) - (f(b) ?? -1);
+const cmpN =(f: (s: State) => number | null) => (a: State, b: State) => (f(a) ?? -1) - (f(b) ?? -1);
 
 function csvCell(v: string | number | null) {
   const s = v == null ? '' : String(v);
@@ -75,6 +76,7 @@ export default function ScorecardView() {
     { key: 'evs', header: 'EVs', align: 'right', render: (s) => formatIN(s.evs), compare: cmpN((s) => s.evs) },
     { key: 'ch', header: 'Chargers found', align: 'right', render: (s) => formatIN(s.chargers), compare: cmpN((s) => s.chargers) },
     { key: 'adj', header: 'Adjusted', align: 'right', render: (s) => formatIN(s.chargersAdjusted), compare: cmpN((s) => s.chargersAdjusted) },
+    { key: 'eff', header: 'Effective', align: 'right', render: (s) => formatIN(effectiveChargers(s.chargers, s.uptime)), compare: cmpN((s) => effectiveChargers(s.chargers, s.uptime)) },
     { key: 'epc', header: 'EVs per charger', align: 'right', render: (s) => formatIN(s.evsPerCharger), compare: cmpN((s) => s.evsPerCharger) },
     {
       key: 'band', header: 'Gap band', render: (s) => (
@@ -111,7 +113,15 @@ export default function ScorecardView() {
           <Stat label="Registered EVs" value={formatCompactIN(nat.evsCumulative)} />
           <Stat label="Official stations found" value={formatPct(nat.coverageShare)} unit={`of ${formatIN(nat.chargersOfficial)}`} />
           <Stat label="Districts Severe or Critical" value={formatIN(districts.filter((d) => !unscored(d) && d.gapBand >= 4).length)} unit={`of ${formatIN(districts.length)}`} modelled />
+          {nat.pmEdrive && <Stat label="PM E-DRIVE chargers installed" value={formatIN(nat.pmEdrive.installed)} unit={`of ${formatIN(nat.pmEdrive.sanctioned)} sanctioned`} />}
+          {nat.omcStations && <Stat label="Oil-company stations working" value={formatPct(nat.omcStations.share)} unit={`${formatIN(nat.omcStations.operational)} of ${formatIN(nat.omcStations.installed)}`} />}
         </dl>
+        {(nat.pmEdrive || nat.omcStations) && (
+          <p className="sc-note">
+            {nat.pmEdrive && <>PM E-DRIVE: {formatIN(nat.pmEdrive.sanctioned)} public chargers sanctioned, {formatIN(nat.pmEdrive.installed)} installed, as reported on {formatDay(nat.pmEdrive.asOf)} (<a href={nat.pmEdrive.url} target="_blank" rel="noreferrer">Lok Sabha reply</a>). </>}
+            {nat.omcStations && <>Installed does not mean working: on {formatDay(nat.omcStations.asOf)} only {formatPct(nat.omcStations.share)} of oil-company stations were operational (<a href={nat.omcStations.url} target="_blank" rel="noreferrer">{nat.omcStations.source}</a>). The Effective column applies each state's share to its chargers found; it covers oil-company stations only.</>}
+          </p>
+        )}
       </header>
 
       <Panel title="EV registrations against official stations" className="sc-span">

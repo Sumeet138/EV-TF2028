@@ -23,3 +23,55 @@
 
 .plan-adjust { margin-top: var(--sp-4); }
 .plan-adjust summary { cursor: pointer; font-weight: 600; font-size: var(--fs-14); min-height: 36px; display: flex; align-items: center; }
+
+.plan-today { margin: var(--sp-4) 0 var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.plan-note { margin-bottom: var(--sp-4); max-width: 70ch; }
+
+/* Fund these first */
+.ff-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: var(--sp-5); align-items: start; margin-top: var(--sp-3); }
+.ff-open { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+.ff-open:hover { text-decoration-color: var(--marigold); text-decoration-thickness: 2px; }
+.ff-band { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+.ff-band i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; background: var(--gap-none); }
+.ff-band[data-b="1"] i { background: var(--gap-1); }
+.ff-band[data-b="2"] i { background: var(--gap-2); }
+.ff-band[data-b="3"] i { background: var(--gap-3); }
+.ff-band[data-b="4"] i { background: var(--gap-4); }
+.ff-band[data-b="5"] i { background: var(--gap-5); }
+.ff-fig { margin: 0; min-width: 0; }
+.ff-fig figcaption { font-size: var(--fs-13); font-weight: 600; color: var(--ink-soft); margin-bottom: var(--sp-1); }
+.ff-fig svg { width: 100%; height: auto; display: block; }
+.ff-tick { font-size: 12px; fill: var(--ink-soft); }
+.ff-label { font-size: 13px; font-weight: 600; fill: var(--ink); }
+@media (max-width: 900px) { .ff-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Printable district brief: hidden on screen, the only thing on the page in print. */
+.brief { display: none; }
+@page { size: A4; margin: 12mm; }
+@media print {
+  .shell { display: block; height: auto; }
+  .rail { display: none; }
+  main { overflow: visible; }
+  .plan { padding: 0; max-width: none; display: block; }
+  .plan > :not(.brief) { display: none; }
+  .brief { display: block; color: var(--ink); font-size: 10.5pt; line-height: 1.35; }
+  .brief h1 { font: 700 18pt/1.1 var(--font-display); margin: 0; }
+  .brief h2 { font: 700 12pt/1.2 var(--font-display); margin: 8pt 0 3pt; padding-top: 5pt; border-top: 1px solid var(--line); }
+  .brief p { max-width: none; }
+  .brief-sites td:nth-child(-n+5), .brief-sites th:nth-child(-n+5) { white-space: nowrap; }
+  .brief h3 { font-size: 10.5pt; margin: 6pt 0 2pt; }
+  .brief ul { padding-left: 14pt; margin: 0; list-style: disc; }
+  .brief-head { display: flex; gap: 10pt; align-items: center; }
+  .brief-head p { margin: 2pt 0 0; color: var(--ink-soft); font-size: 9pt; }
+  .brief-cap { background: var(--marigold); color: var(--ink); font: 700 11pt/1 var(--font-display); padding: 6pt 8pt; border-radius: 4px; white-space: nowrap; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .brief-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4pt 12pt; margin: 0; }
+  .brief-nums dt { font-size: 9pt; color: var(--ink-soft); }
+  .brief-nums dd { margin: 0; font-weight: 600; font-size: 12pt; font-variant-numeric: tabular-nums; }
+  .brief-table { width: 100%; border-collapse: collapse; font-size: 9pt; font-variant-numeric: tabular-nums; }
+  .brief-table th, .brief-table td { text-align: left; padding: 2pt 4pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .brief-table thead th { font-weight: 600; color: var(--ink-soft); }
+  .brief-base { font-weight: 600; }
+  .brief-table a { color: var(--ink); }
+  .brief-small { font-size: 9pt; color: var(--ink-soft); margin: 4pt 0 0; }
+  .brief section, .brief-table tr { break-inside: avoid; }
+}
