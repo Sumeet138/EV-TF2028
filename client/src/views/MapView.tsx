@@ -3,9 +3,9 @@ import maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MLMap, ExpressionSpecification, MapLayerMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ExternalLink, X } from 'lucide-react';
-import { useData, useChargers, useSubstations } from '../lib/data';
+import { useData, useChargers, useCities, useContextPoints, usePowerPlants, useSubstations } from '../lib/data';
 import { setParams, useRoute, hrefFor } from '../lib/route';
-import { formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { formatCompactIN, formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
 import { bivariateBreaks, bivariateClass, bivariateMeaning, chargersPer1000, describeDistrict, type BivBreaks, type BivClass } from '../lib/bivariate';
 import { googleMapsUrl, streetViewUrl } from '../lib/mapLinks';
 import { Select, Milestone, ModelledTag } from '../ui';
@@ -14,10 +14,16 @@ import './MapView.css';
 
 type Mode = 'biv' | 'gap' | 'evpc';
 type Basemap = 'light' | 'satellite' | 'none';
-type Overlay = 'chargers' | 'substations' | 'corridors' | 'sites';
+type Overlay = 'chargers' | 'substations' | 'corridors' | 'sites' | 'context' | 'power' | 'cities';
 const MODES: [Mode, string][] = [['biv', 'EVs and chargers'], ['gap', 'Gap score'], ['evpc', 'EVs per charger']];
 const BASEMAPS: [Basemap, string][] = [['light', 'Streets'], ['satellite', 'Satellite'], ['none', 'None']];
-const OVERLAYS: [Overlay, string][] = [['chargers', 'Chargers'], ['substations', 'Substations'], ['corridors', 'Corridors'], ['sites', 'Candidate sites']];
+const OVERLAYS: [Overlay, string][] = [
+  ['chargers', 'Chargers'], ['substations', 'Substations'], ['power', 'Power plants'], ['corridors', 'Corridors'],
+  ['sites', 'Candidate sites'], ['context', 'Tourism, industry, airports'], ['cities', 'City outlines (Pune, Mumbai)'],
+];
+const CONTEXT_COLORS: Record<string, string> = { tourism: '--marigold', industrial: '--peacock-700', airport: '--rani' };
+const CONTEXT_LABEL: Record<string, string> = { tourism: 'Tourism site', industrial: 'Industrial area', airport: 'Airport' };
+const GRID_LABEL = { near: 'near a substation (2 km or less)', medium: 'medium distance to a substation (2 to 10 km)', far: 'far from a substation (over 10 km)' } as const;
 const EVPC_STEPS = [50, 100, 200, 400]; // EVs per charger break points for the alternate layer
 const LABEL_ZOOM = 6; // district names appear from here
 const FILL_OPACITY: Record<Basemap, number> = { none: 1, light: 0.62, satellite: 0.4 };
@@ -77,7 +83,7 @@ export default function MapView() {
   const [mode, setMode] = useState<Mode>('biv');
   const [basemap, setBasemap] = useState<Basemap>(() => (navigator.onLine === false ? 'none' : 'light'));
   const [tilesFailed, setTilesFailed] = useState(false);
-  const [on, setOn] = useState<Record<Overlay, boolean>>({ chargers: false, substations: false, corridors: false, sites: false });
+  const [on, setOn] = useState<Record<Overlay, boolean>>({ chargers: false, substations: false, corridors: false, sites: false, context: false, power: false, cities: false });
   const [stateF, setStateF] = useState('');
   const [query, setQuery] = useState('');
   const [painted, setPainted] = useState(false);
@@ -138,7 +144,7 @@ export default function MapView() {
       m.addLayer({ id: 'district-hatch', type: 'fill', source: 'districts', filter: ['==', ['get', 'band'], 0], paint: { 'fill-pattern': 'hatch' } });
       m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': css('--white'), 'line-width': 0.5 } });
       m.addLayer({ id: 'district-sel', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': css('--ink'), 'line-width': 2.5 } });
-      const pointLayers = () => ['sites', 'ch-pt', 'ch-cluster'].filter((l) => m.getLayer(l));
+      const pointLayers = () => ['sites', 'ch-pt', 'ch-cluster', 'ctx', 'pp'].filter((l) => m.getLayer(l));
       m.on('click', 'district-fill', (e: MapLayerMouseEvent) => {
         if (pointLayers().length && m.queryRenderedFeatures(e.point, { layers: pointLayers() }).length) return; // a point was clicked
         const id = e.features?.[0]?.properties?.id as string | undefined;
@@ -325,6 +331,9 @@ export default function MapView() {
               <div><dt>Chargers found</dt><dd>{formatIN(selected.chargers)}</dd></div>
               <div><dt>Adjusted for coverage</dt><dd>{formatIN(selected.chargersAdjusted, 1)}</dd></div>
               <div><dt>To add by 2030</dt><dd>{formatIN(selected.forecast['2030'].chargersToAdd)} <ModelledTag /></dd></div>
+              {selected.population2025 != null && <div><dt>Population 2025 (WorldPop)</dt><dd>{formatCompactIN(selected.population2025)} <ModelledTag note="Modelled. WorldPop 2025 spreads people by a model; dense cores such as Mumbai come out far below Census 2011, which inflates their per-person figures." /></dd></div>}
+              {selected.chargersPerLakh != null && <div><dt>Chargers per lakh people</dt><dd>{formatIN(selected.chargersPerLakh, 1)}</dd></div>}
+              {selected.chargersPer1000Evs != null && <div><dt>Chargers per 1,000 EVs</dt><dd>{formatIN(selected.chargersPer1000Evs, 1)}</dd></div>}
             </dl>
             {selected.evsPerCharger == null && <p className="map-note">We found no chargers here. The inventory is partial, so this may be a data gap, not an absence.</p>}
             <MapLinks lat={selected.lat} lon={selected.lon} />
@@ -381,6 +390,14 @@ function OverlayLegend({ on }: { on: Record<Overlay, boolean> }) {
           <span><i className="line thick" style={{ background: 'var(--rani)' }} />Stretch longer than the 25 km spacing norm</span></li>
       )}
       {on.sites && <li><span><i className="dot ring" style={{ background: 'var(--marigold)' }} /><b>Candidate sites</b> ({formatIN(sites.length)}), click for details</span></li>}
+      {on.power && <li><span><i className="dot sq" style={{ background: 'var(--ink)' }} /><b>Power plants</b> (CEA), size by capacity</span></li>}
+      {on.context && (
+        <li><span><b>Demand generators</b> (OpenStreetMap)</span>
+          <span className="src-keys">{Object.entries(CONTEXT_LABEL).map(([k, l]) => (
+            <span key={k}><i className="dot sm" style={{ background: `var(${CONTEXT_COLORS[k]})` }} />{l}</span>
+          ))}</span></li>
+      )}
+      {on.cities && <li><span><i className="line dash" /><b>City outlines</b>, GHSL urban centre</span></li>}
     </ul>
   );
 }
@@ -429,6 +446,9 @@ function Overlays({ map, on, onPoint }: { map: MLMap; on: Record<Overlay, boolea
       {on.substations && <SubstationLayer map={map} />}
       {on.corridors && <CorridorLayer map={map} />}
       {on.sites && <SiteLayer map={map} onPoint={onPoint} />}
+      {on.context && <ContextLayer map={map} onPoint={onPoint} />}
+      {on.power && <PowerLayer map={map} onPoint={onPoint} />}
+      {on.cities && <CityLayer map={map} onPoint={onPoint} />}
     </>
   );
 }
@@ -512,7 +532,7 @@ function SiteLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => vo
       onPoint({
         title: `Candidate site ${s.rank}${d ? `, ${d.name}` : ''}`, lat: s.lat, lon: s.lon,
         lines: [
-          `${TYPE_LABEL[s.chargerType]}, ${s.connectors} connectors. Nearest substation ${formatKm(s.nearestSubstationKm)}.`,
+          `${TYPE_LABEL[s.chargerType]}, ${s.connectors} connectors. Nearest substation ${formatKm(s.nearestSubstationKm)}${s.gridReadiness ? `, ${GRID_LABEL[s.gridReadiness]}` : ''}.`,
           ...(cor ? [`On ${cor.name}.`] : []),
           s.reason,
         ],
@@ -523,5 +543,70 @@ function SiteLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => vo
     map.on('mouseenter', 'sites', enter);
     return () => { map.off('click', 'sites', show); map.off('mouseenter', 'sites', enter); };
   }, ['sites'], ['sites'], [sites]);
+  return null;
+}
+
+function ContextLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => void }) {
+  const { districts } = useData();
+  const r = useContextPoints();
+  const ready = r.status === 'ready' ? r.data : null;
+  useLayers(map, () => {
+    if (!ready) return;
+    map.addSource('ctx', { type: 'geojson', data: { type: 'FeatureCollection', features: ready.rows.map((c, i) => ({ type: 'Feature', properties: { k: ready.kinds[c[2]], i }, geometry: { type: 'Point', coordinates: [c[1], c[0]] } })) } as never });
+    map.addLayer({ id: 'ctx', type: 'circle', source: 'ctx', minzoom: 5, paint: {
+      'circle-color': ['match', ['get', 'k'], ...Object.entries(CONTEXT_COLORS).flatMap(([k, v]) => [k, css(v)]), css('--ink')] as never,
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 10, 5], 'circle-stroke-color': css('--white'), 'circle-stroke-width': 0.8,
+    } });
+    const show = (e: MapLayerMouseEvent) => {
+      const row = ready.rows[e.features?.[0]?.properties?.i as number]; if (!row) return;
+      const d = districts[row[4]];
+      onPoint({ title: row[3] || CONTEXT_LABEL[ready.kinds[row[2]]], lat: row[0], lon: row[1], lines: [`${CONTEXT_LABEL[ready.kinds[row[2]]]}${d ? `, ${d.name}, ${d.state}` : ''}.`] });
+    };
+    map.on('click', 'ctx', show);
+    return () => { map.off('click', 'ctx', show); };
+  }, ['ctx'], ['ctx'], [ready]);
+  return null;
+}
+
+function PowerLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => void }) {
+  const { districts } = useData();
+  const r = usePowerPlants();
+  const ready = r.status === 'ready' ? r.data : null;
+  useLayers(map, () => {
+    if (!ready) return;
+    map.addSource('pp', { type: 'geojson', data: { type: 'FeatureCollection', features: ready.rows.map((p, i) => ({ type: 'Feature', properties: { mw: p[4] ?? 0, i }, geometry: { type: 'Point', coordinates: [p[1], p[0]] } })) } as never });
+    map.addLayer({ id: 'pp', type: 'circle', source: 'pp', paint: {
+      'circle-color': css('--ink'), 'circle-opacity': 0.8, 'circle-stroke-color': css('--white'), 'circle-stroke-width': 1,
+      'circle-radius': ['interpolate', ['linear'], ['get', 'mw'], 0, 3, 1000, 6, 4000, 10],
+    } });
+    const show = (e: MapLayerMouseEvent) => {
+      const p = ready.rows[e.features?.[0]?.properties?.i as number]; if (!p) return;
+      const d = districts[p[5]];
+      onPoint({ title: p[3], lat: p[0], lon: p[1], lines: [`${ready.types[p[2]].replace(/_/g, ' ')} power plant${p[4] != null ? `, ${formatIN(p[4])} MW` : ''}.`, d ? `${d.name}, ${d.state}.` : ''].filter(Boolean) });
+    };
+    map.on('click', 'pp', show);
+    return () => { map.off('click', 'pp', show); };
+  }, ['pp'], ['pp'], [ready]);
+  return null;
+}
+
+function CityLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) => void }) {
+  const r = useCities();
+  const ready = r.status === 'ready' ? r.data : null;
+  useLayers(map, () => {
+    if (!ready) return;
+    map.addSource('cities', { type: 'geojson', data: { type: 'FeatureCollection', features: ready.map((c, i) => ({ type: 'Feature', properties: { i }, geometry: c.outline })) } as never });
+    map.addLayer({ id: 'cities-fill', type: 'fill', source: 'cities', paint: { 'fill-color': css('--marigold'), 'fill-opacity': 0.12 } });
+    map.addLayer({ id: 'cities', type: 'line', source: 'cities', paint: { 'line-color': css('--ink'), 'line-width': 2, 'line-dasharray': [2, 1] } });
+    const show = (e: MapLayerMouseEvent) => {
+      const c = ready[e.features?.[0]?.properties?.i as number]; if (!c) return;
+      onPoint({ title: `${c.name} urban area`, lat: e.lngLat.lat, lon: e.lngLat.lng, lines: [
+        `${formatIN(c.areaKm2)} km². About ${formatCompactIN(c.evsModelled)} EVs (modelled) and ${formatIN(c.chargers)} chargers found inside.`,
+        `GHSL urban centre (${c.ucdbName}), cut to the city's districts.`,
+      ] });
+    };
+    map.on('click', 'cities-fill', show);
+    return () => { map.off('click', 'cities-fill', show); };
+  }, ['cities', 'cities-fill'], ['cities'], [ready]);
   return null;
 }

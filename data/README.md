@@ -34,7 +34,10 @@ Fetch these into `data/raw/` before running the build and pipeline. Source detai
 | `raw/chargers/bee_evyatra_snapshot_2024-12.csv` | Holds contact names and phone numbers; no licence on the public GitHub copy | `scripts/build_data_csv.py` (contact columns are not merged) |
 | `raw/vahan_rto/fuel.csv` | Large (India Data Portal, ODC-BY). Exclude RTO code `HR207`: it is an all-India total | `scripts/build_data_csv.py`, pipeline step 02 |
 | `raw/roads/morth_national_highways.parquet` | Large (PM GatiShakti, June 2022) | pipeline step 04 |
+| `raw/worldpop/ind_pop_2025_CN_1km_R2025A_UA_v1.tif` | Large raster (16 MB). WorldPop 2025 India, constrained, 1 km, R2025A. CC BY 4.0. Downloaded 2026-12-15 from https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/1km_ua/constrained/ind_pop_2025_CN_1km_R2025A_UA_v1.tif | pipeline step 05 |
+| `raw/ghsl/GHS_SMOD_E2025_GLOBE_R2023A_54009_1000_V2_0.zip` | Large (28 MB). GHSL settlement model (degree of urbanisation), 2025, 1 km, Mollweide. CC BY 4.0 (European Commission, JRC). Downloaded 2026-12-15 from https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_SMOD_GLOBE_R2023A/GHS_SMOD_E2025_GLOBE_R2023A_54009_1000/V2-0/GHS_SMOD_E2025_GLOBE_R2023A_54009_1000_V2_0.zip | pipeline step 05 |
+| `raw/ghsl/GHS_UCDB_REGION_CENTRAL_AND_SOUTHERN_ASIA_R2024A_V1_2.zip` | Large (71 MB). GHSL Urban Centre Database R2024A, Central and Southern Asia. CC BY 4.0 (European Commission, JRC). Downloaded 2026-12-15 from https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_UCDB_GLOBE_R2024A/GHS_UCDB_REGION_R2024A/GHS_UCDB_REGION_CENTRAL_AND_SOUTHERN_ASIA_R2024A/V1-2/GHS_UCDB_REGION_CENTRAL_AND_SOUTHERN_ASIA_R2024A_V1_2.zip | pipeline step 05 |
 
-Without them the build stops at those inputs.
+Without them the build stops at those inputs. Step 05 reads the WorldPop and GHSL files from `data/raw/`, or from the folder in the `RAW_DIR` environment variable (useful in a git worktree: point it at the main checkout's `data/raw`). The zips are read as they are, no unzipping needed.
 
 `charger_pending` holds Zeon stations collected after the Round 1 figures were fixed. The pipeline skips this layer until it is promoted to `charger`.

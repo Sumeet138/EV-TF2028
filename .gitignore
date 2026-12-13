@@ -11,6 +11,9 @@ data/raw/chargers/bee_evyatra_snapshot_2024-12.csv
 # Large raw tables, re-download per data/README.md
 data/raw/vahan_rto/
 data/raw/roads/morth_national_highways.parquet
+# WorldPop and GHSL rasters (CC BY 4.0), re-download per data/README.md
+data/raw/worldpop/
+data/raw/ghsl/
 __pycache__/
 .claude/
 skills-lock.json

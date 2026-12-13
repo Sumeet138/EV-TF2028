@@ -1,11 +1,13 @@
-"""Step 5: join data/processed/ into the client's static JSON files (client/public/data/), see docs/CONTRACT.md.
+"""Step 7: join data/processed/ into the client's static JSON files (client/public/data/), see docs/CONTRACT.md.
 
-Fails loudly when an input is missing or an output has the wrong shape.
-Run: uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy python scripts/pipeline/05_export.py
+Fails loudly when an input is missing or an output has the wrong shape. Context fields (step 05) are added on top of the
+existing ones; a validation check compares the existing fields with the committed client/public/data files.
+Run: uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy python scripts/pipeline/07_export.py
 """
 import json
 import math
 import re
+import subprocess
 from datetime import datetime, timezone
 
 import geopandas as gpd
@@ -13,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from common import DATA_CSV, GEOJSON, OUT, RAW, ROOT, STATES
+from shapely.geometry import shape
 
 DEST = ROOT / "client" / "public" / "data"
 DEST.mkdir(parents=True, exist_ok=True)
@@ -70,6 +73,15 @@ for a in ["gap", "forecast", "corridors"]:
     assump += j["assumptions"] if isinstance(j, dict) else j
     if isinstance(j, dict) and "norms" in j:
         gap_norms = j["norms"]
+ctx_assump = json.loads(need("assumptions_context.json").read_text())
+assump += ctx_assump["assumptions"]
+ctx_d = pd.read_csv(need("districts_context.csv")).set_index("id")
+ctx_s = pd.read_csv(need("states_context.csv")).set_index("name")
+ctx_sites = json.loads(need("sites_context.json").read_text())
+ctx_nat = json.loads(need("context_national.json").read_text())
+ctx_pts = json.loads(need("context_points.json").read_text())
+plants = json.loads(need("powerplants.json").read_text())
+cities = json.loads(need("cities.json").read_text())
 subs_raw = json.loads((RAW / "grid" / "osm_substations.json").read_text())["elements"]
 data = pd.read_csv(DATA_CSV, low_memory=False)
 
@@ -141,6 +153,29 @@ national = {
     "chargersToAdd": {y: int(sum(x["forecast"][y]["chargersToAdd"] for x in districts)) for y in FY},
     "chargersToAddRange": json.loads((OUT / "scenarios.json").read_text()).get("sensitivity"),
 }
+
+# ---------- context fields (step 05): added on top, existing fields untouched ----------
+num = lambda v: None if v is None or (isinstance(v, float) and not math.isfinite(v)) or pd.isna(v) else float(v)
+for x in districts:
+    c = ctx_d.loc[x["id"]]
+    x.update({"population2025": int(c.population2025), "chargersPerLakh": num(c.chargersPerLakh),
+              "chargersPer1000Evs": num(c.chargersPer1000Evs), "urbanExtentShare": float(c.urbanExtentShare),
+              "context": {"tourism": int(c.tourism), "industrial": int(c.industrial), "airports": int(c.airports),
+                          "powerPlants": int(c.powerPlants)}})
+for x in states:
+    c = ctx_s.loc[x["name"]]
+    x.update({"population2025": int(c.population2025), "chargersPerLakh": num(c.chargersPerLakh),
+              "chargersPer1000Evs": num(c.chargersPer1000Evs),
+              "uptime": None if pd.isna(c.uptimeInstalled) else {
+                  "share": float(c.uptimeOperational / c.uptimeInstalled), "installed": int(c.uptimeInstalled),
+                  "operational": int(c.uptimeOperational), "asOf": ctx_nat["omcStations"]["asOf"]}})
+for x in sites:
+    c = ctx_sites[x["id"]]
+    x["gridReadiness"] = c["gridReadiness"]
+    if c["contextWords"]:
+        x["reason"] = x["reason"] + " " + c["contextWords"]
+national["pmEdrive"] = ctx_nat["pmEdrive"]
+national["omcStations"] = ctx_nat["omcStations"]
 
 # ---------- chargers.json, substations.json ----------
 SRC = ["Tata Power", "Statiq", "BEE", "OCM", "Operators", "OSM"]
@@ -231,11 +266,47 @@ sources = [
     {"name": "VIIRS night lights 2024", "layer": "Economic activity", "rows": cnt(layer="economy"), "licence": "Open", "url": "https://github.com/yashveeeeeer/india-geodata"},
     {"name": "OpenStreetMap (power=substation)", "layer": "Grid", "rows": len(subs), "licence": "ODbL", "url": "https://www.openstreetmap.org"},
     {"name": "MoP EV charging guidelines (2022, amended 2023)", "layer": "Spacing norms", "rows": 0, "licence": "Govt document", "url": "https://powermin.gov.in"},
-]
+] + ctx_assump["sources"]
 norms = gap_norms  # quoted clause from the MoP guidelines, written by 02_gap.py
 assert {"urbanSpacingKm", "highwaySpacingKm", "source"} <= set(norms)
 
 pop_c = pd.read_csv(RAW / "demographics/census2011_districts.csv").Population.sum()
+
+
+def committed(name):
+    """The file as committed at HEAD, for the unchanged-fields check."""
+    r = subprocess.run(["git", "show", f"HEAD:client/public/data/{name}"], cwd=ROOT, capture_output=True, check=True)
+    return json.loads(r.stdout.decode("utf-8"))
+
+
+def same_as_committed():
+    """Every field in the committed districts, states and sites keeps its value; a site reason may only grow (context words)."""
+    bad = []
+    for name, rows, key in [("districts.json", districts, "id"), ("states.json", states, "name"), ("sites.json", sites, "id")]:
+        new = {r[key]: r for r in clean(rows)}
+        old = committed(name)
+        if {r[key] for r in old} != set(new):
+            bad.append(f"{name}: row set differs")
+            continue
+        for o in old:
+            n = new[o[key]]
+            for k, v in o.items():
+                if k in ("reason", "gridReadiness") or k in CONTEXT_KEYS:
+                    continue
+                if n.get(k) != v:
+                    bad.append(f"{name} {o[key]}.{k}")
+            if "reason" in o and not n["reason"].startswith(o["reason"]):
+                bad.append(f"{name} {o[key]}.reason")
+    return bad
+
+
+CONTEXT_KEYS = {"population2025", "chargersPerLakh", "chargersPer1000Evs", "urbanExtentShare", "context", "uptime"}
+changed = same_as_committed()
+fin = lambda v: v is None or math.isfinite(v)
+geom_by_id = dict(zip(g.id, g.geometry))
+city_in = [(c["name"], shape(c["outline"]).intersection(gpd.GeoSeries([geom_by_id[i] for i in c["districtIds"]]).union_all()).area
+            / shape(c["outline"]).area) for c in cities]
+upt = [s["uptime"]["share"] for s in states if s["uptime"]]
 site_ids = {s["districtId"] for s in sites}
 checks = [
     ("Every district has a polygon and a data row", len(districts) == len(g) == geo.id.nunique(), f"{len(districts)} districts, {len(g)} polygons"),
@@ -252,6 +323,20 @@ checks = [
      and max(x["gapScore"] for x in districts if x["gapBand"] == 1) <= min(x["gapScore"] for x in districts if x["gapBand"] == 5), "bands 1-5"),
     ("Charger listings merge into the published stations", integration["stations"] == len(chargers["rows"]) < integration["listingsInIndia"],
      f"{integration['listingsInIndia']:,} listings in India -> {integration['stations']:,} stations"),
+    ("Gap scores, bands, forecasts and site fields equal the committed files", not changed,
+     "all existing fields unchanged" if not changed else f"{len(changed)} differ, e.g. {changed[:3]}"),
+    ("State uptime (oil-company operational / installed) is between 0 and 1", len(upt) >= 30 and all(0 <= u <= 1 for u in upt),
+     f"{len(upt)} states, {min(upt):.0%} to {max(upt):.0%}"),
+    ("WorldPop 2025 population is positive in every district", all(x["population2025"] > 0 for x in districts),
+     f"{sum(x['population2025'] for x in districts):,} people in {len(districts)} districts"),
+    ("Chargers per lakh and per 1,000 EVs are finite", all(fin(x[k]) for x in districts + states for k in ("chargersPerLakh", "chargersPer1000Evs"))
+     and all(x["chargersPerLakh"] is not None for x in districts + states), "districts and states"),
+    ("GHSL urban extent share is between 0 and 1", all(0 <= x["urbanExtentShare"] <= 1 for x in districts), "all districts"),
+    ("City clips lie inside their districts", len(cities) >= 2 and all(r > 0.995 for _, r in city_in),
+     ", ".join(f"{n} {r:.1%}" for n, r in city_in)),
+    ("Every site has a grid readiness class", all(s["gridReadiness"] in ("near", "medium", "far") for s in sites), f"{len(sites)} sites"),
+    ("Every context point and power plant maps to a district", all(0 <= r[-1] < len(districts) for r in ctx_pts["rows"] + plants["rows"]),
+     f"{len(ctx_pts['rows']):,} points, {len(plants['rows'])} power plants"),
     ("Polygon file under 2 MB", (DEST / "districts.geojson").stat().st_size < MAX_GEO, f"{(DEST / 'districts.geojson').stat().st_size / 2**20:.2f} MB, tolerance {tol:.3f} deg"),
 ]
 assump.append({"id": "charger-snapshots", "label": "Charger source snapshot dates",
@@ -265,7 +350,8 @@ meta = {"generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
 # ---------- write + final asserts ----------
 sizes = {n: write(n, o) for n, o in [("districts.json", districts), ("states.json", states), ("national.json", national),
                                       ("chargers.json", chargers), ("substations.json", subs), ("corridors.json", corr),
-                                      ("sites.json", sites), ("scenarios.json", scen), ("meta.json", meta)]}
+                                      ("sites.json", sites), ("scenarios.json", scen), ("meta.json", meta),
+                                      ("context.json", ctx_pts), ("powerplants.json", plants), ("cities.json", cities)]}
 sizes["districts.geojson"] = (DEST / "districts.geojson").stat().st_size
 total = sum(sizes.values())
 for n, s in sizes.items():

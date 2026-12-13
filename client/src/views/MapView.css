@@ -101,3 +101,5 @@
 .map-legend { max-height: calc(100% - 40px); overflow-y: auto; overflow-x: hidden; width: 260px; box-sizing: border-box; overscroll-behavior: contain; }
 .map-tip { max-width: 340px; line-height: 1.4; }
 .map-controls, .map-legend { z-index: 2; } /* above district labels */
+.map-legend .map-overlay-legend i.dot.sq { border-radius: 2px; }
+.map-legend .map-overlay-legend i.line.dash { width: 18px; height: 0; border-top: 2px dashed var(--ink); background: none; }

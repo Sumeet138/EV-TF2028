@@ -1,0 +1,132 @@
+{
+ "assumptions": [
+  {
+   "id": "population-2025",
+   "label": "District population 2025",
+   "value": "WorldPop 2025 constrained 1 km estimate (R2025A), summed per district: each pixel counts for the district holding its centre. 0 districts smaller than one pixel use the density at their centre times their area (none). India total 1,456,374,921. Census 2011 population is kept for the gap score. WorldPop spreads people by a model, so some districts differ a lot from Census: Mumbai City and Mumbai Suburban together get 4,046,863 against 12,442,373 in Census 2011, so per-lakh figures there run high.",
+   "source": "data/raw/worldpop/ind_pop_2025_CN_1km_R2025A_UA_v1.tif",
+   "kind": "modelled"
+  },
+  {
+   "id": "per-capita",
+   "label": "Chargers per lakh people and per 1,000 EVs",
+   "value": "Deduplicated stations found (not adjusted for coverage) divided by WorldPop 2025 population x 100,000, and by modelled cumulative EVs x 1,000. Null when a district has no modelled EVs. Found stations are about 59% of the official total, so these are lower bounds.",
+   "source": "scripts/pipeline/05_context.py",
+   "kind": "assumed"
+  },
+  {
+   "id": "urban-extent",
+   "label": "Urban extent share",
+   "value": "Share of the district's 1 km GHS-SMOD 2025 cells in an urban cluster or urban centre (class 21 or above: suburban, semi-dense, dense urban cluster, urban centre). Cells go to the district holding their centre.",
+   "source": "GHS-SMOD R2023A E2025, 1 km, Mollweide",
+   "kind": "modelled"
+  },
+  {
+   "id": "omc-uptime",
+   "label": "Charger uptime (oil-company stations)",
+   "value": "Operational divided by installed oil-company (IOCL, BPCL, HPCL) stations per state, as of 1 Mar 2026. National: 22,753 of 27,737 (82%). Covers oil-company stations only, used as the best public proxy for uptime of all public stations.",
+   "source": "PIB release 2246042; data/raw/chargers/official_statewise_counts.csv",
+   "kind": "measured"
+  },
+  {
+   "id": "pm-edrive",
+   "label": "PM E-DRIVE public chargers",
+   "value": "6,562 sanctioned, 0 installed, as of 4 Aug 2026.",
+   "source": "Lok Sabha written reply, Ministry of Heavy Industries, reported by Business Standard, 4 Aug 2026",
+   "kind": "measured"
+  },
+  {
+   "id": "grid-readiness",
+   "label": "Site grid readiness",
+   "value": "From the distance to the nearest OSM substation: near within 2 km, medium within 10 km, far beyond. OSM substation location only; no data on spare capacity or voltage at the site.",
+   "source": "scripts/pipeline/05_context.py",
+   "kind": "assumed"
+  },
+  {
+   "id": "context-words",
+   "label": "Places near a site",
+   "value": "Tourism sites and industrial areas (OSM), airports (HOT OSM export) and power plants (CEA) within 5 km of a site, appended to its reason. Context only; site choice and rank are unchanged.",
+   "source": "scripts/pipeline/05_context.py",
+   "kind": "assumed"
+  },
+  {
+   "id": "airport-points",
+   "label": "Airports from the HOT export",
+   "value": "The export is point features (gates, stands, towers, terminals). Points within 3 km of each other form one airport; a cluster needs an aerodrome, airstrip or terminal point, or 3 points. 135 airports and airfields found, including military fields; heliports are left out.",
+   "source": "data/raw/context/airports_points.geojson",
+   "kind": "assumed"
+  },
+  {
+   "id": "city-clip",
+   "label": "City clips (Pune, Mumbai)",
+   "value": "The GHSL urban centre (GHS-UCDB R2024A, 2025 epoch) cut to the city's districts: Pune district for Pune; Mumbai City and Mumbai Suburban for Mumbai (Thane and Navi Mumbai are left out). Chargers are stations found inside the clip.",
+   "source": "GHS-UCDB R2024A",
+   "kind": "assumed"
+  },
+  {
+   "id": "city-evs",
+   "label": "EVs inside a city clip",
+   "value": "Each district's modelled EVs times the clip's share of the district's WorldPop 2025 population.",
+   "source": "scripts/pipeline/05_context.py",
+   "kind": "modelled"
+  }
+ ],
+ "sources": [
+  {
+   "name": "WorldPop 2025 population, 1 km (R2025A)",
+   "layer": "Population 2025",
+   "rows": 735,
+   "licence": "CC BY 4.0",
+   "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/1km_ua/constrained/"
+  },
+  {
+   "name": "GHSL GHS-SMOD 2025 (R2023A), 1 km",
+   "layer": "Urban extent",
+   "rows": 735,
+   "licence": "CC BY 4.0",
+   "url": "https://human-settlement.emergency.copernicus.eu/download.php?ds=smod"
+  },
+  {
+   "name": "GHSL Urban Centre Database R2024A",
+   "layer": "City outlines (Pune, Mumbai)",
+   "rows": 2,
+   "licence": "CC BY 4.0",
+   "url": "https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php"
+  },
+  {
+   "name": "OpenStreetMap (tourism, landuse=industrial)",
+   "layer": "Context points",
+   "rows": 8050,
+   "licence": "ODbL",
+   "url": "https://www.openstreetmap.org"
+  },
+  {
+   "name": "HOT OSM export, India airports",
+   "layer": "Airports",
+   "rows": 135,
+   "licence": "ODbL",
+   "url": "https://data.humdata.org/dataset/hotosm_ind_airports"
+  },
+  {
+   "name": "CEA power plants via INDIAN-SHAPEFILES",
+   "layer": "Power plants",
+   "rows": 529,
+   "licence": "Open (community GeoJSON of CEA data)",
+   "url": "https://github.com/datta07/INDIAN-SHAPEFILES"
+  },
+  {
+   "name": "PIB release 2246042",
+   "layer": "Oil-company stations installed and operational",
+   "rows": 36,
+   "licence": "Govt document",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2246042"
+  },
+  {
+   "name": "Lok Sabha reply on PM E-DRIVE (Business Standard, 4 Aug 2026)",
+   "layer": "PM E-DRIVE chargers",
+   "rows": 1,
+   "licence": "Press report",
+   "url": "https://www.business-standard.com/industry/auto/pm-ev-drive-scheme-charges-stations-approved-infra-lok-sabha-sales-126080401097_1.html"
+  }
+ ]
+}

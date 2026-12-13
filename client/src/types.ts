@@ -34,6 +34,28 @@ export interface District {
   gapDrivers: string[]; // Up to 3 plain-language reasons
   confidence: Confidence;
   forecast: Record<'2027' | '2030' | '2035', Forecast>;
+  // Context (step 05). Optional so older files still type-check.
+  population2025?: number; // MODELLED: WorldPop 2025, 1 km, district zonal sum
+  chargersPerLakh?: number; // chargers / population2025 x 100,000
+  chargersPer1000Evs?: number | null; // chargers / evs x 1,000, null when no modelled EVs
+  urbanExtentShare?: number; // 0-1, share of GHS-SMOD 2025 cells that are urban cluster or urban centre
+  context?: DistrictContext;
+}
+
+/** Counts of context points inside the district. */
+export interface DistrictContext {
+  tourism: number; // OSM tourism sites
+  industrial: number; // OSM industrial areas
+  airports: number; // HOT OSM airports and airfields
+  powerPlants: number; // CEA power plants
+}
+
+/** Oil-company stations, operational / installed, as of 1 Mar 2026 (PIB 2246042). */
+export interface Uptime {
+  share: number; // 0-1
+  installed: number;
+  operational: number;
+  asOf: string;
 }
 
 export interface Forecast {
@@ -57,6 +79,11 @@ export interface State {
   gapBand: GapBand;
   districts: number;
   chargersToAdd2030: number;
+  // Context (step 05)
+  population2025?: number;
+  chargersPerLakh?: number;
+  chargersPer1000Evs?: number | null;
+  uptime?: Uptime | null; // null when the state has no oil-company figure
 }
 
 export interface National {
@@ -71,6 +98,10 @@ export interface National {
   evSeries: { year: number; evs: number }[];
   chargersToAdd: Record<'2027' | '2030' | '2035', number>;
   chargersToAddRange?: Record<'low' | 'base' | 'high', Record<'2027' | '2030' | '2035', number>> | null;
+  /** PM E-DRIVE public chargers, national (Lok Sabha reply, 4 Aug 2026). */
+  pmEdrive?: { sanctioned: number; installed: number; asOf: string; source: string; url: string };
+  /** Oil-company stations nationally, the uptime proxy. */
+  omcStations?: Uptime & { source: string; url: string };
 }
 
 /** Compact: [lat, lon, sourceIndex, name, districtIndex]. districtIndex is into districts.json. */
@@ -108,7 +139,40 @@ export interface Site {
   evsCovered: number;
   nearestSubstationKm: number;
   corridor: string | null;
-  reason: string;
+  reason: string; // Context words (places within 5 km) are appended by step 05
+  gridReadiness?: GridReadiness;
+}
+
+/** From nearestSubstationKm: near <= 2 km, medium <= 10 km, far beyond. See Meta assumption "grid-readiness". */
+export type GridReadiness = 'near' | 'medium' | 'far';
+
+/** Compact: [lat, lon, kindIndex, name, districtIndex]. kindIndex is into ContextPoints.kinds. */
+export type ContextRow = [number, number, number, string, number];
+export interface ContextPoints {
+  kinds: ('tourism' | 'industrial' | 'airport')[];
+  rows: ContextRow[];
+}
+
+/** Compact: [lat, lon, typeIndex, name, capacityMW | null, districtIndex]. */
+export type PowerPlantRow = [number, number, number, string, number | null, number];
+export interface PowerPlants {
+  types: string[]; // e.g. "coal", "hydro"
+  rows: PowerPlantRow[];
+}
+
+/** City clip: GHSL urban centre cut to the city's districts. */
+export interface City {
+  id: string; // "pune", "mumbai"
+  name: string;
+  districtIds: DistrictId[];
+  outline: { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown }; // GeoJSON geometry, [lon, lat]
+  areaKm2: number;
+  population2025: number; // MODELLED: WorldPop inside the clip
+  chargers: number; // Stations found inside the clip
+  evsModelled: number; // MODELLED: district EVs x clip share of district population
+  chargersPerLakh: number;
+  evsPerCharger: number | null;
+  ucdbName: string;
 }
 
 export interface Assumption {

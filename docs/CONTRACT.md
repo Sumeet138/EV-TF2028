@@ -10,10 +10,16 @@ data/raw + data/data.csv + data/india_districts.geojson
   -> scripts/pipeline/02_gap.py        -> data/processed/districts_gap.csv, states.csv
   -> scripts/pipeline/03_forecast.py   -> data/processed/districts_forecast.csv, scenarios.json
   -> scripts/pipeline/04_corridors.py  -> data/processed/corridors.json, sites.json
-  -> scripts/pipeline/05_export.py     -> client/public/data/*.json
+  -> scripts/pipeline/05_context.py    -> data/processed/districts_context.csv, states_context.csv, sites_context.json,
+                                          context_points.json, powerplants.json, cities.json, context_national.json,
+                                          assumptions_context.json (adds fields and files only)
+  -> scripts/pipeline/06_validation.py -> validation record
+  -> scripts/pipeline/07_export.py     -> client/public/data/*.json
 ```
 
-Run everything: `uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy python scripts/pipeline/run_all.py`.
+Run everything: `PYTHONUTF8=1 uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy --with rasterio python scripts/pipeline/run_all.py` (`run_all.py` runs every `[0-9][0-9]_*.py` in order). Step 05 needs the WorldPop and GHSL downloads listed in `data/README.md`; set `RAW_DIR` to read them from another checkout.
+
+Step 05 never changes existing fields. Step 07's validation list compares every existing district, state and site field with the committed `client/public/data/` files (a site `reason` may only gain appended context words) and fails the export on any difference.
 
 `data/processed/` is committed, small, and regenerable. Keep `client/public/data/` under 12 MB in total.
 
@@ -31,6 +37,11 @@ Run everything: `uv run --no-project --with pandas --with pyarrow --with openpyx
 | `sites.json` | `Site[]` |
 | `scenarios.json` | `Scenarios` |
 | `meta.json` | `Meta` (`integration` holds charger listings, merged stations and snapshot dates per source, for the Data page) |
+| `context.json` | `ContextPoints`, lazy-loaded: tourism sites, industrial areas, airports |
+| `powerplants.json` | `PowerPlants`, lazy-loaded |
+| `cities.json` | `City[]`: Pune and Mumbai clips (GHSL urban centre cut to the city's districts) with their aggregates |
+
+Context fields (step 05, all additive): `District.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `urbanExtentShare`, `context`; `State.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `uptime`; `Site.gridReadiness`; `National.pmEdrive`, `National.omcStations`. Every figure, threshold and source behind them is in `Meta.assumptions` and `Meta.sources`.
 
 ## API
 
