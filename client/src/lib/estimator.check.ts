@@ -6,7 +6,7 @@ import { estimate } from './estimator';
 
 const dir = new URL('../../../data/processed/', import.meta.url);
 const csv = (f: string) => {
-  const [h, ...rows] = readFileSync(new URL(f, dir), 'utf8').trim().split('\n');
+  const [h, ...rows] = readFileSync(new URL(f, dir), 'utf8').trim().split(/\r?\n/); // the CSVs may have CRLF line ends
   const head = h.split(',');
   return rows.map((r) => {
     const cells = (r.match(/("([^"]|"")*"|[^,]*)(,|$)/g) ?? []).slice(0, head.length);

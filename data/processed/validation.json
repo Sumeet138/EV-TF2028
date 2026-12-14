@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T06:40:42+00:00",
+ "generatedAt": "2026-12-15T07:05:34+00:00",
  "backtest": {
   "fitYears": [
    2014,
@@ -454,14 +454,14 @@
   "note": "District actual = sum of the export's RTOs mapped with the RTO-to-district crosswalk; RTOs the crosswalk cannot place are listed as unmatched, so district actuals undercount by that share. Error = (modelled - actual) / actual. WAPE = sum of absolute errors / sum of actuals over matched districts. RTO counts are Parivahan analytics 'RTO Wise and Fuel', calendar years 2014-2026, ELECTRIC(BOV) + PURE EV, all active and archived registrations.",
   "national": {
    "rtos": 1412,
-   "rtosMatched": 668,
-   "evShareMatched": 0.7608,
+   "rtosMatched": 696,
+   "evShareMatched": 0.7905,
    "actual": 11322158,
    "modelled": 10835574,
    "errorPct": -4.3,
-   "districtsCompared": 585,
-   "wapePct": 20.0,
-   "medianAbsErrorPct": 15.6,
+   "districtsCompared": 610,
+   "wapePct": 19.4,
+   "medianAbsErrorPct": 15.4,
    "byState": [
     {
      "state": "Uttar Pradesh",
@@ -552,7 +552,7 @@
      "actual": 383326,
      "modelled": 361606,
      "errorPct": -5.7,
-     "evShareMatched": 0.0
+     "evShareMatched": 0.8763
     },
     {
      "state": "West Bengal",

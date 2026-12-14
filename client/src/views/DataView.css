@@ -20,3 +20,4 @@
   .data h1 { font-size: var(--fs-28); }
   .data .api li { grid-template-columns: 1fr; gap: 0; }
 }
+.data header p.data-foot { font-size: var(--fs-13); }

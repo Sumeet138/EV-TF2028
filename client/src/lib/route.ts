@@ -37,10 +37,10 @@ export function navigate(view: View, params: Record<string, string | null | unde
   window.location.hash = hrefFor(view, params);
 }
 
-/** Update params on the current view without adding a history entry. */
+/** Update params on the current view without adding a history entry. Params not named are kept. */
 export function setParams(params: Record<string, string | null | undefined>) {
   const r = parse(window.location.hash);
-  const merged: Record<string, string | null | undefined> = { d: r.d, s: r.s, ...params };
+  const merged: Record<string, string | null | undefined> = { ...Object.fromEntries(r.params), ...params };
   history.replaceState(null, '', hrefFor(r.view, merged));
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }

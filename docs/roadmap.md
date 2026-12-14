@@ -9,7 +9,7 @@ Figures are from `client/public/data/meta.json` and `validation.json`. The metho
 - All 735 districts and 36 states and union territories are on the map.
 - 31,259 charging stations found, 59.3% of the official 52,718.
 - District EVs are modelled from state VAHAN totals, RTO shares and proxies.
-- All-India RTO-level VAHAN (1,412 RTOs) is already used, but **for validation only**: modelled district EVs are within -4.3% of the RTO total, WAPE 20.0% over 585 districts. It does not feed the model yet.
+- All-India RTO-level VAHAN (1,412 RTOs) is already used, but **for validation only**: modelled district EVs are within -4.3% of the RTO total, WAPE 19.4% over 610 districts. It does not feed the model yet.
 - Deep dives (city scope, spot-check) cover Maharashtra: Pune, Mumbai, Nagpur, Amravati.
 
 ## Summary
@@ -30,11 +30,11 @@ Figures are from `client/public/data/meta.json` and `validation.json`. The metho
 
 **What.** Replace the modelled district EVs with real RTO counts mapped to districts. Today the RTO export is used only to check the model.
 
-**Why.** District EVs are the largest input to the gap score. The check shows a WAPE of 20.0% all India and 15.5% in Maharashtra, with single districts off by up to +103.8% (Gadchiroli). Real counts remove that error where RTOs match.
+**Why.** District EVs are the largest input to the gap score. The check shows a WAPE of 19.4% all India and 15.5% in Maharashtra, with single districts off by up to +103.8% (Gadchiroli). Real counts remove that error where RTOs match.
 
 **Data needed.**
 - The Parivahan analytics "RTO Wise and Fuel" report, all states (we already hold an export, 1,412 RTOs, 2014-2026).
-- A better RTO-to-district crosswalk. Today only 51% of RTOs and 78.7% of RTO EVs match by name. Odisha matches 0%. An official list of RTO jurisdictions from MoRTH or state transport departments would fix this.
+- A better RTO-to-district crosswalk. Today only 51% of RTOs and 78.7% of RTO EVs match by name. An official list of RTO jurisdictions from MoRTH or state transport departments would fix this.
 
 **Note.** Gap scores and forecasts would change, so this needs a decision to re-run steps 02 and 03.
 

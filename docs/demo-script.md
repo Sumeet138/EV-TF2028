@@ -30,7 +30,7 @@ Screen: `#/map`, colour by "EVs and chargers". Hover Pune, then Amravati.
 
 Screen: `#/method`, validation section.
 
-"Round 1 promised a check against real RTO counts. Across 30 Maharashtra districts the weighted error is 15.5%, and the state total is −4.7%. All India: 585 districts, 20.0%. Pune comes out +7.8% and Amravati +14.7%, so read both as upper estimates."
+"Round 1 promised a check against real RTO counts. Across 30 Maharashtra districts the weighted error is 15.5%, and the state total is −4.7%. All India: 610 districts, 19.4%. Pune comes out +7.8% and Amravati +14.7%, so read both as upper estimates."
 
 ## 1:40 to 2:20, O3: gaps
 

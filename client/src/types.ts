@@ -102,6 +102,8 @@ export interface National {
   pmEdrive?: { sanctioned: number; installed: number; asOf: string; source: string; url: string };
   /** Oil-company stations nationally, the uptime proxy. */
   omcStations?: Uptime & { source: string; url: string };
+  /** MHI count of installed chargers (charge points, not stations). Footnote only. */
+  chargersMhi?: { chargers: number; swapping: number; asOf: string; source: string; url: string };
 }
 
 /** Compact: [lat, lon, sourceIndex, name, districtIndex]. districtIndex is into districts.json. */

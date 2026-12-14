@@ -176,12 +176,13 @@ def national_check(df, xw, modelled_all, dstate):
     """All-India: RTO codes ('PUNE - MH12' -> 'MH12') to districts with the crosswalk, against modelled district EVs."""
     df = df.copy()
     m = df.rto.astype(str).str.upper().str.extract(r"-\s*([A-Z]{2})\s*0*(\d{1,3})\s*$")
+    # Parivahan still labels Odisha RTOs OR1..OR901; the crosswalk uses the same numbers under OD (OR1 = OD1, Baleshwar)
+    m[0] = m[0].replace("OR", "OD")
     df["code"] = (m[0] + m[1].astype("Int64").astype(str)).where(m[0].notna())
     df["prefix"] = m[0]
     cw = {r: d for r, d in zip(xw.rto, xw.districtId) if isinstance(d, str)}
     pref_state = xw.assign(p=xw.rto.str[:2]).groupby("p").state.agg(lambda s: s.mode().iat[0]).to_dict()
     df["districtId"] = df.code.map(cw)
-    pref_state.setdefault("OR", pref_state.get("OD"))  # Parivahan still labels Odisha RTOs OR101..OR901; the crosswalk uses OD1..OD38
     df["state"] = df.prefix.map(pref_state)
     total = float(df.evs.sum())
     hit = df[df.districtId.notna()]

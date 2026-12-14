@@ -180,6 +180,10 @@ for x in sites:
         x["reason"] = x["reason"] + " " + c["contextWords"]
 national["pmEdrive"] = ctx_nat["pmEdrive"]
 national["omcStations"] = ctx_nat["omcStations"]
+# MHI count of chargers (charge points, not stations), footnote only: not comparable with the station total
+national["chargersMhi"] = {"chargers": 67657, "swapping": 1139, "asOf": "2026-08-07",
+                           "source": "Ministry of Heavy Industries release, reported by ANI, 12 Aug 2026",
+                           "url": "https://www.aninews.in/news/business/indias-ev-charging-network-expands-to-67657-1672-lakh-evs-sold-under-fame-ii20260812142901/"}
 
 # ---------- chargers.json, substations.json ----------
 SRC = ["Tata Power", "Statiq", "BEE", "OCM", "Operators", "OSM"]
@@ -385,6 +389,8 @@ assump += [
                + ", ".join(f"{d['name']} {d['confirmedByEye']}" for d in sc["districts"]) + ".",
      "kind": "measured"},
 ]
+sources.append({"name": "Ministry of Heavy Industries via ANI (12 Aug 2026)", "layer": "Installed EV chargers, national (footnote only)",
+                "rows": 1, "licence": "News report of a government release", "url": "https://www.aninews.in/news/business/indias-ev-charging-network-expands-to-67657-1672-lakh-evs-sold-under-fame-ii20260812142901/"})
 sources.append({"name": "Parivahan analytics dashboard (RTO export, all states)", "layer": "Validation: EV registrations by RTO, 2014-2026",
                 "rows": int(vh.get("rtos", 0)), "licence": "Govt open data (manual export, git-ignored)", "url": "https://analytics.parivahan.gov.in"})
 meta = {"generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sources": sources, "assumptions": assump, "norms": norms,

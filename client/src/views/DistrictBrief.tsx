@@ -81,7 +81,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
               ))}
             </tbody>
           </table>
-        ) : <p>No candidate sites for this district.</p>}
+        ) : <p>No candidate sites: sites are placed only in the 60 districts with the worst gap score and on highway gaps. Use the 2030 figures above to size a tender here.</p>}
         <p className="brief-small">Candidates for survey. Land and grid capacity are not checked. Coordinates open in Google Maps.</p>
       </section>
 

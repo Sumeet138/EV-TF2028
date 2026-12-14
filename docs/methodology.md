@@ -237,13 +237,13 @@ RTO EVs (ELECTRIC(BOV) + PURE EV, 2014-2026) exported by hand from the Parivahan
 | | All India | Maharashtra |
 |---|---:|---:|
 | RTOs | 1,412 | 58 |
-| RTO EVs placed in districts | 76% | 78% |
+| RTO EVs placed in districts | 79% | 78% |
 | Actual EVs | 1,13,22,158 | 12,79,077 |
 | Modelled EVs | 1,08,35,574 | 12,18,821 |
 | Total error | -4.3% | -4.7% |
-| Districts compared | 585 | 30 |
-| WAPE | 20.0% | 15.5% |
-| Median district error | 15.6% | 20.5% |
+| Districts compared | 610 | 30 |
+| WAPE | 19.4% | 15.5% |
+| Median district error | 15.4% | 20.5% |
 
 Maharashtra examples: Pune +7.8%, Nagpur +8.7%, Amravati +14.7%, Thane +46.6%, Gadchiroli +103.8%. District actuals undercount where RTOs are unmatched (for example Vasai, Kalyan, Panvel), so some positive errors are partly a matching artefact.
 
@@ -275,9 +275,9 @@ The official figure exists only per state, so districts are compared through the
 ## 13. Known limits
 
 - **Partial charger coverage.** We find 59% of official stations. Adjusted chargers and the coverage factor correct the gap score, but per-capita figures are lower bounds. The BEE snapshot is Dec 2024 and may hold closed stations.
-- **District EVs are modelled.** They are checked against RTO counts (WAPE 20.0% all India) but not built from them.
+- **District EVs are modelled.** They are checked against RTO counts (WAPE 19.4% all India) but not built from them.
 - **Registration is not charging.** EVs are counted at their RTO, often a dealer or fleet city.
-- **RTO matching.** By name only. Odisha's RTO codes are not matched at district level (0% of its RTO EVs placed), and Goa, Meghalaya, Sikkim, Lakshadweep and Andaman and Nicobar are also at 0%. Kerala, Arunachal Pradesh, West Bengal, Himachal Pradesh and Andhra Pradesh are below 40%.
+- **RTO matching.** By name only. Odisha's export uses the old OR codes, which are read as the crosswalk's OD codes with the same numbers (88% of its RTO EVs placed). Goa, Meghalaya, Sikkim, Lakshadweep and Andaman and Nicobar are also at 0%. Kerala, Arunachal Pradesh, West Bengal, Himachal Pradesh and Andhra Pradesh are below 40%.
 - **Modelled population.** WorldPop and GHSL spread people and built-up area by a model. Mumbai City plus Mumbai Suburban get 40,46,863 people in WorldPop 2025 against 1,24,42,373 in Census 2011, so per-lakh figures there run high.
 - **Census 2011** is still the base for households and the gap score proxy.
 - **Forecast.** The backtest over-predicts by 47% at two years out. K is assumed. Utilisation and public share are the largest levers.

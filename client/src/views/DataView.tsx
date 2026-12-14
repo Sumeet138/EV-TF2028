@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { chargerRecords, toCsv } from '../lib/chargerRecords';
 import { useChargers, useData } from '../lib/data';
-import { formatIN, formatPct } from '../lib/format';
+import { formatDay, formatIN, formatPct } from '../lib/format';
 import { Button } from '../ui';
 import './DataView.css';
 
@@ -61,8 +61,15 @@ export default function DataView() {
         <h1>Data</h1>
         <p>
           The unified charger list: what it is built from, how duplicates were merged, and how to take it away.
-          {' '}{formatIN(national.chargersFound)} stations against {formatIN(official)} officially reported as of {national.chargersOfficialAsOf} ({formatPct(national.coverageShare)}).
+          {' '}{formatIN(national.chargersFound)} stations against {formatIN(official)} officially reported as of {formatDay(national.chargersOfficialAsOf)} ({formatPct(national.coverageShare)}).
         </p>
+        {national.chargersMhi && (
+          <p className="data-foot">
+            The Ministry of Heavy Industries counted {formatIN(national.chargersMhi.chargers)} installed EV chargers on {formatDay(national.chargersMhi.asOf)}, including {formatIN(national.chargersMhi.swapping)} battery-swapping chargers
+            (<a href={national.chargersMhi.url} target="_blank" rel="noreferrer">{national.chargersMhi.source}</a>).
+            That counts charge points, not stations, so it is not compared with the station total.
+          </p>
+        )}
       </header>
 
       {ig && (

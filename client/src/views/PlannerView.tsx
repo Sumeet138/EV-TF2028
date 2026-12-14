@@ -36,7 +36,8 @@ export default function PlannerView() {
 
   const initD = route.d ? districtById.get(route.d) : undefined;
   // `area` is a state name, or CITY + city id for a city scope.
-  const [area, setArea] = useState(initD?.state ?? route.s ?? [...states].filter((s) => districts.some((d) => d.state === s.name && !isUnscored(d))).sort((a, b) => b.chargersToAdd2030 - a.chargersToAdd2030)[0]?.name ?? '');
+  const initC = route.params.get('c');
+  const [area, setArea] = useState(initC ? CITY + initC : initD?.state ?? route.s ?? [...states].filter((s) => districts.some((d) => d.state === s.name && !isUnscored(d))).sort((a, b) => b.chargersToAdd2030 - a.chargersToAdd2030)[0]?.name ?? '');
   const [dist, setDist] = useState(initD?.id ?? ALL);
   const [year, setYear] = useState<Year>('2030');
   const [scen, setScen] = useState<ScenarioKey>('base');
@@ -84,12 +85,15 @@ export default function PlannerView() {
   ].filter(Boolean) as string[];
 
   const reset = () => { setShare(def.publicShare); setUtil(def.utilisation); setM2(def.fleetMix['2W']); setM3(def.fleetMix['3W']); };
-  const pickState = (s: string) => { setArea(s); setDist(ALL); setParams({ s: s.startsWith(CITY) ? null : s, d: null }); };
+  const pickState = (s: string) => {
+    const c = s.startsWith(CITY) ? s.slice(CITY.length) : null;
+    setArea(s); setDist(ALL); setParams({ s: c ? null : s, c, d: null });
+  };
   const pickDist = (id: string) => { setDist(id); setParams({ d: id === ALL ? null : id }); };
   const openDistrict = (id: string) => {
     const d = districtById.get(id);
     if (!d) return;
-    setArea(d.state); setDist(id); setParams({ s: d.state, d: id });
+    setArea(d.state); setDist(id); setParams({ s: d.state, c: null, d: id });
     document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const scopeName = city ? `${city.name} city` : dist === ALL ? state : districtById.get(dist)?.name ?? state;
@@ -205,7 +209,7 @@ export default function PlannerView() {
       <Panel title="Site recommendations" actions={<Button variant="primary" onClick={exportCsv} disabled={!picks.length}><Download aria-hidden="true" /> Export plan CSV</Button>}>
         {picks.length ? (
           <Table caption="Recommended sites" columns={siteCols} rows={picks} rowKey={(s) => s.id} />
-        ) : <p className="plan-sub">No candidate sites for this selection.</p>}
+        ) : <p className="plan-sub">No candidate sites for this selection. Sites are placed only in the 60 districts with the worst gap score and on highway gaps.</p>}
         <p className="plan-sub">
           Candidates for survey. Land and grid capacity are not checked.
           {city && ` Sites cover the whole of ${city.districtIds.map((id) => districtById.get(id)?.name ?? id).join(' and ')}, not only the urban area.`}
