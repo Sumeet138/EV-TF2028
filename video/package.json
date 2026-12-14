@@ -1,0 +1,23 @@
+{
+  "name": "ev-infra-demo-video",
+  "private": true,
+  "description": "Backup demo video for the finale, rendered with Remotion. Not part of the app build.",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Demo out/ev-infra-map-demo.mp4 --codec=h264 --crf=18",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "puppeteer-core": "26.1.0",
+    "typescript": "7.0.2"
+  }
+}
