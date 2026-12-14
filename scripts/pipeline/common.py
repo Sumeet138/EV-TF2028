@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import numpy as np
+from pyproj import Transformer
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 RAW = ROOT / "data" / "raw"
@@ -10,6 +11,7 @@ OUT = ROOT / "data" / "processed"
 DATA_CSV = ROOT / "data" / "data.csv"
 GEOJSON = ROOT / "data" / "india_districts.geojson"
 AREA_CRS = "EPSG:6933"  # WGS 84 / NSIDC EASE-Grid 2.0, equal-area
+_TO_M = Transformer.from_crs(4326, 7755, always_xy=True)
 
 # canonical Title Case name -> (RTO letters, aliases as they appear in the sources)
 STATES = {
@@ -72,6 +74,7 @@ def slug(s):
 
 
 def to_m(lat, lon):
-    """Local equirectangular metres, good to ~1% over India; enough for 30-100 m matching."""
-    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
-    return np.c_[lon * 111320 * np.cos(np.radians(lat)), lat * 110574]
+    """Metres on India's national Lambert conformal conic grid (EPSG:7755): distances good to about 2% anywhere in India.
+    (The earlier local formula, lon x cos(lat), sheared north-south offsets by up to 60%, so 100 m due north read as 118 m.)"""
+    x, y = _TO_M.transform(np.asarray(lon, float), np.asarray(lat, float))
+    return np.c_[x, y]

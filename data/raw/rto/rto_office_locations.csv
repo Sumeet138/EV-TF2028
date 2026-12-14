@@ -1,0 +1,1414 @@
+rto,rtoName,state,town,matchedAs,method,place,geonameId,featureCode,population,lat,lon,districtId
+AN1,Port Blair DTO,Andaman and Nicobar Islands,PORT BLAIR,PORT BLAIR,full,Port Blair,1259385,PPLA,112050.0,11.66613,92.74635,andaman-and-nicobar-islands-south-andaman
+AP102,Hindupur RTA,Andhra Pradesh,HINDUPUR,HINDUPUR,full,Hindupur,1270079,PPL,151677.0,13.82807,77.49143,andhra-pradesh-anantapur
+AP103,Tirupati RTA,Andhra Pradesh,TIRUPATI,TIRUPATI,full,Tirupati,1254360,PPL,295323.0,13.63551,79.41989,andhra-pradesh-chittoor
+AP104,Badvel MVI Office,Andhra Pradesh,BADVEL,BADVEL,full,Badvel,1277949,PPL,70626.0,14.7451,79.06288,andhra-pradesh-kadapa-ysr
+AP105,Rajahmundry RTA,Andhra Pradesh,RAJAHMUNDRY,RAJAHMUNDRY,full,Rajamahendravaram,1258932,PPL,376333.0,17.00517,81.77784,andhra-pradesh-east-godavari
+AP107,Narasaraopet RTA,Andhra Pradesh,NARASARAOPET,NARASARAOPET,full,Narasaraopet,1261848,PPL,117489.0,16.23488,80.04927,andhra-pradesh-guntur
+AP113,Punganur UO,Andhra Pradesh,PUNGANUR,PUNGANUR,full,Punganūru,1259228,PPL,54746.0,13.36672,78.57186,andhra-pradesh-chittoor
+AP114,Nagari MVI Office,Andhra Pradesh,NAGARI,NAGARI,full,Nagari,1262240,PPL,62253.0,13.32139,79.58557,andhra-pradesh-chittoor
+AP116,Gudiwada RTA,Andhra Pradesh,GUDIWADA,GUDIVADA,spelling,Gudivāda,1270801,PPL,118167.0,16.43547,80.99555,andhra-pradesh-krishna
+AP121,Nandyal RTA,Andhra Pradesh,NANDYAL,NANDYAL,full,Nandyāl,1261927,PPL,211424.0,15.47799,78.4836,andhra-pradesh-kurnool
+AP126,Atmakur MVI Office,Andhra Pradesh,ATMAKUR,ATMAKUR,full,Atmakūr,1278201,PPL,35137.0,15.88109,78.58704,andhra-pradesh-kurnool
+AP127,Chirala UO,Andhra Pradesh,CHIRALA,CHIRALA,full,Chīrāla,1274106,PPL,92942.0,15.82385,80.35219,andhra-pradesh-prakasam
+AP130,Itchapuram MVI Office,Andhra Pradesh,ITCHAPURAM,ICHAPURAM,spelling,Ichchāpuram,1269827,PPL,36493.0,19.11393,84.68721,andhra-pradesh-srikakulam
+AP131,Anakapalli RTA,Andhra Pradesh,ANAKAPALLI,ANAKAPALLI,full,Anakapalle,1278688,PPL,86519.0,17.69134,83.00395,andhra-pradesh-visakhapatnam
+AP135,Parvathipuram RTO Office,Andhra Pradesh,PARVATHIPURAM,PARVATHIPURAM,small-unique,Pārvathipuram,11406589,PPL,0.0,15.60046,79.63292,andhra-pradesh-prakasam
+AP137,Bhimavaram RTA,Andhra Pradesh,BHIMAVARAM,BHIMAVARAM,full,Bhimavaram,1275947,PPL,146961.0,16.54078,81.52322,andhra-pradesh-west-godavari
+AP141,Regional Transport Office Rampachodavaram,Andhra Pradesh,RAMPACHODAVARAM,RAMPACHODAVARAM,full,Rampachodavaram,1274021,PPL,25074.0,17.44088,81.77558,andhra-pradesh-east-godavari
+AP16,Vijayawada RTA,Andhra Pradesh,VIJAYAWADA,VIJAYAWADA,full,Vijayawada,1253184,PPL,1143232.0,16.50745,80.6466,andhra-pradesh-krishna
+AP2,Anantapur RTA,Andhra Pradesh,ANANTAPUR,ANANTAPUR,full,Anantapur,1278672,PPL,267161.0,14.67784,77.60813,andhra-pradesh-anantapur
+AP202,Guntakal UO,Andhra Pradesh,GUNTAKAL,GUNTAKAL,full,Guntakal,1270670,PPL,126270.0,15.17112,77.36244,andhra-pradesh-anantapur
+AP203,RTO Madanapalle,Andhra Pradesh,MADANAPALLE,MADANAPALLE,full,Madanapalle,1264621,PPL,180180.0,13.5503,78.50288,andhra-pradesh-chittoor
+AP204,Proddutur RTA,Andhra Pradesh,PRODDUTUR,PRODDUTURU,spelling,Proddatūr,1259312,PPL,177797.0,14.7502,78.54813,andhra-pradesh-kadapa-ysr
+AP205,Amalapuram RTA,Andhra Pradesh,AMALAPURAM,AMALAPURAM,full,Amalāpuram,1278935,PPL,53231.0,16.57868,82.00609,andhra-pradesh-east-godavari
+AP207,Bapatla RTO Office,Andhra Pradesh,BAPATLA,BAPATLA,full,Bāpatla,1277183,PPL,70777.0,15.90422,80.46743,andhra-pradesh-prakasam
+AP21,Kurnool RTA,Andhra Pradesh,KURNOOL,KURNOOL,full,Kurnool,1265491,PPL,460184.0,15.82887,78.03602,andhra-pradesh-kurnool
+AP216,RTA Machilipatnam,Andhra Pradesh,MACHILIPATNAM,MACHILIPATNAM,full,Machilīpatnam,1264637,PPL,192827.0,16.18747,81.13888,andhra-pradesh-krishna
+AP221,Adoni RTO,Andhra Pradesh,ADONI,ADONI,full,Adoni,1279335,PPL,184625.0,15.62788,77.27495,andhra-pradesh-kurnool
+AP226,Gudur RTA,Andhra Pradesh,GUDUR,GUDUR,full,Gūdūr,1270791,PPL,74851.0,14.15093,79.8521,andhra-pradesh-sri-potti-sriramulu-nellore
+AP227,Kandukur MVI Office,Andhra Pradesh,KANDUKUR,KANDUKUR,full,Kandukūr,1268111,PPL,57246.0,15.21542,79.9039,andhra-pradesh-prakasam
+AP230,Palakonda RTA,Andhra Pradesh,PALAKONDA,PALAKONDA,full,Pālkonda,1260702,PPL,29378.0,18.60374,83.75568,andhra-pradesh-srikakulam
+AP231,Gajuwaka RTA,Andhra Pradesh,GAJUWAKA,GAJUWAKA,full,Gajuwaka,7302833,PPL,258944.0,17.7,83.21667,andhra-pradesh-visakhapatnam
+AP235,Salur MVI Office,Andhra Pradesh,SALUR,SALUR,full,Sālūr,1257587,PPL,50206.0,18.51716,83.20548,andhra-pradesh-vizianagaram
+AP237,Jangareddygudem RTA,Andhra Pradesh,JANGAREDDYGUDEM,,none,,,,,,,
+AP26,Nellore RTA,Andhra Pradesh,NELLORE,NELLORE,full,Nellore,1261529,PPLA2,547621.0,14.44992,79.98697,andhra-pradesh-sri-potti-sriramulu-nellore
+AP27,Prakasam RTA,Andhra Pradesh,PRAKASAM,,none,,,,,,,
+AP3,Chittoor RTA,Andhra Pradesh,CHITTOOR,CHITTOOR,full,Chittoor,1274033,PPLA2,160722.0,13.21055,79.0956,andhra-pradesh-chittoor
+AP30,Srikakulam RTA,Andhra Pradesh,SRIKAKULAM,SRIKAKULAM,full,Srikakulam,1255647,PPL,137944.0,18.2989,83.89751,andhra-pradesh-srikakulam
+AP302,RTO Kadiri,Andhra Pradesh,KADIRI,KADIRI,full,Kadiri,1268673,PPL,89429.0,14.11168,78.15982,andhra-pradesh-anantapur
+AP303,Palamaner MVI Office,Andhra Pradesh,PALAMANER,PALMANER,spelling,Palmaner,1260674,PPL,54035.0,13.2,78.74725,andhra-pradesh-chittoor
+AP304,Pulivendula MVI Office,Andhra Pradesh,PULIVENDULA,PULIVENDLA,spelling,Pulivendla,1259264,PPL,65706.0,14.42139,78.22502,andhra-pradesh-kadapa-ysr
+AP305,Unit Office Kathipudi,Andhra Pradesh,KATHIPUDI,,none,,,,,,,
+AP307,Chilakaluripeta MVI Office,Andhra Pradesh,CHILAKALURIPETA,CHILAKALURUPET,spelling,Chilakalūrupet,1274213,PPL,101398.0,16.08987,80.16705,andhra-pradesh-guntur
+AP31,Vishakapatnam RTA,Andhra Pradesh,VISHAKAPATNAM,VISHAKAPATNAM,full,Visakhapatnam,1253102,PPLA2,1063178.0,17.68009,83.20161,andhra-pradesh-visakhapatnam
+AP316,Nandigama RTA,Andhra Pradesh,NANDIGAMA,NANDIGAMA,full,Nandigāma,1261960,PPL,38219.0,16.7717,80.28596,andhra-pradesh-krishna
+AP321,Atmakur-Kurnool MVI Office,Andhra Pradesh,ATMAKUR-KURNOOL,,none,,,,,,,
+AP326,Kavali UO,Andhra Pradesh,KAVALI,KAVALI,full,Kāvali,1267394,PPL,90099.0,14.9163,79.99449,andhra-pradesh-sri-potti-sriramulu-nellore
+AP327,Markapur UO,Andhra Pradesh,MARKAPUR,MARKAPUR,full,Mārkāpur,1263504,PPL,71092.0,15.73534,79.26848,andhra-pradesh-prakasam
+AP330,Palasa MVI Office,Andhra Pradesh,PALASA,PALASA,full,Palāsa,1260771,PPL,65833.0,18.77257,84.41012,andhra-pradesh-srikakulam
+AP331,Narsipatnam MVI Office,Andhra Pradesh,NARSIPATNAM,NARSIPATNAM,full,Narsīpatnam,1261748,PPL,33757.0,17.66709,82.61245,andhra-pradesh-visakhapatnam
+AP337,Kovvuru UO,Andhra Pradesh,KOVVURU,KOVVURU,small-unique,Kovvūru,10770334,PPL,0.0,17.72906,82.66161,andhra-pradesh-visakhapatnam
+AP35,Vizianagaram RTA,Andhra Pradesh,VIZIANAGARAM,VIZIANAGARAM,full,Vizianagaram,1253084,PPLA2,228720.0,18.11692,83.41148,andhra-pradesh-vizianagaram
+AP37,RTA Eluru,Andhra Pradesh,ELURU,ELURU,full,Eluru,1272051,PPLA2,218020.0,16.71311,81.10437,andhra-pradesh-west-godavari
+AP4,Cuddapah RTA,Andhra Pradesh,CUDDAPAH,CUDDAPAH,full,Kadapa,1273800,PPL,344893.0,14.47995,78.82346,andhra-pradesh-kadapa-ysr
+AP402,Tadipatri UO,Andhra Pradesh,TADIPATRI,TADPATRI,spelling,Tadpatri,1255254,PPL,108171.0,14.90832,78.01031,andhra-pradesh-anantapur
+AP403,Piler MVI Office,Andhra Pradesh,PILER,PILER,full,Pīleru,1259689,PPL,41489.0,13.65584,78.93854,andhra-pradesh-chittoor
+AP404,Rajampet MVI Office,Andhra Pradesh,RAJAMPET,RAJAMPET,full,Rāzampeta,1258922,PPL,54050.0,14.19544,79.15896,andhra-pradesh-kadapa-ysr
+AP405,Mandapeta UO,Andhra Pradesh,MANDAPETA,MANDAPETA,full,Mandapeta,1263898,PPL,56063.0,16.86254,81.92921,andhra-pradesh-east-godavari
+AP407,Macherla MVI Office,Andhra Pradesh,MACHERLA,MACHERLA,full,Mācherla,1264647,PPL,57290.0,16.47635,79.43533,andhra-pradesh-guntur
+AP41,Paderu RTA,Andhra Pradesh,PADERU,PADERU,small-unique,Pāderu,1260932,PPL,0.0,18.07776,82.66037,andhra-pradesh-visakhapatnam
+AP416,Nuzvid UO,Andhra Pradesh,NUZVID,NUZVID,full,Nūzvīd,1261110,PPL,58590.0,16.78854,80.84593,andhra-pradesh-krishna
+AP421,Dhone MVI Office,Andhra Pradesh,DHONE,DHONE,full,Dhone,1272722,PPL,59272.0,15.3952,77.8715,andhra-pradesh-kurnool
+AP426,Sullurpet UO,Andhra Pradesh,SULLURPET,SULURPET,spelling,Sūlūru,1255483,PPL,38065.0,13.7,80.01667,andhra-pradesh-sri-potti-sriramulu-nellore
+AP427,Darsi UO,Andhra Pradesh,DARSI,DARSI,full,Darsi,1273448,PPL,33418.0,15.76978,79.67939,andhra-pradesh-prakasam
+AP430,Tekkali MVI Office,Andhra Pradesh,TEKKALI,TEKKALI,full,Tekkali,1254794,PPL,28631.0,18.6057,84.23546,andhra-pradesh-srikakulam
+AP437,Tadepalli Gudem UO,Andhra Pradesh,TADEPALLI GUDEM,TADEPALLI GUDEM,full,Tadepalligudem,1255264,PPL,112655.0,16.81467,81.52717,andhra-pradesh-west-godavari
+AP5,RTA Kakinada,Andhra Pradesh,KAKINADA,KAKINADA,full,Kākināda,1268561,PPL,384182.0,16.96036,82.23809,andhra-pradesh-east-godavari
+AP502,Unit Office Rayadurg,Andhra Pradesh,RAYADURG,RAYADURG,full,Rāyadrug,1258290,PPL,61749.0,14.69971,76.85241,andhra-pradesh-anantapur
+AP503,Puttur MVI Office,Andhra Pradesh,PUTTUR,PUTTUR,full,Puttūr,1259123,PPL,54092.0,13.44189,79.55314,andhra-pradesh-chittoor
+AP504,Rayachoti MVI Office,Andhra Pradesh,RAYACHOTI,RAYACHOTI,full,Rayachoti,1258291,PPL,91234.0,14.05723,78.75056,andhra-pradesh-kadapa-ysr
+AP505,Peddapuram MVI Office,Andhra Pradesh,PEDDAPURAM,PEDDAPURAM,full,Peddāpuram,1259954,PPL,49477.0,17.07701,82.13836,andhra-pradesh-east-godavari
+AP507,Mangalagiri MVI Office,Andhra Pradesh,MANGALAGIRI,MANGALAGIRI,full,Mangalagiri,1263797,PPL,107197.0,16.43083,80.56815,andhra-pradesh-guntur
+AP516,Vuyyuru UO,Andhra Pradesh,VUYYURU,VUYYURU,full,Vuyyūru,1253077,PPL,36755.0,16.36307,80.84406,andhra-pradesh-krishna
+AP537,Tanuku UO,Andhra Pradesh,TANUKU,TANUKU,full,Tanuku,1254953,PPL,77962.0,16.75438,81.68143,andhra-pradesh-west-godavari
+AP602,Dharamavaram Unit Office,Andhra Pradesh,DHARAMAVARAM,DHARMAVARAM,spelling,Dharmavaram,1272842,PPL,121874.0,14.41435,77.72035,andhra-pradesh-anantapur
+AP603,Srikalahasthi MVI Office,Andhra Pradesh,SRIKALAHASTHI,SRIKALAHASTI,spelling,Srikalahasti,9408449,PPL,80056.0,13.75514,79.70143,andhra-pradesh-chittoor
+AP605,Ramachandrapuram UO,Andhra Pradesh,RAMACHANDRAPURAM,RAMACHANDRAPURAM,full,Rāmachandrapuram,1258756,PPL,43657.0,16.83636,82.02871,andhra-pradesh-east-godavari
+AP607,Piduguralla UO,Andhra Pradesh,PIDUGURALLA,PIDUGURALLA,full,Pidugurālla,1259704,PPL,63103.0,16.47926,79.88632,andhra-pradesh-guntur
+AP616,Jaggayyapet UO,Andhra Pradesh,JAGGAYYAPET,JAGGAYYAPETA,spelling,Jaggayyapeta,1269570,PPL,41180.0,16.8938,80.09807,andhra-pradesh-krishna
+AP637,Palakole UO,Andhra Pradesh,PALAKOLE,PALAKOL,spelling,Palakollu,1260792,PPLA3,81199.0,16.5167,81.73,andhra-pradesh-west-godavari
+AP7,Guntur RTA,Andhra Pradesh,GUNTUR,GUNTUR,full,Guntur,1270668,PPL,670073.0,16.29974,80.45729,andhra-pradesh-guntur
+AP702,Kalyandurg RTO Office,Andhra Pradesh,KALYANDURG,KALYANDURG,full,Kalyandurg,7302838,PPL,32328.0,14.54519,77.10552,andhra-pradesh-anantapur
+AP705,Ravulapalem UO,Andhra Pradesh,RAVULAPALEM,RAVULAPALEM,small-shared,Ravulapalem,8438319,PPL,0.0,16.47927,81.98249,andhra-pradesh-east-godavari
+AP707,Tenali RTA,Andhra Pradesh,TENALI,TENALI,full,Thenali,1254757,PPLA3,164937.0,16.24253,80.63982,andhra-pradesh-guntur
+AP837,Devarapalli Unit Office,Andhra Pradesh,DEVARAPALLI,,none,,,,,,,
+AP905,Chintoor,Andhra Pradesh,CHINTOOR,,none,,,,,,,
+AR1,Itanagar Capital Region,Arunachal Pradesh,ITANAGAR CAPITAL REGION,ITANAGAR,part,Itanagar,1269655,PPLA,59490.0,27.08694,93.60987,arunachal-pradesh-papum-pare
+AR10,DIBANG VALLEY,Arunachal Pradesh,DIBANG VALLEY,,none,,,,,,,
+AR11,Lohit,Arunachal Pradesh,LOHIT,,none,,,,,,,
+AR12,Changlang,Arunachal Pradesh,CHANGLANG,CHANGLANG,full,Changlang,11186352,PPL,6236.0,27.13177,95.73486,arunachal-pradesh-changlang
+AR13,Tirap,Arunachal Pradesh,TIRAP,TIRAP,small-unique,Tirāp,1254417,PPL,0.0,27.16414,95.78127,arunachal-pradesh-changlang
+AR14,UPPER SIANG,Arunachal Pradesh,UPPER SIANG,,none,,,,,,,
+AR15,KURUNG KUMEY,Arunachal Pradesh,KURUNG KUMEY,,none,,,,,,,
+AR16,Lower Dibang Valley,Arunachal Pradesh,LOWER DIBANG VALLEY,,none,,,,,,,
+AR17,ANJAW,Arunachal Pradesh,ANJAW,,none,,,,,,,
+AR18,LONGDING,Arunachal Pradesh,LONGDING,LONGDING,small-unique,Longding,12523851,PPL,4234.0,26.88412,95.31946,arunachal-pradesh-longding
+AR19,KRA-DAADI,Arunachal Pradesh,KRA-DAADI,,none,,,,,,,
+AR2,Yupia,Arunachal Pradesh,YUPIA,YUPIA,small-unique,Yupia,11184333,PPL,0.0,27.14669,93.71922,arunachal-pradesh-papum-pare
+AR20,Namsai,Arunachal Pradesh,NAMSAI,NAMSAI,full,Namsai,11184668,PPLA2,14246.0,27.66904,95.86395,arunachal-pradesh-namsai
+AR21,SIANG,Arunachal Pradesh,SIANG,,none,,,,,,,
+AR22,Lower Siang,Arunachal Pradesh,LOWER SIANG,,none,,,,,,,
+AR23,KAMLE,Arunachal Pradesh,KAMLE,,none,,,,,,,
+AR24,PAKKE-KESANG,Arunachal Pradesh,PAKKE-KESANG,,none,,,,,,,
+AR25,Leparada,Arunachal Pradesh,LEPARADA,,none,,,,,,,
+AR26,SHI-YOMI,Arunachal Pradesh,SHI-YOMI,SHI-YOMI,full,Shi Yomi,12165950,PPL,13310.0,28.52999,94.37322,arunachal-pradesh-shi-yomi
+AR27,KEYI PANYOR,Arunachal Pradesh,KEYI PANYOR,,none,,,,,,,
+AR28,BICHOM,Arunachal Pradesh,BICHOM,,none,,,,,,,
+AR3,Tawang,Arunachal Pradesh,TAWANG,TAWANG,full,Tawang Town,1254832,PPL,11202.0,27.57417,91.795,arunachal-pradesh-tawang
+AR4,West Kameng,Arunachal Pradesh,WEST KAMENG,,none,,,,,,,
+AR5,East Kameng,Arunachal Pradesh,EAST KAMENG,,none,,,,,,,
+AR6,Lower Subansiri,Arunachal Pradesh,LOWER SUBANSIRI,,none,,,,,,,
+AR7,Upper Subansiri,Arunachal Pradesh,UPPER SUBANSIRI,,none,,,,,,,
+AR8,West Siang,Arunachal Pradesh,WEST SIANG,,none,,,,,,,
+AR9,East Siang,Arunachal Pradesh,EAST SIANG,,none,,,,,,,
+AS1,Kamrup,Assam,KAMRUP,,none,,,,,,,
+AS10,Karimganj,Assam,KARIMGANJ,KARIMGANJ,full,Karīmganj,1267758,PPL,56854.0,24.86919,92.35543,assam-karimganj
+AS11,Cachar,Assam,CACHAR,,none,,,,,,,
+AS12,Sonitpur,Assam,SONITPUR,SONITPUR,small-unique,Sonitpur,9781390,PPL,0.0,26.78196,92.44907,assam-sonitpur
+AS13,Darrang,Assam,DARRANG,DARRANG,full,Tezpur,1254710,PPL,75540.0,26.63333,92.8,assam-sonitpur
+AS14,Nalbari,Assam,NALBARI,NALBARI,full,Nalbāri,1262078,PPL,27839.0,26.43937,91.44041,assam-nalbari
+AS15,Barpeta,Assam,BARPETA,BARPETA,full,Barpeta,1276867,PPL,48824.0,26.32293,91.00632,assam-barpeta
+AS16,Kokrajhar,Assam,KOKRAJHAR,KOKRAJHAR,full,Kokrajhar,1266330,PPL,34136.0,26.40107,90.27286,assam-kokrajhar
+AS17,Dhubri,Assam,DHUBRI,DHUBRI,full,Dhubri,1272694,PPL,63388.0,26.01856,89.98564,assam-dhubri
+AS18,Goalpara,Assam,GOALPARA,GOALPARA,full,Goālpāra,1271151,PPL,53430.0,26.17668,90.62634,assam-goalpara
+AS19,Bongaigaon,Assam,BONGAIGAON,BONGAIGAON,full,Bongaigaon,1275321,PPL,67322.0,26.47703,90.55815,assam-chirang
+AS2,Nagaon,Assam,NAGAON,NAGAON,full,Nagaon,1261163,PPLA2,121628.0,26.35,92.66667,assam-nagaon
+AS21,Morigaon,Assam,MORIGAON,MORIGAON,full,Morigaon,7302854,PPLA2,29164.0,26.24908,92.34764,assam-morigaon
+AS22,Dhemaji,Assam,DHEMAJI,DHEMAJI,full,Dhemāji,1272783,PPL,13058.0,27.48333,94.58333,assam-dhemaji
+AS23,Tinsukia,Assam,TINSUKIA,TINSUKIA,full,Tinsukia,1254432,PPL,116322.0,27.48905,95.35992,assam-tinsukia
+AS24,Hailakandi,Assam,HAILAKANDI,HAILAKANDI,full,Hailākāndi,1270530,PPL,33637.0,24.68394,92.56097,assam-hailakandi
+AS25,Kamrup(Rural),Assam,KAMRUP RURAL,,none,,,,,,,
+AS26,Chirang,Assam,CHIRANG,,none,,,,,,,
+AS27,Udalguri,Assam,UDALGURI,UDALGURI,full,Udalguri,1253977,PPL,15935.0,26.75367,92.10215,assam-udalguri
+AS28,Baska,Assam,BASKA,,none,,,,,,,
+AS29,Majuli,Assam,MAJULI,MAJULI,small-unique,Mājuli,1264231,PPL,0.0,26.95,94.16667,assam-majuli
+AS3,Jorhat,Assam,JORHAT,JORHAT,full,Jorhat,1268820,PPL,126736.0,26.75751,94.20306,assam-jorhat
+AS31,Hojai,Assam,HOJAI,HOJAI,full,Hojāi,1269993,PPLA2,36869.0,26.00281,92.85605,assam-hojai
+AS32,Biswanath Chariali,Assam,BISWANATH CHARIALI,BISWANATH CHARIALI,full,Biswanath Chariali,8541454,PPLA2,19145.0,26.72577,93.14659,assam-biswanath
+AS33,Charaideo,Assam,CHARAIDEO,,none,,,,,,,
+AS34,South Salmara,Assam,SOUTH SALMARA,SOUTH SALMARA,small-unique,South Salmara,1255674,PPL,0.0,25.90542,90.01805,assam-south-salmara-mankachar
+AS35,TAMULPUR,Assam,TAMULPUR,TAMULPUR,small-unique,Tāmulpur,1255031,PPL,0.0,26.61673,91.57369,assam-baksa
+AS36,Bajali,Assam,BAJALI,,none,,,,,,,
+AS4,Sivasagar,Assam,SIVASAGAR,,none,,,,,,,
+AS5,Golaghat,Assam,GOLAGHAT,GOLAGHAT,full,Golāghāt,1271050,PPL,41989.0,26.51167,93.95951,assam-golaghat
+AS6,Dibrugarh,Assam,DIBRUGARH,DIBRUGARH,full,Dibrugarh,1272648,PPLA2,145488.0,27.47989,94.90837,assam-dibrugarh
+AS7,Lakhimpur,Assam,LAKHIMPUR,LAKHIMPUR,full,North Lakhimpur,1261181,PPL,59841.0,27.23517,94.10357,assam-lakhimpur
+AS8,Dima Hasao,Assam,DIMA HASAO,,none,,,,,,,
+AS9,Karbi Anglong,Assam,KARBI ANGLONG,,none,,,,,,,
+BR1,Patna,Bihar,PATNA,PATNA,full,Patna,1260086,PPLA,1684297.0,25.59408,85.13563,bihar-patna
+BR10,Bhagalpur,Bihar,BHAGALPUR,BHAGALPUR,full,Bhāgalpur,1276300,PPL,400146.0,25.24446,86.97183,bihar-bhagalpur
+BR11,Purnea,Bihar,PURNEA,PURNEA,full,Purnia,1259166,PPLA2,282248.0,25.77895,87.47422,bihar-purnia
+BR19,Saharsa,Bihar,SAHARSA,SAHARSA,full,Saharsa,1257804,PPL,156540.0,25.87498,86.59611,bihar-saharsa
+BR2,Gaya,Bihar,GAYA,GAYA,full,Gaya,1271439,PPL,474093.0,24.79686,85.00385,bihar-gaya
+BR21,Nalanda,Bihar,NALANDA,,none,,,,,,,
+BR22,Bettiah,Bihar,BETTIAH,BETTIAH,full,Bettiah,1276393,PPL,132209.0,26.80229,84.50311,bihar-pashchim-champaran
+BR24,Rohtas,Bihar,ROHTAS,ROHTAS,small-unique,Rohtas,12519082,PPL,0.0,24.62978,83.92,bihar-rohtas
+BR25,Jehanabad,Bihar,JEHANABAD,JEHANABAD,full,Jahānābād,1269557,PPL,103202.0,25.21368,84.9871,bihar-jehanabad
+BR26,Aurangabad,Bihar,AURANGABAD,AURANGABAD,full,Aurangābād,1278148,PPL,102244.0,24.75204,84.3742,bihar-aurangabad
+BR27,Nawada,Bihar,NAWADA,NAWADA,full,Nawāda,1261631,PPL,98029.0,24.8867,85.54364,bihar-nawada
+BR28,Gopalganj,Bihar,GOPALGANJ,GOPALGANJ,full,Gopālganj,1270965,PPL,67339.0,26.46734,84.44041,bihar-gopalganj
+BR29,Siwan,Bihar,SIWAN,SIWAN,full,Siwān,1255927,PPL,135066.0,26.22096,84.35609,bihar-siwan
+BR3,Bhojpur,Bihar,BHOJPUR,BHOJPUR,small-shared,Bhojpur Kadīm,1275867,PPL,0.0,25.58409,84.12653,bihar-buxar
+BR30,Sitamarhi,Bihar,SITAMARHI,SITAMARHI,full,Sītāmarhi,1255983,PPL,67818.0,26.59357,85.4906,bihar-sitamarhi
+BR31,Vaishali,Bihar,VAISHALI,VAISHALI,small-unique,Vaishali,12519141,PPLL,0.0,25.99197,85.08156,bihar-muzaffarpur
+BR32,Madhubani,Bihar,MADHUBANI,MADHUBANI,full,Madhubani,1264555,PPL,75736.0,26.35367,86.07169,bihar-madhubani
+BR33,Samastipur,Bihar,SAMASTIPUR,SAMASTIPUR,full,Samāstipur,1257551,PPL,67925.0,25.86222,85.77953,bihar-samastipur
+BR34,Khagaria,Bihar,KHAGARIA,KHAGARIA,full,Khagaria,1267189,PPL,49982.0,25.5022,86.46708,bihar-khagaria
+BR37,Kishanganj,Bihar,KISHANGANJ,KISHANGANJ,full,Kishanganj,1266489,PPL,105782.0,26.10224,87.95534,bihar-kishanganj
+BR38,Araria,Bihar,ARARIA,ARARIA,full,Arāria,1278446,PPL,79021.0,26.14934,87.51323,bihar-araria
+BR39,Katihar,Bihar,KATIHAR,KATIHAR,full,Katihar,1267480,PPL,240838.0,25.53852,87.57044,bihar-katihar
+BR4,Chapara,Bihar,CHAPARA,CHAPARA,full,Chāpra,1274353,PPL,202352.0,25.78031,84.74709,bihar-saran
+BR43,Madhepura,Bihar,MADHEPURA,MADHEPURA,full,Madhepura,1264570,PPL,54472.0,25.92127,86.79271,bihar-madhepura
+BR44,Buxur,Bihar,BUXUR,,none,,,,,,,
+BR45,Bhabhua,Bihar,BHABHUA,BHABHUA,full,Bhabhua,1276371,PPL,50179.0,25.04049,83.60749,bihar-kaimur-bhabua
+BR46,Jamui,Bihar,JAMUI,JAMUI,full,Jamūī,1269291,PPL,87357.0,24.92606,86.22531,bihar-jamui
+BR5,Motihari,Bihar,MOTIHARI,MOTIHARI,full,Mothīhāri,1262710,PPL,126158.0,26.64862,84.91656,bihar-purba-champaran
+BR50,Supaul,Bihar,SUPAUL,SUPAUL,full,Supaul,1255396,PPL,65437.0,26.11527,86.59509,bihar-supaul
+BR51,Banka,Bihar,BANKA,BANKA,full,Bānka,1277289,PPL,45977.0,24.88091,86.92257,bihar-banka
+BR52,Sheikhpura,Bihar,SHEIKHPURA,SHEIKHPURA,full,Sheikhpura,1256698,PPL,62927.0,25.13994,85.84096,bihar-sheikhpura
+BR53,Lakhisarai,Bihar,LAKHISARAI,LAKHISARAI,full,Luckeesarai,1264735,PPL,99979.0,25.1765,86.0947,bihar-lakhisarai
+BR55,Sheohar,Bihar,SHEOHAR,SHEOHAR,full,Sheohar,1256597,PPL,28116.0,26.51393,85.29341,bihar-sheohar
+BR56,Arawal,Bihar,ARAWAL,ARWAL,spelling,Arwal,1278334,PPL,51849.0,25.24281,84.66571,bihar-arwal
+BR6,Muzaffarpur,Bihar,MUZAFFARPUR,MUZAFFARPUR,full,Muzaffarpur,1262330,PPL,354462.0,26.12259,85.39055,bihar-muzaffarpur
+BR7,Darbhanga,Bihar,DARBHANGA,DARBHANGA,full,Darbhanga,1273491,PPL,296039.0,26.15216,85.89707,bihar-darbhanga
+BR8,Munger,Bihar,MUNGER,MUNGER,full,Munger,1262482,PPL,213303.0,25.37459,86.47455,bihar-munger
+BR9,Begusarai,Bihar,BEGUSARAI,BEGUSARAI,full,Begusarai,1276609,PPLA2,252008.0,25.41853,86.13389,bihar-begusarai
+CG10,Bilaspur RTO,Chhattisgarh,BILASPUR,BILASPUR,full,Bilāspur,1275637,PPL,365579.0,22.08005,82.15543,chhattisgarh-bilaspur
+CG11,Janjgir Champa DTO,Chhattisgarh,JANJGIR CHAMPA,CHAMPA,part,Chāmpa,1274837,PPL,45256.0,22.03532,82.64234,chhattisgarh-janjgir-champa
+CG12,Korba DTO,Chhattisgarh,KORBA,KORBA,full,Korba,1266122,PPL,419146.0,22.3458,82.69633,chhattisgarh-korba
+CG13,Raigarh DTO,Chhattisgarh,RAIGARH,RAIGARH,full,Raigarh,1259005,PPL,150019.0,21.89764,83.3966,chhattisgarh-raigarh
+CG14,Jashpur DTO,Chhattisgarh,JASHPUR,JASHPUR,full,Jashpur Nagar,1269177,PPL,28301.0,22.88783,84.13864,chhattisgarh-jashpur
+CG15,Ambikapur RTO,Chhattisgarh,AMBIKAPUR,AMBIKAPUR,full,Ambikāpur,1278827,PPLA2,121071.0,23.11892,83.19537,chhattisgarh-surguja
+CG16,Baikunthpur DTO,Chhattisgarh,BAIKUNTHPUR,BAIKUNTHPUR,full,Baikunthpur,1277769,PPL,28431.0,23.26206,82.56051,chhattisgarh-koriya
+CG17,Jagdalpur RTO,Chhattisgarh,JAGDALPUR,JAGDALPUR,full,Jagdalpur,1269578,PPL,125463.0,19.08136,82.02131,chhattisgarh-bastar
+CG18,Dantewada DTO,Chhattisgarh,DANTEWADA,DANTEWARA,spelling,Dantewāra,1273525,PPL,13633.0,18.88881,81.35068,chhattisgarh-dakshin-bastar-dantewada
+CG19,Kanker DTO,Chhattisgarh,KANKER,KANKER,full,Kānker,1268031,PPL,37442.0,20.27193,81.49177,chhattisgarh-uttar-bastar-kanker
+CG20,Bijapur DTO,Chhattisgarh,BIJAPUR,BIJAPUR,full,Bījāpur,1275700,PPL,16129.0,18.79387,80.81599,chhattisgarh-bijapur
+CG21,Narayanpur DTO,Chhattisgarh,NARAYANPUR,NARAYANPUR,full,Narayanpur,1261870,PPL,22106.0,19.71794,81.24437,chhattisgarh-narayanpur
+CG22,Baloda Bazar DTO,Chhattisgarh,BALODA BAZAR,BALODA BAZAR,full,Baloda Bāzār,1277530,PPLA2,26632.0,21.65678,82.16062,chhattisgarh-baloda-bazar
+CG23,Gariyaband DTO,Chhattisgarh,GARIYABAND,GARIABAND,spelling,Gariāband,1271534,PPLA2,10517.0,20.63323,82.06221,chhattisgarh-gariaband
+CG24,Balod DTO,Chhattisgarh,BALOD,BALOD,full,Balod,1277535,PPLA2,23648.0,20.73081,81.20578,chhattisgarh-balod
+CG25,Bemetara DTO,Chhattisgarh,BEMETARA,BEMETARA,full,Bemetāra,1276478,PPLA2,28536.0,21.71556,81.53423,chhattisgarh-bemetra
+CG26,Sukma DTO,Chhattisgarh,SUKMA,SUKMA,full,Sukma,1255531,PPLA2,0.0,18.39014,81.65941,chhattisgarh-sukma
+CG27,Kondagaon DTO,Chhattisgarh,KONDAGAON,KONDAGAON,full,Kondagaon,1266216,PPLA2,30921.0,19.59083,81.664,chhattisgarh-kondagaon
+CG28,Mungeli DTO,Chhattisgarh,MUNGELI,MUNGELI,full,Mungeli,1262484,PPLA2,36450.0,22.06566,81.68543,chhattisgarh-mungeli
+CG29,Surajpur DTO,Chhattisgarh,SURAJPUR,SURAJPUR,full,Surajpur,1255381,PPLA2,20189.0,23.21347,82.86836,chhattisgarh-surajpur
+CG30,Balrampur DTO,Chhattisgarh,BALRAMPUR,BALRAMPUR,small-unique,Balrāmpur,10705874,PPL,0.0,21.54098,80.79133,chhattisgarh-rajnandgaon
+CG31,Gaurela-Pendra-Marwahi DTO,Chhattisgarh,GAURELA-PENDRA-MARWAHI,,none,,,,,,,
+CG4,Raipur RTO,Chhattisgarh,RAIPUR,RAIPUR,full,Raipur,1258980,PPLA,1027264.0,21.23333,81.63333,chhattisgarh-raipur
+CG5,Dhamtari DTO,Chhattisgarh,DHAMTARI,DHAMTARI,full,Dhamtari,1272997,PPL,101677.0,20.70718,81.54874,chhattisgarh-dhamtari
+CG6,Mahasamund DTO,Chhattisgarh,MAHASAMUND,MAHASAMUND,full,Mahāsamund,1264414,PPL,54413.0,21.10743,82.0948,chhattisgarh-mahasamund
+CG7,Durg RTO,Chhattisgarh,DURG,DURG,full,Durg,1272181,PPL,268806.0,21.19147,81.27619,chhattisgarh-durg
+CG8,Rajnandgaon ARTO,Chhattisgarh,RAJNANDGAON,RAJNANDGAON,full,Rāj-Nāndgaon,1258831,PPL,163114.0,21.09687,81.0289,chhattisgarh-rajnandgaon
+CG9,Kawardha DTO,Chhattisgarh,KAWARDHA,KAWARDHA,full,Kawardha,1267369,PPLA2,46657.0,22.00853,81.23148,chhattisgarh-kabeerdham
+CH1,Chandigarh UT (RLA and STA),Chandigarh,CHANDIGARH UT AND STA,CHANDIGARH,part,Chandigarh,1274746,PPLA,970602.0,30.73629,76.7884,chandigarh-chandigarh
+DD1,Silvassa,Dadra and Nagar Haveli and Daman and Diu,SILVASSA,SILVASSA,full,Silvassa,1256259,PPLA2,98265.0,20.27386,72.99673,dadra-and-nagar-haveli-and-daman-and-diu-dadra-and-nagar-haveli
+DD2,Diu,Dadra and Nagar Haveli and Daman and Diu,DIU,,none,,,,,,,
+DD3,Daman,Dadra and Nagar Haveli and Daman and Diu,DAMAN,DAMAN,full,Daman,1273618,PPLA,44282.0,20.41431,72.83236,dadra-and-nagar-haveli-and-daman-and-diu-daman
+DL1,Old Delhi (Mall Road),Delhi,OLD DELHI MALL ROAD,DELHI,part,Delhi,1273294,PPLA,11034555.0,28.65195,77.23149,delhi-central
+DL10,Central (Raja Garden),Delhi,CENTRAL RAJA GARDEN,,none,,,,,,,
+DL11,Outer North (Rohini-I),Delhi,OUTER NORTH ROHINI-I,,none,,,,,,,
+DL12,North (Burari),Delhi,NORTH BURARI,BURARI,part,Burāri,10261509,PPL,146190.0,28.7557,77.19941,delhi-central
+DL13,North West (Rohini-II),Delhi,NORTH WEST ROHINI-II,,none,,,,,,,
+DL2,New Delhi (Jam Nagar House),Delhi,NEW DELHI JAM NAGAR HOUSE,DELHI,part,Delhi,1273294,PPLA,11034555.0,28.65195,77.23149,delhi-central
+DL3,South (Lado Sarai),Delhi,SOUTH LADO SARAI,,none,,,,,,,
+DL4,West (Hari Nagar),Delhi,WEST HARI NAGAR,,none,,,,,,,
+DL5,North East (Loni),Delhi,NORTH EAST LONI,,none,,,,,,,
+DL51,Rajpur Road/Viu Burari,Delhi,RAJPUR ROAD/VIU BURARI,BURARI,part,Burāri,10261509,PPL,146190.0,28.7557,77.19941,delhi-central
+DL52,Taxi Unit HQ,Delhi,TAXI HQ,,none,,,,,,,
+DL53,Auto Unit HQ,Delhi,AUTO HQ,,none,,,,,,,
+DL6,South East (Sarai Kale Khan),Delhi,SOUTH EAST SARAI KALE KHAN,,none,,,,,,,
+DL7,East (Mayur Vihar),Delhi,EAST MAYUR VIHAR,,none,,,,,,,
+DL8,Central North (Wazirpur),Delhi,CENTRAL NORTH WAZIRPUR,,none,,,,,,,
+DL9,South West (Dwarka),Delhi,SOUTH WEST DWARKA,,none,,,,,,,
+GA10,Canacona RTO,Goa,CANACONA,CANACONA,full,Kānkon,1268022,PPL,12444.0,15.02698,74.04617,goa-south-goa
+GA11,Pernem RTO,Goa,PERNEM,PERNEM,full,Pernem,1259869,PPL,5555.0,15.723,73.79511,goa-north-goa
+GA12,Dharbandora RTO,Goa,DHARBANDORA,,none,,,,,,,
+GA3,Mapusa RTO,Goa,MAPUSA,MAPUSA,full,Mapusa,1263580,PPL,40122.0,15.59154,73.80898,goa-north-goa
+GA4,Bicholim RTO,Goa,BICHOLIM,BICHOLIM,full,Bicholim,1272646,PPLA3,16986.0,15.59319,73.94571,goa-north-goa
+GA5,Ponda RTO,Goa,PONDA,PONDA,full,Ponda,1259429,PPL,22664.0,15.40341,74.01519,goa-north-goa
+GA6,Vasco RTO,Goa,VASCO,VASCO,full,Vasco da Gama,1253367,PPL,100485.0,15.39585,73.81568,goa-south-goa
+GA7,Panaji RTO,Goa,PANAJI,PANAJI,full,Panjim,1260607,PPLA,70991.0,15.49574,73.82624,goa-north-goa
+GA8,Margao RTO,Goa,MARGAO,MARGAO,full,Madgaon,1264588,PPL,87650.0,15.27501,73.95786,goa-south-goa
+GA9,Quepem RTO,Goa,QUEPEM,QUEPEM,full,Quepem,1259098,PPL,14795.0,15.2128,74.0772,goa-south-goa
+GJ1,Ahmedabad,Gujarat,AHMEDABAD,AHMEDABAD,full,Ahmedabad,1279233,PPL,6357693.0,23.02579,72.58727,gujarat-ahmadabad
+GJ10,Jamnagar,Gujarat,JAMNAGAR,JAMNAGAR,full,Jamnagar,1269317,PPL,600943.0,22.47292,70.06673,gujarat-jamnagar
+GJ11,Junagadh,Gujarat,JUNAGADH,JUNAGADH,full,Jūnāgadh,1268773,PPL,319462.0,21.51966,70.45981,gujarat-junagadh
+GJ12,Kachchh,Gujarat,KACHCHH,,none,,,,,,,
+GJ13,Surendranagar,Gujarat,SURENDRANAGAR,SURENDRANAGAR,full,Surendranagar,1255349,PPL,179628.0,22.72706,71.64856,gujarat-surendranagar
+GJ14,Amreli,Gujarat,AMRELI,AMRELI,full,Amreli,1278715,PPLA2,117967.0,21.59983,71.21169,gujarat-amreli
+GJ15,Valsad,Gujarat,VALSAD,VALSAD,full,Valsād,1253468,PPLA2,139764.0,20.61013,72.93428,gujarat-valsad
+GJ16,Bharuch,Gujarat,BHARUCH,BHARUCH,full,Bharūch,1276100,PPL,169007.0,21.69482,72.9805,gujarat-bharuch
+GJ17,Panchmahal,Gujarat,PANCHMAHAL,,none,,,,,,,
+GJ18,Gandhinagar,Gujarat,GANDHINAGAR,GANDHINAGAR,full,Gandhinagar,1271715,PPLA,292797.0,23.21667,72.68333,gujarat-gandhinagar
+GJ19,Bardoli,Gujarat,BARDOLI,BARDOLI,full,Bārdoli,1277022,PPL,60821.0,21.12297,73.11151,gujarat-surat
+GJ2,Mehsana,Gujarat,MEHSANA,MEHSANA,full,Mahesāna,1264389,PPL,190753.0,23.59864,72.38472,gujarat-mahesana
+GJ20,Dahod,Gujarat,DAHOD,DAHOD,full,Dohad,1273687,PPL,118846.0,22.83283,74.25986,gujarat-dohad
+GJ21,Navsari,Gujarat,NAVSARI,NAVSARI,full,Navsari,1261653,PPLA2,171109.0,20.94237,72.92467,gujarat-navsari
+GJ22,Narmada,Gujarat,NARMADA,,none,,,,,,,
+GJ23,Anand,Gujarat,ANAND,ANAND,full,Anand,1278685,PPLA2,209410.0,22.55251,72.9552,gujarat-anand
+GJ24,Patan,Gujarat,PATAN,PATAN,full,Pātan,1260173,PPL,133737.0,23.8507,72.12963,gujarat-patan
+GJ25,Porbandar,Gujarat,PORBANDAR,PORBANDAR,full,Porbandar,1259395,PPL,152760.0,21.64219,69.60929,gujarat-porbandar
+GJ26,Tapi,Gujarat,TAPI,,none,,,,,,,
+GJ27,Ahmedabad East,Gujarat,AHMEDABAD EAST,AHMEDABAD,part,Ahmedabad,1279233,PPL,6357693.0,23.02579,72.58727,gujarat-ahmadabad
+GJ3,Rajkot,Gujarat,RAJKOT,RAJKOT,full,Rājkot,1258847,PPL,1390640.0,22.29161,70.79322,gujarat-rajkot
+GJ30,Aahwa,Gujarat,AAHWA,,none,,,,,,,
+GJ31,Modasa,Gujarat,MODASA,MODASA,full,Modāsa,1262958,PPLA2,67648.0,23.46253,73.29857,gujarat-aravali
+GJ32,Veraval,Gujarat,VERAVAL,VERAVAL,full,Verāval,1253237,PPLA2,171121.0,20.9077,70.36786,gujarat-gir-somnath
+GJ33,Botad,Gujarat,BOTAD,BOTAD,full,Botad,1275218,PPLA2,130327.0,22.16917,71.66671,gujarat-batod
+GJ34,Chhotaudaipur,Gujarat,CHHOTAUDAIPUR,CHHOTAUDAIPUR,full,Chhota Udepur,1274285,PPLA2,25787.0,22.30401,74.0158,gujarat-chhota-udaipur
+GJ35,Lunavada,Gujarat,LUNAVADA,LUNAVADA,full,Lūnāvāda,1264700,PPLA2,36954.0,23.12841,73.61043,gujarat-mahisagar
+GJ36,Morbi,Gujarat,MORBI,MORBI,full,Morvi,1262775,PPLA2,210451.0,22.81731,70.8377,gujarat-morbi
+GJ37,Khambhaliya,Gujarat,KHAMBHALIYA,KHAMBHALIYA,full,Khambhāliya,1267091,PPLA2,41734.0,22.20685,69.65031,gujarat-devbhumi-dwarka
+GJ38,"Ahmedabad (Rural), Bawla ARTO",Gujarat,AHMEDABAD RURAL BAWLA,AHMEDABAD,part,Ahmedabad,1279233,PPL,6357693.0,23.02579,72.58727,gujarat-ahmadabad
+GJ39,Kachchh East,Gujarat,KACHCHH EAST,,none,,,,,,,
+GJ4,Bhavnagar,Gujarat,BHAVNAGAR,BHAVNAGAR,full,Bhavnagar,1276032,PPL,605882.0,21.76287,72.15331,gujarat-bhavnagar
+GJ40,Tharad,Gujarat,THARAD,THARAD,full,Tharād,1254638,PPL,27954.0,24.39597,71.62577,gujarat-banas-kantha
+GJ5,Surat,Gujarat,SURAT,SURAT,full,Surat,1255364,PPLA2,4591246.0,21.19594,72.83023,gujarat-surat
+GJ6,Vadodara,Gujarat,VADODARA,VADODARA,full,Vadodara,1253573,PPL,1822221.0,22.29941,73.20812,gujarat-vadodara
+GJ7,Kheda,Gujarat,KHEDA,KHEDA,full,Kheda,1266809,PPL,25575.0,22.75218,72.68533,gujarat-kheda
+GJ8,Banaskantha,Gujarat,BANASKANTHA,,none,,,,,,,
+GJ9,Sabarkantha,Gujarat,SABARKANTHA,,none,,,,,,,
+HP10,RLA Rohru,Himachal Pradesh,ROHRU,ROHRU,full,Rohru,1258078,PPL,8160.0,31.20269,77.75484,himachal-pradesh-shimla
+HP100,RLA Pachhad,Himachal Pradesh,PACHHAD,,none,,,,,,,
+HP101,RLA Gagret,Himachal Pradesh,GAGRET,GAGRET,small-unique,Gagret,1271813,PPL,3847.0,31.65846,76.06144,himachal-pradesh-una
+HP102,RLA Kotli,Himachal Pradesh,KOTLI,KOTLI,small-shared,Kotli,10053276,PPL,0.0,31.05146,77.2802,himachal-pradesh-shimla
+HP11,RLA Arki,Himachal Pradesh,ARKI,ARKI,small-shared,Arki,1278389,PPL,3293.0,31.15196,76.96675,himachal-pradesh-solan
+HP12,RLA Nalagarh,Himachal Pradesh,NALAGARH,NALAGARH,full,Nālāgarh,1262083,PPL,10708.0,31.04168,76.72285,himachal-pradesh-solan
+HP123,RLA Balichowki,Himachal Pradesh,BALICHOWKI,BALICHOWKI,small-unique,Bali Chowki,12519470,PPL,0.0,31.68888,77.28016,himachal-pradesh-mandi
+HP124,RLA Nirmand,Himachal Pradesh,NIRMAND,,none,,,,,,,
+HP125,RLA Kaffota,Himachal Pradesh,KAFFOTA,,none,,,,,,,
+HP126,RLA KUPVI,Himachal Pradesh,KUPVI,KUPVI,small-unique,Kupvi,12519499,PPL,0.0,30.8333,77.57739,himachal-pradesh-shimla
+HP127,RLA Baddi,Himachal Pradesh,BADDI,BADDI,full,Baddi,7279742,PPL,29911.0,30.95783,76.79136,himachal-pradesh-solan
+HP128,RLA Sunni,Himachal Pradesh,SUNNI,,none,,,,,,,
+HP129,RTO Dehra,Himachal Pradesh,DEHRA,DEHRA,small-shared,Dehra,10135200,PPL,0.0,31.37171,77.52163,himachal-pradesh-kullu
+HP13,RLA Kandaghat,Himachal Pradesh,KANDAGHAT,KANDAGHAT,small-unique,Kandāghāt,1268154,PPL,0.0,30.96745,77.10777,himachal-pradesh-solan
+HP14,RLA Solan,Himachal Pradesh,SOLAN,SOLAN,full,Solan,1255850,PPL,40283.0,30.90908,77.10869,himachal-pradesh-solan
+HP15,RLA Parwanoo,Himachal Pradesh,PARWANOO,PARWANOO,full,Parwanoo,7279750,PPL,8758.0,30.83716,76.96143,himachal-pradesh-solan
+HP16,RLA Rajgarh,Himachal Pradesh,RAJGARH,RAJGARH,small-unique,Rājgarh,1258867,PPL,3083.0,30.85142,77.30066,himachal-pradesh-sirmaur
+HP17,RLA Paonta Sahib,Himachal Pradesh,PAONTA SAHIB,PAONTA SAHIB,full,Pāonta Sāhib,1260421,PPL,25183.0,30.43666,77.62462,himachal-pradesh-sirmaur
+HP18,RLA Nahan,Himachal Pradesh,NAHAN,NAHAN,full,Nāhan,1262151,PPL,28899.0,30.56029,77.29426,himachal-pradesh-sirmaur
+HP19,RLA Amb,Himachal Pradesh,AMB,,none,,,,,,,
+HP20,RLA Una,Himachal Pradesh,UNA,,none,,,,,,,
+HP21,RLA Barsar,Himachal Pradesh,BARSAR,BARSAR,small-unique,Barsar,12519458,PPL,0.0,31.52538,76.4606,himachal-pradesh-hamirpur
+HP22,RLA Hamirpur,Himachal Pradesh,HAMIRPUR,HAMIRPUR,full,Hamīrpur,1270454,PPL,19280.0,31.68411,76.52506,himachal-pradesh-hamirpur
+HP23,RLA Ghumarvi,Himachal Pradesh,GHUMARVI,,none,,,,,,,
+HP24,RLA Bilaspur,Himachal Pradesh,BILASPUR,BILASPUR,full,Bilaspur,1275631,PPL,14037.0,31.33027,76.75663,himachal-pradesh-bilaspur
+HP25,RLA Kalpa,Himachal Pradesh,KALPA,KALPA,small-unique,Kalpa,1268330,PPL,0.0,31.53311,78.26878,himachal-pradesh-kinnaur
+HP26,RLA Nichar,Himachal Pradesh,NICHAR,,none,,,,,,,
+HP27,RLA Pooh,Himachal Pradesh,POOH,,none,,,,,,,
+HP28,RLA Sarkaghat,Himachal Pradesh,SARKAGHAT,SARKAGHAT,small-unique,Sarka Ghāt,1257156,PPL,4715.0,31.69887,76.73529,himachal-pradesh-mandi
+HP29,RLA Joginder Nagar,Himachal Pradesh,JOGINDER NAGAR,JOGINDER NAGAR,full,Jogindarnagar,1268849,PPL,5335.0,31.98727,76.78906,himachal-pradesh-mandi
+HP3,RLA Shimla HP-03/HP-07(Urban),Himachal Pradesh,SHIMLA HP-03/HP-07 URBAN,SHIMLA,part,Shimla,1256237,PPLA,173503.0,31.10442,77.16662,himachal-pradesh-shimla
+HP30,RLA Karsog,Himachal Pradesh,KARSOG,KARSOG,small-unique,Karsog,1267674,PPL,0.0,31.38246,77.20392,himachal-pradesh-mandi
+HP31,RLA Sundarnagar,Himachal Pradesh,SUNDARNAGAR,SUNDARNAGAR,full,Sundarnagar,1255434,PPL,25338.0,31.53523,76.905,himachal-pradesh-mandi
+HP32,RLA Gohar,Himachal Pradesh,GOHAR,GOHAR,small-unique,Gohar,9921701,PPL,0.0,31.57975,77.04841,himachal-pradesh-mandi
+HP33,RLA Mandi,Himachal Pradesh,MANDI,MANDI,full,Mandi,1263862,PPL,28217.0,31.71194,76.93273,himachal-pradesh-mandi
+HP34,RLA Kulu,Himachal Pradesh,KULU,KULU,full,Kulu,1265709,PPL,19831.0,31.95835,77.10823,himachal-pradesh-kullu
+HP35,RLA Ani,Himachal Pradesh,ANI,,none,,,,,,,
+HP36,RLA Dehra,Himachal Pradesh,DEHRA,DEHRA,small-shared,Dehra,10135200,PPL,0.0,31.37171,77.52163,himachal-pradesh-kullu
+HP37,RLA Palampur,Himachal Pradesh,PALAMPUR,PALAMPUR,small-unique,Pālampur,1260784,PPL,4131.0,32.11453,76.55681,himachal-pradesh-kangra
+HP38,RLA Nurpur,Himachal Pradesh,NURPUR,NURPUR,full,Nūrpur,1261121,PPL,9807.0,32.3015,75.88481,himachal-pradesh-kangra
+HP39,RLA Dharamshala,Himachal Pradesh,DHARAMSHALA,DHARAMSHALA,full,Dharamsala,1272832,PPL,30764.0,32.22006,76.32013,himachal-pradesh-kangra
+HP40,RLA Kangra,Himachal Pradesh,KANGRA,KANGRA,full,Kangra,1268084,PPL,9528.0,32.09135,76.26267,himachal-pradesh-kangra
+HP41,RLA KAZA,Himachal Pradesh,KAZA,,none,,,,,,,
+HP42,RLA Kelang,Himachal Pradesh,KELANG,KYELANG,spelling,Kyelang,1265376,PPL,14182.0,32.5717,77.02448,himachal-pradesh-lahul-and-spiti
+HP43,RLA Udaipur,Himachal Pradesh,UDAIPUR,UDAIPUR,small-unique,Udaipur,10724893,PPL,0.0,32.72688,76.66232,himachal-pradesh-lahul-and-spiti
+HP44,RLA Churah,Himachal Pradesh,CHURAH,,none,,,,,,,
+HP45,RLA Pangi,Himachal Pradesh,PANGI,PANGI,small-unique,Pangi,1260500,PPL,0.0,31.59219,78.27605,himachal-pradesh-kinnaur
+HP46,RLA Bharmour,Himachal Pradesh,BHARMOUR,BHARMOUR,small-unique,Brāhmaur,1275196,PPL,0.0,32.44381,76.5387,himachal-pradesh-chamba
+HP47,RLA Dalhousie,Himachal Pradesh,DALHOUSIE,DALHOUSIE,full,Dalhousie,1273648,PPL,7601.0,32.55219,75.94663,himachal-pradesh-chamba
+HP48,RLA Chamba,Himachal Pradesh,CHAMBA,CHAMBA,full,Chamba,1274848,PPL,21502.0,32.55531,76.12647,himachal-pradesh-chamba
+HP49,RLA Banjar,Himachal Pradesh,BANJAR,BANJAR,small-shared,Banjār,1277294,PPL,1414.0,31.639,77.34055,himachal-pradesh-kullu
+HP51,RLA Shimla(Rural),Himachal Pradesh,SHIMLA RURAL,SHIMLA,part,Shimla,1256237,PPLA,173503.0,31.10442,77.16662,himachal-pradesh-shimla
+HP53,RLA Baijnath,Himachal Pradesh,BAIJNATH,BAIJNATH,small-unique,Baijnāth,1277771,PPL,0.0,32.04967,76.64856,himachal-pradesh-kangra
+HP54,RLA Jawali,Himachal Pradesh,JAWALI,JAWALI,small-unique,Jawāli,1269114,PPL,0.0,32.1422,76.01384,himachal-pradesh-kangra
+HP55,RLA Nadaun,Himachal Pradesh,NADAUN,NADAUN,small-unique,Nādaun,1262300,PPL,4838.0,31.78303,76.3431,himachal-pradesh-hamirpur
+HP56,RLA Jaisingpur,Himachal Pradesh,JAISINGPUR,,none,,,,,,,
+HP57,RLA Chuwari,Himachal Pradesh,CHUWARI,,none,,,,,,,
+HP58,RLA Manali,Himachal Pradesh,MANALI,MANALI,full,Manāli,1263967,PPL,8096.0,32.2574,77.17481,himachal-pradesh-kullu
+HP6,RLA Rampur Bushar,Himachal Pradesh,RAMPUR BUSHAR,RAMPUR,part,Rāmpur,1258596,PPL,6206.0,31.44943,77.63087,himachal-pradesh-kullu
+HP62,STA Shimla,Himachal Pradesh,STA SHIMLA,SHIMLA,part,Shimla,1256237,PPLA,173503.0,31.10442,77.16662,himachal-pradesh-shimla
+HP63,RTO Shimla,Himachal Pradesh,SHIMLA,SHIMLA,full,Shimla,1256237,PPLA,173503.0,31.10442,77.16662,himachal-pradesh-shimla
+HP64,RTO Solan,Himachal Pradesh,SOLAN,SOLAN,full,Solan,1255850,PPL,40283.0,30.90908,77.10869,himachal-pradesh-solan
+HP65,RTO Mandi,Himachal Pradesh,MANDI,MANDI,full,Mandi,1263862,PPL,28217.0,31.71194,76.93273,himachal-pradesh-mandi
+HP66,RTO Kullu,Himachal Pradesh,KULLU,KULLU,full,Kulu,1265709,PPL,19831.0,31.95835,77.10823,himachal-pradesh-kullu
+HP67,RTO Hamirpur,Himachal Pradesh,HAMIRPUR,HAMIRPUR,full,Hamīrpur,1270454,PPL,19280.0,31.68411,76.52506,himachal-pradesh-hamirpur
+HP68,RTO Dharamshala,Himachal Pradesh,DHARAMSHALA,DHARAMSHALA,full,Dharamsala,1272832,PPL,30764.0,32.22006,76.32013,himachal-pradesh-kangra
+HP69,RTO Bilaspur,Himachal Pradesh,BILASPUR,BILASPUR,full,Bilaspur,1275631,PPL,14037.0,31.33027,76.75663,himachal-pradesh-bilaspur
+HP71,RTO Nahan,Himachal Pradesh,NAHAN,NAHAN,full,Nāhan,1262151,PPL,28899.0,30.56029,77.29426,himachal-pradesh-sirmaur
+HP72,RTO Una,Himachal Pradesh,UNA,,none,,,,,,,
+HP73,RTO Chamba,Himachal Pradesh,CHAMBA,CHAMBA,full,Chamba,1274848,PPL,21502.0,32.55531,76.12647,himachal-pradesh-chamba
+HP74,RLA Bhoranj,Himachal Pradesh,BHORANJ,BHORANJ,small-unique,Bhoranj,12519457,PPL,0.0,31.64261,76.64257,himachal-pradesh-hamirpur
+HP75,RLA Jubbal,Himachal Pradesh,JUBBAL,JUBBAL,small-shared,Jubbal,1268802,PPL,1640.0,31.10923,77.65085,himachal-pradesh-shimla
+HP76,RLA Paddhar,Himachal Pradesh,PADDHAR,,none,,,,,,,
+HP77,RLA Dodra Kawar,Himachal Pradesh,DODRA KAWAR,,none,,,,,,,
+HP78,RLA Bangana,Himachal Pradesh,BANGANA,BANGANA,small-unique,Bangana,12519459,PPL,0.0,31.61378,76.35758,himachal-pradesh-una
+HP79,RLA SANGRAH,Himachal Pradesh,SANGRAH,SANGRAH,small-unique,Sangrāh,10164705,PPL,0.0,30.69689,77.41971,himachal-pradesh-sirmaur
+HP8,RLA Chopal,Himachal Pradesh,CHOPAL,,none,,,,,,,
+HP80,RLA Haroli,Himachal Pradesh,HAROLI,HAROLI,small-shared,Haroli,10730146,PPL,0.0,31.84272,76.33059,himachal-pradesh-kangra
+HP81,RLA SALOONI,Himachal Pradesh,SALOONI,SALOONI,small-unique,Salooni,11184451,PPL,0.0,32.72118,76.05058,himachal-pradesh-chamba
+HP82,RLA Balh,Himachal Pradesh,BALH,BALH,small-shared,Balāh,10718627,PPL,0.0,32.24613,76.04021,himachal-pradesh-kangra
+HP83,RLA Jawalaji,Himachal Pradesh,JAWALAJI,,none,,,,,,,
+HP84,RLA Sujanpur,Himachal Pradesh,SUJANPUR,SUJANPUR,full,Tīra Sujānpur,1254415,PPL,7943.0,31.83364,76.50539,himachal-pradesh-hamirpur
+HP85,RLA Shillai,Himachal Pradesh,SHILLAI,,none,,,,,,,
+HP86,RLA Dharampur,Himachal Pradesh,DHARAMPUR,DHARAMPUR,small-unique,Dharampur,10735684,PPL,0.0,31.13561,77.20681,himachal-pradesh-shimla
+HP87,RLA Thunag,Himachal Pradesh,THUNAG,THUNAG,small-unique,Thunāg,9922008,PPL,0.0,31.55929,77.16515,himachal-pradesh-mandi
+HP88,RLA Fathepur,Himachal Pradesh,FATHEPUR,,none,,,,,,,
+HP89,RLA Jhandutta,Himachal Pradesh,JHANDUTTA,,none,,,,,,,
+HP9,RLA Theog,Himachal Pradesh,THEOG,THEOG,small-unique,Theog,1254608,PPL,4353.0,31.12155,77.35838,himachal-pradesh-shimla
+HP90,RLA Shahpur,Himachal Pradesh,SHAHPUR,SHAHPUR,small-shared,Shāhpur,1256710,PPL,0.0,32.21406,76.18291,himachal-pradesh-kangra
+HP91,RLA Shri Naina Devi Ji Swarghat,Himachal Pradesh,SHRI NAINA DEVI JI SWARGHAT,,none,,,,,,,
+HP92,RTO Rampur,Himachal Pradesh,RAMPUR,RAMPUR,full,Rāmpur,1258596,PPL,6206.0,31.44943,77.63087,himachal-pradesh-kullu
+HP93,RTO Baddi(Nalagarh),Himachal Pradesh,BADDI NALAGARH,BADDI,part,Baddi,7279742,PPL,29911.0,30.95783,76.79136,himachal-pradesh-solan
+HP94,RLA Nagrota Bagwan,Himachal Pradesh,NAGROTA BAGWAN,NAGROTA BAGWAN,full,Nagrota Bagwān,1266855,PPL,5900.0,32.10721,76.37657,himachal-pradesh-kangra
+HP95,RLA Kumarsain,Himachal Pradesh,KUMARSAIN,,none,,,,,,,
+HP96,RLA Dheera,Himachal Pradesh,DHEERA,,none,,,,,,,
+HP97,RLA Indora,Himachal Pradesh,INDORA,INDORA,small-unique,Indpur,10686949,PPL,4534.0,32.15279,75.72693,himachal-pradesh-kangra
+HP98,RLA Kasauli,Himachal Pradesh,KASAULI,KASAULI,full,Kasauli,1267605,PPL,5215.0,30.89856,76.96587,himachal-pradesh-solan
+HP99,RLA Kotkhai,Himachal Pradesh,KOTKHAI,KOTKHAI,small-unique,Kotkhai,1265972,PPL,1253.0,31.11728,77.53936,himachal-pradesh-shimla
+HR1,Ambala City,Haryana,AMBALA CITY,AMBALA,part,Ambāla,1278860,PPL,195153.0,30.36099,76.79782,haryana-ambala
+HR10,Sonepat,Haryana,SONEPAT,SONEPAT,full,Sonīpat,1255744,PPL,289333.0,28.99478,77.01937,haryana-sonipat
+HR101,MANESAR,Haryana,MANESAR,MANESAR,full,Mānesar,9915464,PPL,23448.0,28.35311,76.94036,haryana-gurgaon
+HR103,JULANA,Haryana,JULANA,JULANA,full,Shādīpur Julāna,1268785,PPL,18755.0,29.12368,76.40516,haryana-jind
+HR11,Gohana,Haryana,GOHANA,GOHANA,full,Gohāna,1271079,PPL,65708.0,29.13777,76.70247,haryana-sonipat
+HR12,Rohtak,Haryana,ROHTAK,ROHTAK,full,Rohtak,1258076,PPL,374292.0,28.89447,76.58917,haryana-rohtak
+HR13,Bahadurgarh,Haryana,BAHADURGARH,BAHADURGARH,full,Bahadurgarh,1277835,PPL,170767.0,28.69287,76.93555,haryana-jhajjar
+HR14,Jhajhar,Haryana,JHAJHAR,,none,,,,,,,
+HR15,Meham,Haryana,MEHAM,,none,,,,,,,
+HR16,Bhiwani,Haryana,BHIWANI,BHIWANI,full,Bhiwāni,1275899,PPL,196057.0,28.79304,76.13968,haryana-bhiwani
+HR17,Siwani,Haryana,SIWANI,SIWANI,full,Siwāni,1256773,PPL,19143.0,28.90909,75.61469,haryana-bhiwani
+HR18,Loharu,Haryana,LOHARU,LOHARU,full,Lohāru,1264829,PPL,13937.0,28.42993,75.80779,haryana-bhiwani
+HR19,Charkhi Dadri,Haryana,CHARKHI DADRI,CHARKHI DADRI,full,Charkhi Dādri,1274571,PPLA2,56337.0,28.59166,76.27161,haryana-bhiwani
+HR2,Jagadhari,Haryana,JAGADHARI,JAGADHRI,spelling,Jagādhri,1269605,PPL,124894.0,30.16719,77.30367,haryana-yamunanagar
+HR20,Hisar,Haryana,HISAR,HISAR,full,Hisar,1270022,PPL,307024.0,29.15394,75.72294,haryana-hisar
+HR21,Hansi,Haryana,HANSI,HANSI,full,Hānsi,1270417,PPL,86770.0,29.10239,75.96253,haryana-hisar
+HR22,Fatehabad,Haryana,FATEHABAD,FATEHABAD,full,Fatehābād,1271934,PPL,70777.0,29.51525,75.45554,haryana-fatehabad
+HR23,Tohana,Haryana,TOHANA,TOHANA,full,Tohāna,1254274,PPL,63871.0,29.71332,75.90441,haryana-fatehabad
+HR24,Sirsa,Haryana,SIRSA,SIRSA,full,Sirsa,1256052,PPL,182534.0,29.53489,75.02898,haryana-sirsa
+HR25,Dabwali,Haryana,DABWALI,DABWALI,full,Dabwāli,1273745,PPL,62113.0,29.94906,74.73832,haryana-sirsa
+HR26,SDM Gurugram,Haryana,GURUGRAM,GURUGRAM,full,Gurugram,1270642,PPLA2,886519.0,28.4601,77.02635,haryana-gurgaon
+HR27,Nuh,Haryana,NUH,,none,,,,,,,
+HR28,Ferozepur Zirkha,Haryana,FEROZEPUR ZIRKHA,FEROZEPUR,part,Fīrozpur Jhirka,1271881,PPL,24750.0,27.78853,76.94496,haryana-mewat
+HR29,Ballabgarh,Haryana,BALLABGARH,BALLABGARH,small-unique,Ballabgarh,1277558,PPL,0.0,28.33729,77.32633,haryana-faridabad
+HR3,Panchkula,Haryana,PANCHKULA,PANCHKULA,full,Panchkula,6690108,PPLA2,211355.0,30.69461,76.8504,haryana-panchkula
+HR30,Palwal,Haryana,PALWAL,PALWAL,full,Palwal,1260637,PPL,131926.0,28.14469,77.32546,haryana-palwal
+HR31,Jind,Haryana,JIND,JIND,full,Jīnd,1268907,PPL,167592.0,29.31577,76.31502,haryana-jind
+HR32,Narwana,Haryana,NARWANA,NARWANA,full,Narwāna,1261739,PPL,62090.0,29.59903,76.11927,haryana-jind
+HR33,Safidon,Haryana,SAFIDON,SAFIDON,full,Safidon,1257855,PPL,34728.0,29.40596,76.67042,haryana-jind
+HR34,Mahendergarh,Haryana,MAHENDERGARH,MAHENDRAGARH,spelling,Mahendragarh,1264395,PPL,29128.0,28.26935,76.15253,haryana-mahendragarh
+HR35,Narnaul,Haryana,NARNAUL,NARNAUL,full,Narnaul,1261772,PPL,74581.0,28.04444,76.10833,haryana-mahendragarh
+HR36,Rewari,Haryana,REWARI,REWARI,full,Rewāri,1258178,PPL,143021.0,28.199,76.6183,haryana-rewari
+HR37,RTA Ambala,Haryana,AMBALA,AMBALA,full,Ambāla,1278860,PPL,195153.0,30.36099,76.79782,haryana-ambala
+HR38,"RTA, Faridabad",Haryana,FARIDABAD,FARIDABAD,full,Faridabad,1271951,PPLA2,1414050.0,28.41124,77.31316,haryana-faridabad
+HR39,"RTA, Hisar",Haryana,HISAR,HISAR,full,Hisar,1270022,PPL,307024.0,29.15394,75.72294,haryana-hisar
+HR4,Naraingarh,Haryana,NARAINGARH,NARAINGARH,full,Naraingarh,1261828,PPL,22832.0,30.47798,77.12804,haryana-ambala
+HR40,Assandh,Haryana,ASSANDH,ASSANDH,full,Āsandh,1278320,PPL,27125.0,29.52119,76.60552,haryana-karnal
+HR41,Pehowa,Haryana,PEHOWA,PEHOWA,full,Pehowa,1259939,PPL,39101.0,29.97897,76.58249,haryana-kurukshetra
+HR42,Ganaur,Haryana,GANAUR,GANAUR,full,Ganaur,8629543,PPL,35603.0,29.1302,77.01832,haryana-sonipat
+HR43,Kosli,Haryana,KOSLI,KOSLI,small-unique,Kosli,1266064,PPL,0.0,28.39817,76.48454,haryana-rewari
+HR44,Ellnabad,Haryana,ELLNABAD,ELLENABAD,spelling,Ellenabad,1272061,PPL,37680.0,29.45282,74.66122,haryana-sirsa
+HR45,"RTA, Karnal",Haryana,KARNAL,KARNAL,full,Karnāl,1267708,PPL,302140.0,29.69197,76.98448,haryana-karnal
+HR46,"RTA, Rohtak",Haryana,ROHTAK,ROHTAK,full,Rohtak,1258076,PPL,374292.0,28.89447,76.58917,haryana-rohtak
+HR47,"RTA, Rewari",Haryana,REWARI,REWARI,full,Rewāri,1258178,PPL,143021.0,28.199,76.6183,haryana-rewari
+HR48,Tosham,Haryana,TOSHAM,TOSHAM,full,Toshām,1254214,PPL,15559.0,28.86993,75.9165,haryana-bhiwani
+HR49,SDM Office Kalka,Haryana,KALKA,KALKA,full,Kālka,1268381,PPL,34134.0,30.83982,76.94065,haryana-panchkula
+HR5,Karnal,Haryana,KARNAL,KARNAL,full,Karnāl,1267708,PPL,302140.0,29.69197,76.98448,haryana-karnal
+HR50,Hodel,Haryana,HODEL,,none,,,,,,,
+HR51,Faridabad,Haryana,FARIDABAD,FARIDABAD,full,Faridabad,1271951,PPLA2,1414050.0,28.41124,77.31316,haryana-faridabad
+HR52,Hathin,Haryana,HATHIN,HATHIN,full,Hattīn,1270181,PPL,14421.0,28.04234,77.24049,haryana-palwal
+HR54,Barara,Haryana,BARARA,BARARA,full,Barāra,10152760,PPL,21545.0,30.21465,77.04025,haryana-ambala
+HR55,"RTA, Gurgaon",Haryana,GURGAON,GURGAON,full,Gurugram,1270642,PPLA2,886519.0,28.4601,77.02635,haryana-gurgaon
+HR56,"RTA, Jind",Haryana,JIND,JIND,full,Jīnd,1268907,PPL,167592.0,29.31577,76.31502,haryana-jind
+HR57,"RTA, Sirsa",Haryana,SIRSA,SIRSA,full,Sirsa,1256052,PPL,182534.0,29.53489,75.02898,haryana-sirsa
+HR58,"RTA, YNR",Haryana,YNR,,none,,,,,,,
+HR59,Ratia,Haryana,RATIA,RATIA,full,Ratia,1258347,PPL,37152.0,29.69029,75.57688,haryana-fatehabad
+HR6,Panipat,Haryana,PANIPAT,PANIPAT,full,Panipat,1260476,PPL,295970.0,29.38747,76.96825,haryana-panipat
+HR60,Samalkha,Haryana,SAMALKHA,SAMALKHA,full,Samālkha,1257566,PPL,39710.0,29.23552,77.01273,haryana-panipat
+HR61,"RTA, Bhiwani",Haryana,BHIWANI,BHIWANI,full,Bhiwāni,1275899,PPL,196057.0,28.79304,76.13968,haryana-bhiwani
+HR62,"RTA, Fatehabad",Haryana,FATEHABAD,FATEHABAD,full,Fatehābād,1271934,PPL,70777.0,29.51525,75.45554,haryana-fatehabad
+HR63,"RTA, Jhajjar At Bahadurgarh",Haryana,JHAJJAR AT BAHADURGARH,BAHADURGARH,part,Bahadurgarh,1277835,PPL,170767.0,28.69287,76.93555,haryana-jhajjar
+HR64,"RTA, Kaithal",Haryana,KAITHAL,KAITHAL,full,Kaithal,1268593,PPL,144915.0,29.80153,76.39959,haryana-kaithal
+HR65,"RTA, Kurukshetra",Haryana,KURUKSHETRA,KURUKSHETRA,small-unique,Kurukshetra,8986322,PPL,0.0,29.9657,76.837,haryana-kurukshetra
+HR66,"RTA, Mohindergarh",Haryana,MOHINDERGARH,MOHINDARGARH,spelling,Mahendragarh,1264395,PPL,29128.0,28.26935,76.15253,haryana-mahendragarh
+HR67,"RTA, Panipat",Haryana,PANIPAT,PANIPAT,full,Panipat,1260476,PPL,295970.0,29.38747,76.96825,haryana-panipat
+HR68,"RTA, Panchkula",Haryana,PANCHKULA,PANCHKULA,full,Panchkula,6690108,PPLA2,211355.0,30.69461,76.8504,haryana-panchkula
+HR69,"RTA, Sonepat",Haryana,SONEPAT,SONEPAT,full,Sonīpat,1255744,PPL,289333.0,28.99478,77.01937,haryana-sonipat
+HR7,Thanesar,Haryana,THANESAR,THANESAR,full,Thānesar,1254657,PPL,155152.0,29.97323,76.83214,haryana-kurukshetra
+HR70,Haryana Head Office CHD,Haryana,HARYANA HEAD CHD,,none,,,,,,,
+HR71,SDM Bilaspur,Haryana,BILASPUR,BILASPUR,full,Bilāspur,1275633,PPL,11733.0,30.3045,77.30424,haryana-yamunanagar
+HR72,Gurugram South,Haryana,GURUGRAM SOUTH,GURUGRAM,part,Gurugram,1270642,PPLA2,886519.0,28.4601,77.02635,haryana-gurgaon
+HR73,"RTA, Palwal",Haryana,PALWAL,PALWAL,full,Palwal,1260637,PPL,131926.0,28.14469,77.32546,haryana-palwal
+HR74,"RTA, Nuh",Haryana,NUH,,none,,,,,,,
+HR75,SDM Indiri,Haryana,INDIRI,INDRI,spelling,Indri,1269731,PPL,17487.0,29.87999,77.05972,haryana-karnal
+HR76,Pataudi,Haryana,PATAUDI,PATAUDI,full,Pataudi,1260156,PPL,20418.0,28.32547,76.77858,haryana-gurgaon
+HR77,SDM Beri,Haryana,BERI,BERI,full,Beri Khās,1276437,PPL,16727.0,28.70146,76.57708,haryana-jhajjar
+HR78,SDM Shahabad,Haryana,SHAHABAD,SHAHABAD,full,Shāhābād,1256752,PPL,42607.0,30.16776,76.87046,haryana-kurukshetra
+HR79,SDM Kharkhonda,Haryana,KHARKHONDA,KHARKHODA,spelling,Kharkhauda,1266891,PPL,25051.0,28.8787,76.91069,haryana-sonipat
+HR8,Kaithal,Haryana,KAITHAL,KAITHAL,full,Kaithal,1268593,PPL,144915.0,29.80153,76.39959,haryana-kaithal
+HR80,SDM Barwala,Haryana,BARWALA,BARWALA,full,Barwāla,1276815,PPL,43384.0,29.36747,75.90809,haryana-hisar
+HR81,Bawal,Haryana,BAWAL,BAWAL,full,Bāwal,1276666,PPL,16776.0,28.07184,76.58312,haryana-rewari
+HR82,Kanina,Haryana,KANINA,KANINA,full,Kanīna Khās,1268398,PPL,12989.0,28.33093,76.31099,haryana-mahendragarh
+HR83,Kalayat,Haryana,KALAYAT,KALAYAT,full,Kalāyat,1268501,PPL,18660.0,29.67665,76.25561,haryana-kaithal
+HR84,RTA Charki Dadri,Haryana,CHARKI DADRI,CHARKI DADRI,full,Charkhi Dādri,1274571,PPLA2,56337.0,28.59166,76.27161,haryana-bhiwani
+HR85,SDM Ambala Cantonment,Haryana,AMBALA CANTONMENT,AMBALA,part,Ambāla,1278860,PPL,195153.0,30.36099,76.79782,haryana-ambala
+HR86,SDM Narnaund,Haryana,NARNAUND,NARNAUND,full,Nārnaund,1261771,PPL,17242.0,29.22047,76.14278,haryana-hisar
+HR87,SDM Badkhal,Haryana,BADKHAL,,none,,,,,,,
+HR88,SDM Badhra,Haryana,BADHRA,,none,,,,,,,
+HR89,SDM Badli,Haryana,BADLI,BADLI,small-shared,Bādli,1277974,PPL,0.0,28.57323,76.80958,haryana-jhajjar
+HR9,Gulha,Haryana,GULHA,,none,,,,,,,
+HR90,SDM Uchana,Haryana,UCHANA,UCHANA,full,Bara Uchāna,1254000,PPL,16815.0,29.46747,76.17798,haryana-jind
+HR91,SDM Gharaunda,Haryana,GHARAUNDA,GHARAUNDA,full,Gharaunda,1271363,PPL,37816.0,29.53692,76.97142,haryana-karnal
+HR92,SDM Radaur,Haryana,RADAUR,RADAUR,full,Radaur,1259075,PPL,13690.0,30.02706,77.15177,haryana-yamunanagar
+HR93,SDM Punhana,Haryana,PUNHANA,PUNAHANA,spelling,Pūnāhāna,1259244,PPL,24734.0,27.86371,77.20432,haryana-mewat
+HR94,SDM Kalanwali,Haryana,KALANWALI,KALANWALI,full,Kālānwāli,1268469,PPL,27355.0,29.83573,74.9717,haryana-sirsa
+HR95,SDM Sampla,Haryana,SAMPLA,SAMPLA,full,Sāmpla,1257508,PPL,20563.0,28.77718,76.77165,haryana-rohtak
+HR96,RLA Tauru,Haryana,TAURU,,none,,,,,,,
+HR97,Ladwa,Haryana,LADWA,LADWA,full,Lādwa,1265323,PPL,28887.0,29.9935,77.04563,haryana-kurukshetra
+HR98,SDM Badshahpur,Haryana,BADSHAHPUR,BADSHAHPUR,full,Bādshāhpur,1277955,PPL,15593.0,28.39317,77.04919,haryana-gurgaon
+HR99,RA(MV)PANCHKULA,Haryana,RA MV PANCHKULA,PANCHKULA,part,Panchkula,6690108,PPLA2,211355.0,30.69461,76.8504,haryana-panchkula
+JH1,Ranchi,Jharkhand,RANCHI,RANCHI,full,Ranchi,1258526,PPLA,1120374.0,23.34316,85.3094,jharkhand-ranchi
+JH10,Dhanbad,Jharkhand,DHANBAD,DHANBAD,full,Dhanbad,1272979,PPLA2,1196214.0,23.79759,86.42992,jharkhand-dhanbad
+JH11,Giridih,Jharkhand,GIRIDIH,GIRIDIH,full,Giridih,1271175,PPL,114533.0,24.18622,86.30875,jharkhand-giridih
+JH12,Koderma,Jharkhand,KODERMA,KODERMA,full,Kodarma,1266414,PPL,24633.0,24.46753,85.59397,jharkhand-kodarma
+JH13,Chatra,Jharkhand,CHATRA,CHATRA,full,Chatrā,1274536,PPL,49985.0,24.20645,84.87085,jharkhand-chatra
+JH14,Garhwa,Jharkhand,GARHWA,GARHWA,full,Garhwa,1271493,PPL,46059.0,24.16002,83.80755,jharkhand-garhwa
+JH15,Deoghar,Jharkhand,DEOGHAR,DEOGHAR,full,Deoghar,1273241,PPLA3,203123.0,24.48983,86.69902,jharkhand-deoghar
+JH16,Pakur,Jharkhand,PAKUR,PAKUR,full,Pakur,1260824,PPL,45840.0,24.63925,87.84239,jharkhand-pakur
+JH17,Godda,Jharkhand,GODDA,GODDA,full,Godda,1271113,PPL,48480.0,24.827,87.2125,jharkhand-godda
+JH18,Sahebganj,Jharkhand,SAHEBGANJ,SAHIBGANJ,spelling,Sāhibganj,1257794,PPL,95890.0,25.24425,87.63481,jharkhand-sahibganj
+JH19,Latehar,Jharkhand,LATEHAR,LATEHAR,full,Lātehār,1265025,PPL,26981.0,23.74423,84.49984,jharkhand-latehar
+JH2,Hazaribag,Jharkhand,HAZARIBAG,HAZARIBAG,full,Hazāribāgh,1270164,PPL,153595.0,23.99241,85.36162,jharkhand-hazaribagh
+JH20,Simdega,Jharkhand,SIMDEGA,SIMDEGA,full,Simdega,1256246,PPL,42944.0,22.61523,84.50208,jharkhand-simdega
+JH21,Jamtara,Jharkhand,JAMTARA,JAMTARA,full,Jāmtāra,1269298,PPL,29415.0,23.963,86.80285,jharkhand-jamtara
+JH22,Saraikela-Kharsawan,Jharkhand,SARAIKELA-KHARSAWAN,,none,,,,,,,
+JH23,Khunti,Jharkhand,KHUNTI,KHUNTI,full,Khunti,1266622,PPL,36390.0,23.07602,85.27818,jharkhand-khunti
+JH24,Ramgarh,Jharkhand,RAMGARH,RAMGARH,full,Rāmgarh,1258686,PPL,88781.0,23.6303,85.52156,jharkhand-ramgarh
+JH3,Palamu,Jharkhand,PALAMU,PALAMU,small-unique,Palāmu,11628547,PPL,0.0,23.82945,85.96086,jharkhand-bokaro
+JH4,DTO Office Dumka,Jharkhand,DUMKA,DUMKA,full,Dumka,1272237,PPL,47663.0,24.26778,87.24855,jharkhand-dumka
+JH5,East Singhbhum (Jamshedpur),Jharkhand,EAST SINGHBHUM JAMSHEDPUR,JAMSHEDPUR,part,Jamshedpur,1269300,PPL,1339438.0,22.80278,86.18545,jharkhand-purbi-singhbhum
+JH6,West Singhbhum (Chaibasa),Jharkhand,WEST SINGHBHUM CHAIBASA,CHAIBASA,part,Chāībāsa,1274928,PPL,69565.0,22.55038,85.80249,jharkhand-pashchimi-singhbhum
+JH7,Gumla,Jharkhand,GUMLA,GUMLA,full,Gumlā,1270722,PPL,51264.0,23.04268,84.54429,jharkhand-gumla
+JH8,Lohardaga,Jharkhand,LOHARDAGA,LOHARDAGA,full,Lohārdagā,1264839,PPL,57411.0,23.43305,84.67992,jharkhand-lohardaga
+JH9,Bokaro,Jharkhand,BOKARO,BOKARO,full,Bokāro,1275362,PPLA2,564319.0,23.66934,86.15161,jharkhand-bokaro
+JK1,Srinagar RTO,Jammu and Kashmir,SRINAGAR,SRINAGAR,full,Srinagar,1255634,PPLA,1206419.0,34.08565,74.80555,jammu-and-kashmir-srinagar
+JK11,Rajouri ARTO,Jammu and Kashmir,RAJOURI,,none,,,,,,,
+JK12,Poonch ARTO,Jammu and Kashmir,POONCH,POONCH,full,Pūnch,1167718,PPL,28197.0,33.77033,74.09254,jammu-and-kashmir-punch
+JK13,Pulwama ARTO,Jammu and Kashmir,PULWAMA,PULWAMA,full,Pulwama,1259251,PPL,20071.0,33.87405,74.89955,jammu-and-kashmir-pulwama
+JK14,Udhampur ARTO,Jammu and Kashmir,UDHAMPUR,UDHAMPUR,full,Udhampur,1253956,PPL,84015.0,32.92431,75.13573,jammu-and-kashmir-udhampur
+JK15,Bandipora ARTO,Jammu and Kashmir,BANDIPORA,BANDIPURA,spelling,Bandipura,1277358,PPL,37081.0,34.41728,74.64308,jammu-and-kashmir-bandipore
+JK16,Ganderbal ARTO,Jammu and Kashmir,GANDERBAL,GANDERBAL,full,Ganderbal,1271729,PPL,28233.0,34.22619,74.77478,jammu-and-kashmir-ganderbal
+JK17,Kishtwar ARTO,Jammu and Kashmir,KISHTWAR,KISHTWAR,full,Kishtwār,1266475,PPL,20553.0,33.31346,75.76726,jammu-and-kashmir-kishtwar
+JK18,Kulgam ARTO,Jammu and Kashmir,KULGAM,KULGAM,full,Kulgam,1265734,PPL,23584.0,33.64456,75.01923,jammu-and-kashmir-kulgam
+JK19,Ramban ARTO,Jammu and Kashmir,RAMBAN,RAMBAN,full,Rāmban,1258715,PPL,7317.0,33.24278,75.23513,jammu-and-kashmir-ramban
+JK2,Jammu RTO,Jammu and Kashmir,JAMMU,JAMMU,full,Jammu,1269321,PPLA,576198.0,32.73528,74.86167,jammu-and-kashmir-jammu
+JK20,Reasi ARTO,Jammu and Kashmir,REASI,REASI,full,Riāsi,1258167,PPL,8101.0,33.08115,74.83242,jammu-and-kashmir-reasi
+JK21,Samba ARTO,Jammu and Kashmir,SAMBA,SAMBA,full,Sāmba,1257545,PPL,26893.0,32.56245,75.11993,jammu-and-kashmir-samba
+JK22,Shopian ARTO,Jammu and Kashmir,SHOPIAN,SHOPIAN,full,Shopian,1256414,PPL,16360.0,33.71723,74.83413,jammu-and-kashmir-shupiyan
+JK3,Anantnag ARTO,Jammu and Kashmir,ANANTNAG,ANANTNAG,full,Anantnag,1278667,PPL,150592.0,33.73068,75.15418,jammu-and-kashmir-anantnag
+JK4,Budgam ARTO,Jammu and Kashmir,BUDGAM,,none,,,,,,,
+JK5,Baramulla ARTO,Jammu and Kashmir,BARAMULLA,BARAMULA,spelling,Bāramūla,1277085,PPL,77276.0,34.209,74.34285,jammu-and-kashmir-baramula
+JK6,Doda ARTO,Jammu and Kashmir,DODA,DODA,full,Doda,1272476,PPL,21605.0,33.14916,75.54746,jammu-and-kashmir-doda
+JK8,Kathua RTO,Jammu and Kashmir,KATHUA,KATHUA,full,Kathua,1267486,PPL,59866.0,32.36941,75.52539,jammu-and-kashmir-kathua
+JK9,Kupwara ARTO,Jammu and Kashmir,KUPWARA,KUPWARA,full,Kopawor,10002798,PPL,21771.0,34.52856,74.26396,jammu-and-kashmir-kupwara
+KA1,Bengaluru Central RTO,Karnataka,BENGALURU CENTRAL,BENGALURU,part,Bengaluru,1277333,PPLA,8495492.0,12.97194,77.59369,karnataka-bangalore
+KA10,Chamarajanagar RTO,Karnataka,CHAMARAJANAGAR,CHAMARAJANAGAR,full,Chamrajnagar,1274821,PPLA2,69875.0,11.92312,76.93949,karnataka-chamarajanagar
+KA11,Mandya RTO,Karnataka,MANDYA,MANDYA,full,Mandya,1263814,PPL,137358.0,12.5223,76.89746,karnataka-mandya
+KA12,Madikeri RTO,Karnataka,MADIKERI,MADIKERI,full,Madikeri,1264540,PPL,33540.0,12.42602,75.7382,karnataka-kodagu
+KA13,Hassan RTO,Karnataka,HASSAN,HASSAN,full,Hassan,1270239,PPL,155006.0,13.00715,76.0962,karnataka-hassan
+KA14,Shimoga RTO,Karnataka,SHIMOGA,SHIMOGA,full,Shivamogga,1256515,PPL,322650.0,13.93157,75.56791,karnataka-shimoga
+KA15,Sagar ARTO,Karnataka,SAGAR,SAGAR,full,Sāgar,1257851,PPL,54550.0,14.16498,75.02901,karnataka-shimoga
+KA16,Chitradurga RTO,Karnataka,CHITRADURGA,CHITRADURGA,full,Chitradurga,1274056,PPL,145853.0,14.22262,76.40038,karnataka-chitradurga
+KA17,Davanagere RTO,Karnataka,DAVANAGERE,DAVANAGERE,full,Davangere,1273368,PPL,435128.0,14.46693,75.92694,karnataka-davanagere
+KA18,Chikamanglur RTO,Karnataka,CHIKAMANGLUR,CHIKMANGLUR,spelling,Chikmagalūr,1274220,PPL,121484.0,13.32231,75.774,karnataka-chikmagalur
+KA19,Mangalore RTO,Karnataka,MANGALORE,MANGALORE,full,Mangaluru,1263780,PPL,499487.0,12.91723,74.85603,karnataka-dakshina-kannada
+KA2,Bengaluru West RTO,Karnataka,BENGALURU WEST,BENGALURU,part,Bengaluru,1277333,PPLA,8495492.0,12.97194,77.59369,karnataka-bangalore
+KA20,Udupi RTO,Karnataka,UDUPI,UDUPI,full,Udupi,1253952,PPL,165000.0,13.33467,74.74617,karnataka-udupi
+KA21,Puttur RTO,Karnataka,PUTTUR,PUTTUR,full,Puttūr,1259124,PPL,53331.0,12.75975,75.20169,karnataka-dakshina-kannada
+KA22,Regional Transport Office Belagavi,Karnataka,BELAGAVI,BELAGAVI,full,Belagavi,1276533,PPL,490045.0,15.85212,74.50447,karnataka-belgaum
+KA23,Chikkodi RTO,Karnataka,CHIKKODI,CHIKKODI,small-unique,Chikkodi,7909861,PPL,0.0,16.42904,74.58803,karnataka-belgaum
+KA24,Bailhongal RTO,Karnataka,BAILHONGAL,BAILHONGAL,full,Bail-Hongal,1277765,PPL,49182.0,15.8137,74.85895,karnataka-belgaum
+KA25,Dharwad West RTO,Karnataka,DHARWAD WEST,,none,,,,,,,
+KA26,Gadag RTO,Karnataka,GADAG,GADAG,full,Gadag,1271850,PPL,172612.0,15.42977,75.62971,karnataka-gadag
+KA27,Haveri RTO,Karnataka,HAVERI,HAVERI,full,Hāveri,1270171,PPL,67102.0,14.79354,75.40448,karnataka-haveri
+KA28,Bijapur RTO,Karnataka,BIJAPUR,BIJAPUR,full,Vijayapura,1275701,PPL,327427.0,16.82442,75.71537,karnataka-bijapur
+KA29,Bagalkot RTO,Karnataka,BAGALKOT,BAGALKOT,full,Bagalkot,1277936,PPL,111933.0,16.18673,75.69614,karnataka-bagalkot
+KA3,Bengaluru East RTO,Karnataka,BENGALURU EAST,BENGALURU,part,Bengaluru,1277333,PPLA,8495492.0,12.97194,77.59369,karnataka-bangalore
+KA30,Karwar RTO,Karnataka,KARWAR,KARWAR,full,Karwar,1267635,PPL,77139.0,14.81361,74.12972,karnataka-uttara-kannada
+KA31,Sirsi RTO,Karnataka,SIRSI,SIRSI,full,Sirsi,1256047,PPL,62882.0,14.62072,74.83554,karnataka-uttara-kannada
+KA32,Kalaburagi RTO,Karnataka,KALABURAGI,KALABURAGI,full,Kalaburagi,1270752,PPL,543147.0,17.33583,76.83757,karnataka-gulbarga
+KA33,Yadgiri RTO,Karnataka,YADGIRI,YADAGIRI,spelling,Yadgir,1252822,PPL,74294.0,16.77007,77.13755,karnataka-yadgir
+KA34,Bellary RTO,Karnataka,BELLARY,BELLARY,full,Ballari,1276509,PPL,410445.0,15.14205,76.92398,karnataka-bellary
+KA35,Hospet RTO,Karnataka,HOSPET,HOSPET,full,Hosapete,1269935,PPL,206167.0,15.26954,76.3871,karnataka-bellary
+KA36,Raichur RTO,Karnataka,RAICHUR,RAICHUR,full,Rāichūr,1259012,PPL,234073.0,16.20546,77.35567,karnataka-raichur
+KA37,Koppal RTO,Karnataka,KOPPAL,KOPPAL,full,Koppal,1266154,PPL,70698.0,15.34522,76.15478,karnataka-koppal
+KA38,Bidar RTO,Karnataka,BIDAR,BIDAR,full,Bidar,1275738,PPL,216020.0,17.90802,77.51524,karnataka-bidar
+KA39,Bhalki ARTO,Karnataka,BHALKI,BHALKI,full,Bhālki,1276219,PPL,40333.0,18.04348,77.206,karnataka-bidar
+KA4,Bengaluru North RTO,Karnataka,BENGALURU NORTH,BENGALURU,part,Bengaluru,1277333,PPLA,8495492.0,12.97194,77.59369,karnataka-bangalore
+KA40,Chickaballapur RTO,Karnataka,CHICKABALLAPUR,CHIKBALLAPUR,spelling,Chik Ballāpur,1274243,PPL,63652.0,13.43512,77.72787,karnataka-chikkaballapura
+KA41,Jnanabharathi RTO,Karnataka,JNANABHARATHI,,none,,,,,,,
+KA42,Ramanagar RTO,Karnataka,RAMANAGAR,RAMANAGARAM,spelling,Closepet,1258744,PPL,95167.0,12.72181,77.28149,karnataka-ramanagara
+KA43,Devanahalli ARTO,Karnataka,DEVANAHALLI,DEVANAHALLI,full,Devanahalli,1273123,PPL,28051.0,13.24655,77.71183,karnataka-bangalore-rural
+KA44,Tiptur ARTO,Karnataka,TIPTUR,TIPTUR,full,Tiptūr,1254420,PPL,60957.0,13.2563,76.47768,karnataka-tumkur
+KA45,Hunsur ARTO,Karnataka,HUNSUR,HUNSUR,full,Hunsūr,1269873,PPL,50865.0,12.30359,76.29275,karnataka-mysore
+KA46,Sakaleshpura ARTO,Karnataka,SAKALESHPURA,SAKLESHPUR,spelling,Sakleshpur,1257698,PPL,24931.0,12.94119,75.78467,karnataka-hassan
+KA47,Honnavar ARTO,Karnataka,HONNAVAR,HONNAVAR,full,Honnavar,1269976,PPL,19109.0,14.28088,74.44497,karnataka-uttara-kannada
+KA48,Jamkhandi ARTO,Karnataka,JAMKHANDI,JAMKHANDI,full,Jamkhandi,1269328,PPL,68938.0,16.50461,75.29146,karnataka-bagalkot
+KA49,Gokak ARTO,Karnataka,GOKAK,GOKAK,full,Gokak,1271067,PPL,79121.0,16.16901,74.82393,karnataka-belgaum
+KA5,Bengaluru South RTO,Karnataka,BENGALURU SOUTH,BENGALURU,part,Bengaluru,1277333,PPLA,8495492.0,12.97194,77.59369,karnataka-bangalore
+KA50,Yalahanka RTO,Karnataka,YALAHANKA,YALAHANKA,full,Yelahanka,1252758,PPL,116447.0,13.10073,77.59632,karnataka-bangalore
+KA51,Electronic City RTO,Karnataka,ELECTRONIC CITY,,none,,,,,,,
+KA52,Nelamangala RTO,Karnataka,NELAMANGALA,NELAMANGALA,full,Nelamangala,1261539,PPL,37232.0,13.09978,77.39364,karnataka-bangalore-rural
+KA53,Krishnarajapuram RTO,Karnataka,KRISHNARAJAPURAM,KRISHNARAJAPURAM,small-unique,Krishnarājapuram,11344266,PPL,0.0,12.99869,78.2593,karnataka-kolar
+KA54,Nagamangala RTO,Karnataka,NAGAMANGALA,NAGAMANGALA,full,Nāgamangala,1262266,PPL,17776.0,12.81939,76.75456,karnataka-mandya
+KA55,Mysuru East RTO,Karnataka,MYSURU EAST,MYSURU,part,Mysuru,1262321,PPLA2,920550.0,12.29791,76.63925,karnataka-mysore
+KA56,Basavakalyan ARTO,Karnataka,BASAVAKALYAN,BASAVAKALYAN,full,Basavakalyan,1276783,PPL,69717.0,17.87445,76.94972,karnataka-bidar
+KA57,STU AND AUTORIKSHAW SHANTHINAGAR RTO,Karnataka,STU AND AUTORIKSHAW SHANTHINAGAR,,none,,,,,,,
+KA59,"Chandapura, Bengaluru RTO",Karnataka,CHANDAPURA BENGALURU,BENGALURU,part,Bengaluru,1277333,PPLA,8495492.0,12.97194,77.59369,karnataka-bangalore
+KA6,Tumkur RTO,Karnataka,TUMKUR,TUMKUR,full,Tumkūr,1254089,PPL,307359.0,13.34136,77.1022,karnataka-tumkur
+KA63,Dharwad East RTO,Karnataka,DHARWAD EAST,,none,,,,,,,
+KA64,"Madhugiri, Tumakuru ARTO",Karnataka,MADHUGIRI TUMAKURU,TUMAKURU,part,Tumkūr,1254089,PPL,307359.0,13.34136,77.1022,karnataka-tumkur
+KA65,Dandeli ARTO,Karnataka,DANDELI,DANDELI,full,Dandeli,1273574,PPL,52295.0,15.26667,74.61667,karnataka-uttara-kannada
+KA66,"Tarikere, Chikkamagaluru ARTO",Karnataka,TARIKERE CHIKKAMAGALURU,CHIKKAMAGALURU,part,Chikmagalūr,1274220,PPL,121484.0,13.32231,75.774,karnataka-chikmagalur
+KA67,Chintamani ARTO,Karnataka,CHINTAMANI,CHINTAMANI,full,Chintamani,1274129,PPL,76068.0,13.40051,78.05172,karnataka-chikkaballapura
+KA68,Ranibennur ARTO,Karnataka,RANIBENNUR,RANIBENNUR,full,Ranebennur,1258474,PPL,106406.0,14.62239,75.62951,karnataka-haveri
+KA69,Ramdurga ARTO,Karnataka,RAMDURGA,RAMDURG,spelling,Rāmdurg,1258704,PPL,34800.0,15.94579,75.29785,karnataka-belgaum
+KA7,Kolar RTO,Karnataka,KOLAR,KOLAR,full,Kolār,1266305,PPL,138462.0,13.13768,78.12999,karnataka-kolar
+KA70,Bantwala ARTO,Karnataka,BANTWALA,BANTWALL,spelling,Bantvāl,1277201,PPL,40155.0,12.8905,75.03489,karnataka-dakshina-kannada
+KA71,Athani ARTO,Karnataka,ATHANI,ATHANI,full,Athani,1278208,PPL,47842.0,16.72613,75.06421,karnataka-belgaum
+KA8,K G F ARTO,Karnataka,K G F,,none,,,,,,,
+KA9,Mysuru West RTO,Karnataka,MYSURU WEST,MYSURU,part,Mysuru,1262321,PPLA2,920550.0,12.29791,76.63925,karnataka-mysore
+KL1,Trivandrum RTO,Kerala,TRIVANDRUM,TRIVANDRUM,full,Thiruvananthapuram,1254163,PPLA,788271.0,8.4855,76.94924,kerala-thiruvananthapuram
+KL10,Malappuram RTO,Kerala,MALAPPURAM,MALAPPURAM,full,Malappuram,1264154,PPL,101386.0,11.04199,76.08154,kerala-malappuram
+KL11,Kozhikode RTO,Kerala,KOZHIKODE,KOZHIKODE,full,Kozhikode,1265873,PPLA2,550440.0,11.24802,75.7804,kerala-kozhikode
+KL12,Wayanad RTO,Kerala,WAYANAD,,none,,,,,,,
+KL13,Kannur RTO,Kerala,KANNUR,KANNUR,full,Kannur,1274987,PPL,62836.0,11.86752,75.35763,kerala-kannur
+KL14,Kasargode RTO,Kerala,KASARGODE,KASARAGOD,spelling,Kāsaragod,1267616,PPL,54172.0,12.49838,74.98959,kerala-kasaragod
+KL15,Nationalised Sector(TVPM) RTO,Kerala,NATIONALISED SECTOR TVPM,,none,,,,,,,
+KL16,Attingal RTO,Kerala,ATTINGAL,ATTINGAL,full,Attingal,1278176,PPL,37346.0,8.69609,76.81507,kerala-thiruvananthapuram
+KL17,Muvattupuzha RTO,Kerala,MUVATTUPUZHA,MUVATTUPUZHA,full,Muvattupuzha,7279735,PPL,30397.0,9.97985,76.57381,kerala-ernakulam
+KL18,Vadakara RTO,Kerala,VADAKARA,VADAKARA,full,Badagara,1278023,PPL,76493.0,11.59776,75.58142,kerala-kozhikode
+KL19,Parassala SRTO,Kerala,PARASSALA,PARASSALA,full,Pārassāla,1260363,PPL,34096.0,8.33869,77.15422,kerala-thiruvananthapuram
+KL2,Kollam RTO,Kerala,KOLLAM,KOLLAM,full,Kollam,1259091,PPLA2,367107.0,8.88113,76.58469,kerala-kollam
+KL20,Neyyattinkara SRTO,Kerala,NEYYATTINKARA,NEYYATTINKARA,full,Neyyāttinkara,1261470,PPL,88104.0,8.39854,77.08586,kerala-thiruvananthapuram
+KL21,Nedumangadu SRTO,Kerala,NEDUMANGADU,NEDUMANGAD,spelling,Nedumangād,1261553,PPL,60161.0,8.60267,77.00139,kerala-thiruvananthapuram
+KL22,Kazhakuttom SRTO,Kerala,KAZHAKUTTOM,,none,,,,,,,
+KL23,Karunagappally SRTO,Kerala,KARUNAGAPPALLY,KARUNAGAPPALLY,full,Karungappalli,1267657,PPL,25336.0,9.10422,76.53701,kerala-kollam
+KL24,Kottarakkara SRTO,Kerala,KOTTARAKKARA,KOTTARAKARA,spelling,Kottārakara,1265916,PPL,29788.0,9.00359,76.77383,kerala-kollam
+KL25,Punalur SRTO,Kerala,PUNALUR,PUNALUR,full,Punalūr,1259243,PPL,47263.0,9.01956,76.92261,kerala-kollam
+KL26,Adoor SRTO,Kerala,ADOOR,,none,,,,,,,
+KL27,Thiruvalla SRTO,Kerala,THIRUVALLA,THIRUVALLA,full,Tiruvalla,1254335,PPL,57223.0,9.3816,76.57489,kerala-pathanamthitta
+KL28,Mallappally SRTO,Kerala,MALLAPPALLY,,none,,,,,,,
+KL29,Kayamkulam SRTO,Kerala,KAYAMKULAM,KAYAMKULAM,full,Kayamkulam,1267360,PPL,68634.0,9.18173,76.50093,kerala-alappuzha
+KL3,Pathanamthitta RTO,Kerala,PATHANAMTHITTA,PATHANAMTHITTA,full,Pathanāmthitta,1260138,PPL,38285.0,9.26667,76.78333,kerala-pathanamthitta
+KL30,Chengannur SRTO,Kerala,CHENGANNUR,CHENGANNUR,full,Chengannūr,1274428,PPL,25043.0,9.31575,76.61513,kerala-alappuzha
+KL31,Mavelikkara SRTO,Kerala,MAVELIKKARA,MAVELIKKARA,full,Māvelikara,1263285,PPL,28300.0,9.25929,76.55642,kerala-alappuzha
+KL32,Cherthala SRTO,Kerala,CHERTHALA,CHERTHALA,full,Cherthala,10792588,PPL,45827.0,9.68444,76.33558,kerala-alappuzha
+KL33,Changanacherry SRTO,Kerala,CHANGANACHERRY,CHANGANACHERRY,full,Changanācheri,1274664,PPL,51430.0,9.44203,76.53604,kerala-kottayam
+KL34,Kanjirappally SRTO,Kerala,KANJIRAPPALLY,,none,,,,,,,
+KL35,Palai SRTO,Kerala,PALAI,PALAI,full,Palai,13353527,PPL,22056.0,9.71306,76.68331,kerala-kottayam
+KL36,Vaikom SRTO,Kerala,VAIKOM,VAIKOM,full,Vaikam,1253544,PPL,23234.0,9.74858,76.39637,kerala-kottayam
+KL37,Vandiperiyar SRTO,Kerala,VANDIPERIYAR,VANDIPERIYAR,small-unique,Vandiperiyār,1253450,PPL,0.0,9.57027,77.08962,kerala-idukki
+KL38,Thodupuzha SRTO,Kerala,THODUPUZHA,THODUPUZHA,full,Thodupuzha,9072827,PPL,52045.0,9.89394,76.72216,kerala-idukki
+KL39,Tripunithura SRTO,Kerala,TRIPUNITHURA,THRIPPUNITHURA,spelling,Tripunittura,1254170,PPL,69390.0,9.94283,76.33331,kerala-ernakulam
+KL4,Alappuzha RTO,Kerala,ALAPPUZHA,ALAPPUZHA,full,Alappuzha,1278985,PPLA2,240991.0,9.49004,76.3264,kerala-alappuzha
+KL40,Perumbavur SRTO,Kerala,PERUMBAVUR,PERUMPAVUR,spelling,Perumbavoor,7279739,PPL,28110.0,10.10695,76.47366,kerala-ernakulam
+KL41,Aluva SRTO,Kerala,ALUVA,ALUVA,full,Aluva,7279600,PPL,24108.0,10.10764,76.35158,kerala-ernakulam
+KL42,North Parur SRTO,Kerala,NORTH PARUR,PARUR,part,Parūr,1260225,PPL,31503.0,10.1477,76.23,kerala-ernakulam
+KL43,Mattancherry SRTO,Kerala,MATTANCHERRY,,none,,,,,,,
+KL44,Kothamangalam SRTO,Kerala,KOTHAMANGALAM,KOTHAMANGALAM,small-unique,Kōthamangalam,10926280,PPL,0.0,11.43809,75.70324,kerala-kozhikode
+KL45,Irinjalakuda SRTO,Kerala,IRINJALAKUDA,IRINJALAKUDA,full,Irinjālakuda,1269693,PPL,29208.0,10.34238,76.21124,kerala-thrissur
+KL46,Guruvayur SRTO,Kerala,GURUVAYUR,GURUVAYUR,full,Guruvāyūr,1270603,PPL,21416.0,10.5943,76.0411,kerala-thrissur
+KL47,Kodungallur SRTO,Kerala,KODUNGALLUR,KODUNGALLUR,full,Kodungallūr,1266385,PPL,60190.0,10.23263,76.19513,kerala-thrissur
+KL48,Wadakkancherry SRTO,Kerala,WADAKKANCHERRY,WADAKKANCHERY,spelling,Vadakāncheri,1253606,PPL,15674.0,10.66039,76.24656,kerala-thrissur
+KL49,Alathur SRTO,Kerala,ALATHUR,ALATHUR,small-shared,Alathūr,11450111,PPL,0.0,11.86415,76.05966,kerala-wayanad
+KL5,Kottayam RTO,Kerala,KOTTAYAM,KOTTAYAM,full,Kottayam,1265911,PPL,55374.0,9.58692,76.52132,kerala-kottayam
+KL50,Mannarghat SRTO,Kerala,MANNARGHAT,,none,,,,,,,
+KL51,Ottappalam SRTO,Kerala,OTTAPPALAM,OTTAPPALAM,full,Ottapalam,1261008,PPL,53792.0,10.7735,76.37758,kerala-palakkad
+KL52,Pattambi SRTO,Kerala,PATTAMBI,PATTAMBI,full,Pattāmbi,1260052,PPL,28632.0,10.80005,76.18408,kerala-palakkad
+KL53,Perinthalmanna SRTO,Kerala,PERINTHALMANNA,PERINTHALMANNA,full,Perintalmanna,1259881,PPL,49723.0,10.97724,76.22541,kerala-malappuram
+KL54,Ponnani SRTO,Kerala,PONNANI,PONNANI,full,Ponnāni,1259411,PPL,105512.0,10.76695,75.92523,kerala-malappuram
+KL55,Thirur SRTO,Kerala,THIRUR,TIRUR,spelling,Tirur,1254346,PPL,56058.0,10.91368,75.92118,kerala-malappuram
+KL56,Koilandy SRTO,Kerala,KOILANDY,KOYILANDY,spelling,Koyilandy,1259093,PPL,71873.0,11.4381,75.69306,kerala-kozhikode
+KL57,Koduvally SRTO,Kerala,KODUVALLY,,none,,,,,,,
+KL58,Thalassery SRTO,Kerala,THALASSERY,THALASSERY,full,Tellicherry,1254780,PPL,97201.0,11.74811,75.4929,kerala-kannur
+KL59,Thaliparamba SRTO,Kerala,THALIPARAMBA,TALIPARAMBA,spelling,Taliparamba,1255121,PPL,72465.0,12.04161,75.35927,kerala-kannur
+KL6,Idukki RTO,Kerala,IDUKKI,IDUKKI,full,Idukki,1269811,PPL,11248.0,9.85,76.96667,kerala-idukki
+KL60,Kanhangad SRTO,Kerala,KANHANGAD,KANHANGAD,full,Kanhangad,1268015,PPL,125564.0,12.30814,75.10632,kerala-kasaragod
+KL61,Kunnathur SRTO,Kerala,KUNNATHUR,,none,,,,,,,
+KL62,Ranni SRTO,Kerala,RANNI,,none,,,,,,,
+KL63,Angamali SRTO,Kerala,ANGAMALI,ANGAMALI,full,Angamāli,1278602,PPL,34399.0,10.19055,76.38789,kerala-ernakulam
+KL64,Chalakkudy SRTO,Kerala,CHALAKKUDY,,none,,,,,,,
+KL65,Thirurangadi SRTO,Kerala,THIRURANGADI,TIRURANGADI,spelling,Tirūrangādi,1254345,PPL,56632.0,11.04316,75.92337,kerala-malappuram
+KL66,Kuttanadu SRTO,Kerala,KUTTANADU,,none,,,,,,,
+KL67,Uzhavoor SRTO,Kerala,UZHAVOOR,,none,,,,,,,
+KL68,Devikulam SRTO,Kerala,DEVIKULAM,DEVIKULAM,small-unique,Devikolam,1273094,PPL,0.0,10.06481,77.10741,kerala-idukki
+KL69,Udumbanchola SRTO,Kerala,UDUMBANCHOLA,,none,,,,,,,
+KL7,Ernakulam RTO,Kerala,ERNAKULAM,ERNAKULAM,full,Kochi,1273874,PPL,633553.0,9.93988,76.26022,kerala-ernakulam
+KL70,Chittur SRTO,Kerala,CHITTUR,CHITTUR,full,Chittūr,1274032,PPL,32298.0,10.69967,76.7471,kerala-palakkad
+KL71,Nilambur SRTO,Kerala,NILAMBUR,NILAMBUR,full,Nilambūr,1261398,PPL,46366.0,11.27271,76.22571,kerala-malappuram
+KL72,Mananthavady SRTO,Kerala,MANANTHAVADY,MANANTHAVADY,small-unique,Mānantoddy,1263959,PPL,0.0,11.8032,76.00451,kerala-wayanad
+KL73,Sulthanbathery SRTO,Kerala,SULTHANBATHERY,SULTHANBATHERY,small-unique,Ganapathivattam,1255486,PPL,0.0,11.66291,76.2562,kerala-wayanad
+KL74,Kattakada SRTO,Kerala,KATTAKADA,KATTAKADA,small-unique,Kattakada,9155062,PPL,0.0,8.5042,77.0803,kerala-thiruvananthapuram
+KL75,Thriprayar SRTO,Kerala,THRIPRAYAR,,none,,,,,,,
+KL76,Nanmanda SRTO,Kerala,NANMANDA,NANMINDA,spelling,Nanminda,10929691,PPL,27316.0,11.42325,75.82308,kerala-kozhikode
+KL77,Perambra SRTO,Kerala,PERAMBRA,PERAMBRA,small-shared,Pērambra,11463537,PPL,0.0,10.34328,76.31843,kerala-thrissur
+KL78,Iritty SRTO,Kerala,IRITTY,IRITTY,small-unique,Iritty,1269692,PPL,0.0,11.98988,75.67143,kerala-kannur
+KL79,Vellarikundu SRTO,Kerala,VELLARIKUNDU,,none,,,,,,,
+KL8,Thrissur RTO,Kerala,THRISSUR,THRISSUR,full,Thrissur,1254187,PPLA2,315957.0,10.51667,76.21667,kerala-thrissur
+KL80,Pathanapuram SRTO,Kerala,PATHANAPURAM,PATHANAPURAM,small-unique,Pathanāpuram,11452594,PPL,0.0,11.25376,76.03658,kerala-malappuram
+KL81,Varkala SRTO,Kerala,VARKALA,VARKALA,full,Varkala,1253392,PPL,43276.0,8.7333,76.7167,kerala-thiruvananthapuram
+KL82,Chadayamangala SRTO,Kerala,CHADAYAMANGALA,,none,,,,,,,
+KL83,Konni SRTO,Kerala,KONNI,KONNI,small-unique,Koni,1266184,PPL,0.0,9.22504,76.85045,kerala-pathanamthitta
+KL84,Kondotty SRTO,Kerala,KONDOTTY,KONDOTTY,full,Kondotty,1266200,PPL,28794.0,11.1423,75.9657,kerala-malappuram
+KL85,Ramanattukara (Feroke) SRTO,Kerala,RAMANATTUKARA FEROKE,RAMANATTUKARA,part,Ramanattukara,10858989,PPL,35937.0,11.17802,75.86892,kerala-kozhikode
+KL86,Payyannur SRTO,Kerala,PAYYANNUR,PAYYANNUR,full,Payyanur,1259994,PPL,72111.0,12.0935,75.20249,kerala-kannur
+KL9,Palakkad RTO,Kerala,PALAKKAD,PALAKKAD,full,Palakkad,1260728,PPL,132728.0,10.77319,76.65366,kerala-palakkad
+LA1,Kargil ARTO,Ladakh,KARGIL,KARGIL,full,Kargil,1267776,PPLA,16338.0,34.55765,76.12622,ladakh-kargil
+LA2,Leh ARTO,Ladakh,LEH,,none,,,,,,,
+LD1,Kavaratti,Lakshadweep,KAVARATTI,KAVARATTI,full,Kavaratti,1267390,PPLA,11210.0,10.56688,72.64203,lakshadweep-lakshadweep
+LD2,Agatti,Lakshadweep,AGATTI,AGATTI,full,Agatti,12382221,PPL,7700.0,10.83522,72.18217,lakshadweep-lakshadweep
+LD3,Amini,Lakshadweep,AMINI,AMINI,full,Amini,12382220,PPL,7843.0,11.11408,72.71907,lakshadweep-lakshadweep
+LD4,Androth,Lakshadweep,ANDROTH,,none,,,,,,,
+LD5,Chetlat,Lakshadweep,CHETLAT,CHETLAT,small-unique,Chetlat,12382224,PPL,2347.0,11.68828,72.70957,lakshadweep-lakshadweep
+LD6,Kadmat,Lakshadweep,KADMAT,KADMAT,full,Kadmat,12382222,PPL,5404.0,11.22467,72.77482,lakshadweep-lakshadweep
+LD7,Kalpeni,Lakshadweep,KALPENI,KALPENI,small-unique,Kalpeni,11185516,PPL,4419.0,10.0826,73.64316,lakshadweep-lakshadweep
+LD8,Kiltan,Lakshadweep,KILTAN,KILTAN,small-unique,Kiltan,12382223,PPL,3946.0,11.48577,73.00384,lakshadweep-lakshadweep
+LD9,Minicoy,Lakshadweep,MINICOY,MINICOY,full,Minicoy,11185845,PPL,10447.0,8.28899,73.0617,lakshadweep-lakshadweep
+MH1,Mumbai (Central),Maharashtra,MUMBAI CENTRAL,MUMBAI,part,Mumbai,1275339,PPLA,12691836.0,19.07283,72.88261,maharashtra-mumbai-suburban
+MH10,Sangli,Maharashtra,SANGLI,SANGLI,full,Sāngli,1257416,PPL,601214.0,16.85438,74.56417,maharashtra-sangli
+MH11,RTO Satara,Maharashtra,SATARA,SATARA,full,Satara,1257055,PPL,120195.0,17.68589,73.99333,maharashtra-satara
+MH12,Pune,Maharashtra,PUNE,PUNE,full,Pune,1259229,PPL,3124458.0,18.51957,73.85535,maharashtra-pune
+MH13,RTO Solapur,Maharashtra,SOLAPUR,SOLAPUR,full,Sholapur,1256436,PPL,997281.0,17.67152,75.91044,maharashtra-solapur
+MH14,RTO Pimpri Chinchwad,Maharashtra,PIMPRI CHINCHWAD,PIMPRI CHINCHWAD,full,Pimpri-Chinchwad,7626690,PPL,1727692.0,18.61867,73.80375,maharashtra-pune
+MH15,Nashik,Maharashtra,NASHIK,NASHIK,full,Nashik,1261731,PPLA2,1486053.0,19.99727,73.79096,maharashtra-nashik
+MH16,RTO Ahilyanagar,Maharashtra,AHILYANAGAR,AHILYANAGAR,full,Ahilyanagar,1279228,PPL,367140.0,19.09457,74.73843,maharashtra-ahmadnagar
+MH17,Srirampur,Maharashtra,SRIRAMPUR,SHRIRAMPUR,spelling,Shrirampur,11184435,PPL,89282.0,19.62201,74.65699,maharashtra-ahmadnagar
+MH18,Dhule,Maharashtra,DHULE,DHULE,full,Dhule,1272691,PPLA2,375559.0,20.9013,74.77737,maharashtra-dhule
+MH19,RTO Jalgaon,Maharashtra,JALGAON,JALGAON,full,Jalgaon,1269407,PPL,460228.0,21.00292,75.56602,maharashtra-jalgaon
+MH2,Mumbai (West),Maharashtra,MUMBAI WEST,MUMBAI,part,Mumbai,1275339,PPLA,12691836.0,19.07283,72.88261,maharashtra-mumbai-suburban
+MH20,Chhatrapati Sambhajinagar,Maharashtra,CHHATRAPATI SAMBHAJINAGAR,CHHATRAPATI SAMBHAJINAGAR,full,Aurangabad,1278149,PPLA2,1175116.0,19.87757,75.34226,maharashtra-aurangabad
+MH21,Jalana,Maharashtra,JALANA,JALNA,spelling,Jālna,1269395,PPL,285577.0,19.84102,75.88636,maharashtra-jalna
+MH22,Parbhani,Maharashtra,PARBHANI,PARBHANI,full,Parbhani,1260341,PPL,307170.0,19.26855,76.77081,maharashtra-parbhani
+MH23,Beed,Maharashtra,BEED,BEED,full,Beed,1275539,PPLA3,146709.0,18.98921,75.75634,maharashtra-bid
+MH24,RTO Latur,Maharashtra,LATUR,LATUR,full,Latur,1265014,PPLA3,382940.0,18.39721,76.56784,maharashtra-latur
+MH25,Dharashiv,Maharashtra,DHARASHIV,DHARASHIV,full,Dharashiv,1261012,PPLA3,112085.0,18.18158,76.03889,maharashtra-osmanabad
+MH26,Nanded,Maharashtra,NANDED,NANDED,full,Nanded,1261977,PPL,550564.0,19.16023,77.31497,maharashtra-nanded
+MH27,Amrawati,Maharashtra,AMRAWATI,AMRAVATI,spelling,Amravati,1278718,PPLA2,647057.0,20.93333,77.75,maharashtra-amravati
+MH28,Buldhana,Maharashtra,BULDHANA,BULDANA,spelling,Buldāna,1275117,PPL,67431.0,20.52933,76.18457,maharashtra-buldana
+MH29,Yawatmal,Maharashtra,YAWATMAL,YAVATMAL,spelling,Yavatmāl,1252770,PPL,128175.0,20.39324,78.13201,maharashtra-yavatmal
+MH3,Mumbai (East),Maharashtra,MUMBAI EAST,MUMBAI,part,Mumbai,1275339,PPLA,12691836.0,19.07283,72.88261,maharashtra-mumbai-suburban
+MH30,RTO Akola,Maharashtra,AKOLA,AKOLA,full,Akola,1279105,PPL,428857.0,20.70957,76.9981,maharashtra-akola
+MH31,Nagpur (U),Maharashtra,NAGPUR U,NAGPUR,part,Nagpur,1262180,PPLA2,2405665.0,21.14631,79.08491,maharashtra-nagpur
+MH32,Wardha,Maharashtra,WARDHA,WARDHA,full,Wardha,1252942,PPL,113759.0,20.73933,78.59784,maharashtra-wardha
+MH33,Gadchiroli,Maharashtra,GADCHIROLI,GADCHIROLI,full,Garhchiroli,1271558,PPL,54152.0,20.18061,80.00522,maharashtra-gadchiroli
+MH34,RTO Chandrapur,Maharashtra,CHANDRAPUR,CHANDRAPUR,full,Chānda,1274693,PPL,328351.0,19.95076,79.29523,maharashtra-chandrapur
+MH35,Gondhia,Maharashtra,GONDHIA,GONDIA,spelling,Gondiā,1270990,PPL,132813.0,21.46026,80.19205,maharashtra-gondiya
+MH36,Bhandara,Maharashtra,BHANDARA,BHANDARA,full,Bhandāra,1276191,PPL,91845.0,21.16817,79.64885,maharashtra-bhandara
+MH37,Washim,Maharashtra,WASHIM,WASHIM,full,Wāshīm,1252908,PPL,78387.0,20.11128,77.133,maharashtra-washim
+MH38,"DY Regional Transport Office, Hingoli",Maharashtra,HINGOLI,HINGOLI,full,Hingoli,1270072,PPL,85103.0,19.71464,77.14238,maharashtra-hingoli
+MH39,Nandurbar,Maharashtra,NANDURBAR,NANDURBAR,full,Nandurbar,1261931,PPL,111037.0,21.36671,74.24051,maharashtra-nandurbar
+MH4,Thane,Maharashtra,THANE,THANE,full,Thāne,1254661,PPL,1841488.0,19.19704,72.96355,maharashtra-thane
+MH40,Nagpur (Rural),Maharashtra,NAGPUR RURAL,NAGPUR,part,Nagpur,1262180,PPLA2,2405665.0,21.14631,79.08491,maharashtra-nagpur
+MH41,Malegaon,Maharashtra,MALEGAON,MALEGAON,full,Malegaon,1264115,PPL,481228.0,20.54966,74.53462,maharashtra-nashik
+MH42,Baramati,Maharashtra,BARAMATI,BARAMATI,full,Bārāmati,1277091,PPL,54415.0,18.15174,74.57767,maharashtra-pune
+MH43,Vashi (New Mumbai),Maharashtra,VASHI NEW MUMBAI,MUMBAI,part,Mumbai,1275339,PPLA,12691836.0,19.07283,72.88261,maharashtra-mumbai-suburban
+MH44,Ambejogai,Maharashtra,AMBEJOGAI,AMBEJOGAI,full,Ambājogāi,1278862,PPL,74114.0,18.73312,76.38616,maharashtra-bid
+MH45,Akluj,Maharashtra,AKLUJ,AKLUJ,full,Aklūj,1279113,PPL,39972.0,17.89241,75.02138,maharashtra-solapur
+MH46,Panvel,Maharashtra,PANVEL,PANVEL,full,Panvel,1260434,PPL,195373.0,18.98878,73.11013,maharashtra-raigarh
+MH47,R.T.O.Borivali,Maharashtra,R T O BORIVALI,BORIVALI,part,Borivli,1275248,PPL,609617.0,19.23496,72.85976,maharashtra-mumbai-suburban
+MH48,Vasai,Maharashtra,VASAI,VASAI,small-shared,Vasai,1253372,PPL,0.0,19.36071,72.79558,maharashtra-palghar
+MH49,Nagpur (East),Maharashtra,NAGPUR EAST,NAGPUR,part,Nagpur,1262180,PPLA2,2405665.0,21.14631,79.08491,maharashtra-nagpur
+MH5,Kalyan,Maharashtra,KALYAN,KALYAN,full,Kalyān,1268295,PPL,1262255.0,19.2437,73.13554,maharashtra-thane
+MH50,Karad,Maharashtra,KARAD,KARAD,full,Karād,1267904,PPL,55663.0,17.28937,74.18183,maharashtra-satara
+MH51,Ichalkaranji,Maharashtra,ICHALKARANJI,ICHALKARANJI,full,Ichalkaranji,1269834,PPL,287353.0,16.69117,74.46054,maharashtra-kolhapur
+MH52,Chalisgaon,Maharashtra,CHALISGAON,CHALISGAON,full,Chalisgaon,1274868,PPL,97551.0,20.45781,75.01596,maharashtra-jalgaon
+MH53,Phaltan,Maharashtra,PHALTAN,PHALTAN,full,Phaltan,1259811,PPL,53202.0,17.99113,74.43177,maharashtra-satara
+MH54,Bhadgaon,Maharashtra,BHADGAON,BHADGAON,full,Bhadgaon,1276346,PPL,37214.0,20.66905,75.22937,maharashtra-jalgaon
+MH55,Udgir,Maharashtra,UDGIR,UDGIR,full,Udgīr,1253958,PPL,103550.0,18.39258,77.11756,maharashtra-latur
+MH56,Khamgaon,Maharashtra,KHAMGAON,KHAMGAON,full,Khāmgaon,1267084,PPL,94604.0,20.70738,76.56827,maharashtra-buldana
+MH57,Vaijapur,Maharashtra,VAIJAPUR,VAIJAPUR,full,Vaijāpur,1253545,PPL,41296.0,19.92672,74.7275,maharashtra-aurangabad
+MH58,"DY.Regional Transport Office,Mira Bhayandar",Maharashtra,MIRA BHAYANDAR,MIRA BHAYANDAR,full,Bhayandar,1276014,PPL,809378.0,19.30157,72.85107,maharashtra-thane
+MH6,Pen (Raigad),Maharashtra,PEN RAIGAD,,none,,,,,,,
+MH7,Sindhudurg(Kudal),Maharashtra,SINDHUDURG KUDAL,KUDAL,part,Kudāl,1265809,PPL,16015.0,16.01148,73.68867,maharashtra-sindhudurg
+MH8,DY RTO Ratnagiri,Maharashtra,RATNAGIRI,RATNAGIRI,full,Ratnagiri,1258338,PPLA3,76229.0,16.99154,73.31022,maharashtra-ratnagiri
+MH9,Kolhapur,Maharashtra,KOLHAPUR,KOLHAPUR,full,Kolhāpur,1266285,PPL,549236.0,16.69563,74.23167,maharashtra-kolhapur
+ML10,Nongpoh,Meghalaya,NONGPOH,NONGPOH,full,Nongpoh,1261208,PPL,17055.0,25.9023,91.87694,meghalaya-ribhoi
+ML11,Khliehriat,Meghalaya,KHLIEHRIAT,KHLIEHRIAT,full,Khliehriat,11875611,PPLA2,0.0,25.35776,92.36643,meghalaya-east-jaintia-hills
+ML12,Mawkyrwat,Meghalaya,MAWKYRWAT,MAWKYRWAT,small-unique,Mawkyrwat,12523222,PPL,0.0,25.36226,91.45839,meghalaya-south-west-khasi-hills
+ML13,Resubelpara,Meghalaya,RESUBELPARA,RESUBELPARA,full,Resubelpara,11184460,PPLA2,19595.0,25.90404,90.60747,meghalaya-north-garo-hills
+ML14,Ampati,Meghalaya,AMPATI,AMPATI,full,Ampati,11875610,PPLA2,0.0,25.4623,89.93325,meghalaya-south-west-garo-hills
+ML15,Mairang,Meghalaya,MAIRANG,MAIRANG,full,Mairang,1264285,PPL,14363.0,25.56165,91.63602,meghalaya-west-khasi-hills
+ML4,Jowai,Meghalaya,JOWAI,JOWAI,full,Jowai,1268810,PPL,28430.0,25.43596,92.19132,meghalaya-west-jaintia-hills
+ML5,Shillong,Meghalaya,SHILLONG,SHILLONG,full,Shillong,1256523,PPLA,143229.0,25.56892,91.88313,meghalaya-east-khasi-hills
+ML6,Nongstoin,Meghalaya,NONGSTOIN,NONGSTOIN,full,Nongstoin,1261205,PPL,28742.0,25.51704,91.26484,meghalaya-west-khasi-hills
+ML7,Williamnagar,Meghalaya,WILLIAMNAGAR,WILLIAMNAGAR,full,Williamnagar,7701509,PPLA2,24597.0,25.4955,90.6168,meghalaya-east-garo-hills
+ML8,Tura,Meghalaya,TURA,TURA,full,Tura,1254046,PPL,74858.0,25.51421,90.20239,meghalaya-west-garo-hills
+ML9,Baghmara,Meghalaya,BAGHMARA,BAGHAMARA,spelling,Bāghamāra,1277903,PPL,13131.0,25.18954,90.64789,meghalaya-south-garo-hills
+MN1,Imphal West,Manipur,IMPHAL WEST,IMPHAL,part,Imphal,1269771,PPLA,277196.0,24.80805,93.9442,manipur-imphal-east
+MN10,Tamenglong,Manipur,TAMENGLONG,TAMENGLONG,full,Tamenglong,1255056,PPL,19363.0,25.0164,93.48545,manipur-tamenglong
+MN13,"DTO, Kakching",Manipur,KAKCHING,KAKCHING,full,Kakching,1268567,PPLA2,32138.0,24.4982,93.98126,manipur-kakching
+MN14,"DTO, Jiribam",Manipur,JIRIBAM,JIRIBAM,full,Jiribam,11875582,PPLA2,7343.0,24.80427,93.12148,manipur-jiribam
+MN2,Churachandpur,Manipur,CHURACHANDPUR,CHURACHANDPUR,full,Churāchāndpur,1273909,PPL,47774.0,24.33353,93.66999,manipur-churachandpur
+MN3,KANGPOKPI,Manipur,KANGPOKPI,KANGPOKPI,full,Kāngpokpi,1268086,PPLA2,7476.0,25.15273,93.97167,manipur-kangpokpi
+MN4,Thoubal,Manipur,THOUBAL,THOUBAL,full,Thoubāl,1254570,PPL,45947.0,24.63881,93.99639,manipur-thoubal
+MN5,Bishnupur,Manipur,BISHNUPUR,BISHNUPUR,full,Bishnupur,8740324,PPLA2,12167.0,24.62845,93.76179,manipur-bishnupur
+MN6,Imphal East,Manipur,IMPHAL EAST,IMPHAL,part,Imphal,1269771,PPLA,277196.0,24.80805,93.9442,manipur-imphal-east
+MN7,UKHRUL,Manipur,UKHRUL,UKHRUL,full,Ukhrul,1253904,PPL,27187.0,25.11957,94.36417,manipur-ukhrul
+MN8,Senapati,Manipur,SENAPATI,,none,,,,,,,
+MN9,Chandel,Manipur,CHANDEL,CHANDEL,full,Chandel,11875592,PPLA2,0.0,24.32987,94.00379,manipur-chandel
+MP10,Khargone ARTO,Madhya Pradesh,KHARGONE,KHARGONE,full,Khargone,1266928,PPL,116150.0,21.82292,75.61394,madhya-pradesh-khargone-west-nimar
+MP11,Dhar ARTO,Madhya Pradesh,DHAR,DHAR,full,Dhār,1272892,PPL,93917.0,22.59373,75.29774,madhya-pradesh-dhar
+MP12,Khandwa ARTO,Madhya Pradesh,KHANDWA,KHANDWA,full,Khandwa,1267031,PPL,200738.0,21.82427,76.35086,madhya-pradesh-khandwa-east-nimar
+MP13,Ujjain RTO,Madhya Pradesh,UJJAIN,UJJAIN,full,Ujjain,1253914,PPL,515215.0,23.18239,75.77643,madhya-pradesh-ujjain
+MP14,Mandsaur ARTO,Madhya Pradesh,MANDSAUR,MANDSAUR,full,Mandsaur,1263834,PPL,141667.0,24.07184,75.06986,madhya-pradesh-mandsaur
+MP15,Sagar RTO,Madhya Pradesh,SAGAR,SAGAR,full,Saugor,1257845,PPL,274556.0,23.83877,78.73874,madhya-pradesh-sagar
+MP16,Chhatarpur ARTO,Madhya Pradesh,CHHATARPUR,CHHATARPUR,full,Chhatarpur,1274337,PPL,142128.0,24.9177,79.58871,madhya-pradesh-chhatarpur
+MP17,Rewa RTO,Madhya Pradesh,REWA,REWA,full,Rewa,1258182,PPL,235654.0,24.53256,81.29234,madhya-pradesh-rewa
+MP18,Shahdol RTO,Madhya Pradesh,SHAHDOL,SHAHDOL,full,Shahdol,1256739,PPL,89289.0,23.29356,81.3619,madhya-pradesh-shahdol
+MP19,Satna ARTO,Madhya Pradesh,SATNA,SATNA,full,Satna,1257022,PPL,282977.0,24.57726,80.82719,madhya-pradesh-satna
+MP20,Jabalpur RTO,Madhya Pradesh,JABALPUR,JABALPUR,full,Jabalpur,1269633,PPL,1081677.0,23.16697,79.95006,madhya-pradesh-jabalpur
+MP21,Katni ARTO,Madhya Pradesh,KATNI,KATNI,full,Murwāra,1262395,PPL,221883.0,23.83776,80.39405,madhya-pradesh-katni
+MP22,Seoni ARTO,Madhya Pradesh,SEONI,SEONI,full,Seoni,1256826,PPL,102343.0,22.08503,79.55037,madhya-pradesh-seoni
+MP28,Chhindwara ARTO,Madhya Pradesh,CHHINDWARA,CHHINDWARA,full,Chhindwāra,1274304,PPL,175052.0,22.05697,78.93958,madhya-pradesh-chhindwara
+MP30,Bhind DTO,Madhya Pradesh,BHIND,BHIND,full,Bhind,1275926,PPL,197585.0,26.56671,78.78728,madhya-pradesh-bhind
+MP31,Sheopur DTO,Madhya Pradesh,SHEOPUR,SHEOPUR,full,Sheopur,1256593,PPL,71951.0,25.66472,76.69616,madhya-pradesh-sheopur
+MP32,Datia DTO,Madhya Pradesh,DATIA,DATIA,full,Datia,1273403,PPL,100284.0,25.67312,78.45908,madhya-pradesh-datia
+MP33,Shivpuri DTO,Madhya Pradesh,SHIVPURI,SHIVPURI,full,Shivpuri,1256451,PPL,179977.0,25.42378,77.66223,madhya-pradesh-shivpuri
+MP34,Damoh DTO,Madhya Pradesh,DAMOH,DAMOH,full,Damoh,1273587,PPL,139561.0,23.83312,79.4419,madhya-pradesh-damoh
+MP35,Panna DTO,Madhya Pradesh,PANNA,PANNA,full,Panna,1260454,PPL,59091.0,24.72094,80.18772,madhya-pradesh-panna
+MP36,Tikamgarh DTO,Madhya Pradesh,TIKAMGARH,TIKAMGARH,full,Tīkamgarh,1254534,PPL,79106.0,24.74327,78.83061,madhya-pradesh-tikamgarh
+MP37,Sehore DTO,Madhya Pradesh,SEHORE,SEHORE,full,Sehore,1256913,PPL,109118.0,23.2,77.08333,madhya-pradesh-sehore
+MP38,Raisen DTO,Madhya Pradesh,RAISEN,RAISEN,full,Raisen,1258952,PPL,44162.0,23.33033,77.7811,madhya-pradesh-raisen
+MP39,Rajgarh DTO,Madhya Pradesh,RAJGARH,RAJGARH,full,Rājgarh,1258875,PPL,29726.0,24.00826,76.7325,madhya-pradesh-rajgarh
+MP4,Bhopal RTO,Madhya Pradesh,BHOPAL,BHOPAL,full,Bhopal,1275841,PPLA,1798218.0,23.25469,77.40289,madhya-pradesh-bhopal
+MP40,Vidisha DTO,Madhya Pradesh,VIDISHA,VIDISHA,full,Vidisha,1253200,PPL,155951.0,23.52604,77.81092,madhya-pradesh-vidisha
+MP41,Dewas DTO,Madhya Pradesh,DEWAS,DEWAS,full,Dewas,1273066,PPL,289550.0,22.96585,76.05526,madhya-pradesh-dewas
+MP42,Shajapur DTO,Madhya Pradesh,SHAJAPUR,SHAJAPUR,full,Shājāpur,1256693,PPL,69263.0,23.42637,76.27775,madhya-pradesh-shajapur
+MP43,Ratlam DTO,Madhya Pradesh,RATLAM,RATLAM,full,Ratlām,1258342,PPL,264914.0,23.33033,75.04032,madhya-pradesh-ratlam
+MP44,Neemuch DTO,Madhya Pradesh,NEEMUCH,NEEMUCH,full,Neemuch,8993350,PPLA2,0.0,24.47639,74.86241,madhya-pradesh-neemuch
+MP45,Jhabua DTO,Madhya Pradesh,JHABUA,JHABUA,full,Jhābua,1269053,PPL,35753.0,22.76772,74.59087,madhya-pradesh-jhabua
+MP46,Badwani DTO,Madhya Pradesh,BADWANI,,none,,,,,,,
+MP47,Harda DTO,Madhya Pradesh,HARDA,HARDA,full,Harda,1270375,PPL,74268.0,22.34414,77.09536,madhya-pradesh-harda
+MP48,Betul DTO,Madhya Pradesh,BETUL,BETUL,full,Betūl,1276389,PPL,103330.0,21.90056,77.90229,madhya-pradesh-betul
+MP49,Narsinghpur DTO,Madhya Pradesh,NARSINGHPUR,NARSINGHPUR,full,Narsimhapur,1261754,PPL,59966.0,22.94936,79.18357,madhya-pradesh-narsimhapur
+MP5,Hosangabad DTO,Madhya Pradesh,HOSANGABAD,HOSANGABAD,full,Narmadapuram,1269939,PPL,117988.0,22.74747,77.72736,madhya-pradesh-hoshangabad
+MP50,Balaghat DTO,Madhya Pradesh,BALAGHAT,BALAGHAT,full,Bālāghāt,1277661,PPL,84261.0,21.8156,80.18845,madhya-pradesh-balaghat
+MP51,Mandla DTO,Madhya Pradesh,MANDLA,MANDLA,full,Mandlā,1263852,PPL,55133.0,22.59879,80.37115,madhya-pradesh-mandla
+MP52,Dindori DTO,Madhya Pradesh,DINDORI,DINDORI,full,Dindori,1272540,PPL,21323.0,22.94141,81.07975,madhya-pradesh-dindori
+MP53,Sidhi DTO,Madhya Pradesh,SIDHI,SIDHI,full,Sidhi,1256369,PPL,54331.0,24.4038,81.87954,madhya-pradesh-sidhi
+MP54,Umaria DTO,Madhya Pradesh,UMARIA,UMARIA,full,Umaria,1253863,PPL,33114.0,23.52473,80.83716,madhya-pradesh-umaria
+MP6,Morena DTO,Madhya Pradesh,MORENA,MORENA,full,Morena,1262771,PPL,200482.0,26.49892,77.99534,madhya-pradesh-morena
+MP65,Anuppur DTO,Madhya Pradesh,ANUPPUR,ANUPPUR,full,Anūppur,1278508,PPL,19899.0,23.10344,81.69083,madhya-pradesh-anuppur
+MP66,Singroli DTO,Madhya Pradesh,SINGROLI,,none,,,,,,,
+MP67,Ashoknagar DTO,Madhya Pradesh,ASHOKNAGAR,ASHOKNAGAR,full,Ashoknagar,1278297,PPL,81828.0,24.57578,77.73123,madhya-pradesh-ashoknagar
+MP68,Burhanpur DTO,Madhya Pradesh,BURHANPUR,BURHANPUR,full,Burhānpur,1275068,PPL,210886.0,21.30868,76.23026,madhya-pradesh-burhanpur
+MP69,Alirajpur DTO,Madhya Pradesh,ALIRAJPUR,ALIRAJPUR,full,Alirajpur,1258815,PPL,28498.0,22.30393,74.35568,madhya-pradesh-alirajpur
+MP7,Gwalior RTO,Madhya Pradesh,GWALIOR,GWALIOR,full,Gwalior,1270583,PPL,1054420.0,26.22983,78.17337,madhya-pradesh-gwalior
+MP70,Agar Malwa RTO,Madhya Pradesh,AGAR MALWA,AGAR,part,Agar,1279299,PPLA2,37917.0,23.71177,76.01571,madhya-pradesh-agar
+MP71,Niwari DTO,Madhya Pradesh,NIWARI,NIWARI,full,Nivāri,10524858,PPL,23724.0,25.34911,78.79974,madhya-pradesh-niwari
+MP8,Guna DTO,Madhya Pradesh,GUNA,GUNA,full,Guna,1270711,PPL,180935.0,24.64691,77.3113,madhya-pradesh-guna
+MP9,Indore RTO,Madhya Pradesh,INDORE,INDORE,full,Indore,1269743,PPL,1994397.0,22.71792,75.8333,madhya-pradesh-indore
+MZ1,Aizawl DTO,Mizoram,AIZAWL,AIZAWL,full,Aizawl,1279186,PPLA,293416.0,23.72894,92.71791,mizoram-aizawl
+MZ10,Khawzawl,Mizoram,KHAWZAWL,KHAWZAWL,full,Khawzawl,9072757,PPLA2,11022.0,23.51771,93.18886,mizoram-khawzawl
+MZ11,Hnahthial,Mizoram,HNAHTHIAL,HNAHTHIAL,full,Hnahthial,12523346,PPLA2,7187.0,22.96611,92.92966,mizoram-hnahthial
+MZ2,Lunglei,Mizoram,LUNGLEI,LUNGLEI,full,Lunglei,1264688,PPL,57011.0,22.89247,92.74218,mizoram-lunglei
+MZ3,Saiha,Mizoram,SAIHA,SAIHA,full,Saiha,1257771,PPL,25110.0,22.49183,92.98143,mizoram-saiha
+MZ4,Champhai,Mizoram,CHAMPHAI,CHAMPHAI,full,Ngūr,1261468,PPL,32734.0,23.53798,93.3732,mizoram-champhai
+MZ5,Kolasib,Mizoram,KOLASIB,KOLASIB,full,Kolasib,1266258,PPL,25000.0,24.22388,92.67869,mizoram-kolasib
+MZ6,Serchhip,Mizoram,SERCHHIP,SERCHHIP,full,Serchhīp,1256812,PPL,21158.0,23.29312,92.84679,mizoram-serchhip
+MZ7,Lawngtlai,Mizoram,LAWNGTLAI,LAWNGTLAI,full,Lawngtlai,1264986,PPL,20830.0,22.53254,92.89902,mizoram-lawngtlai
+MZ8,Mamit,Mizoram,MAMIT,MAMIT,full,Mamit,1263983,PPL,7884.0,23.92703,92.48968,mizoram-mamit
+MZ9,Saitual,Mizoram,SAITUAL,SAITUAL,full,Saitual,12572558,PPLA2,11619.0,23.68307,92.96712,mizoram-aizawl
+NL1,Kohima RTO,Nagaland,KOHIMA,KOHIMA,full,Kohima,1266366,PPLA,99039.0,25.67467,94.11099,nagaland-kohima
+NL2,Mokokchung RTO,Nagaland,MOKOKCHUNG,MOKOKCHUNG,full,Mokokchūng,1262843,PPL,35913.0,26.3248,94.51834,nagaland-mokokchung
+NL3,TUENSANG DTO,Nagaland,TUENSANG,TUENSANG,full,Tuensang,1254133,PPL,36774.0,26.26704,94.82415,nagaland-tuensang
+NL4,MON DTO,Nagaland,MON,,none,,,,,,,
+NL5,WOKHA DTO,Nagaland,WOKHA,WOKHA,full,Wokha,1252840,PPL,54010.0,26.09717,94.25817,nagaland-wokha
+NL6,ZUNHEBOTO DTO,Nagaland,ZUNHEBOTO,ZUNHEBOTO,full,Zunheboto,1252653,PPLA2,29499.0,25.96667,94.51667,nagaland-zunheboto
+NL7,Dimapur DTO,Nagaland,DIMAPUR,DIMAPUR,full,Dimāpur,1272552,PPL,135860.0,25.91174,93.7217,nagaland-dimapur
+NL8,PHEK DTO,Nagaland,PHEK,PHEK,full,Phek,1259784,PPL,15118.0,25.66667,94.5,nagaland-phek
+OD1,RTO Baleshwar,Odisha,BALESHWAR,BALESHWAR,full,Balasore,1277599,PPL,144373.0,21.49266,86.93348,odisha-baleshwar
+OD10,RTO Koraput,Odisha,KORAPUT,KORAPUT,full,Koraput,1266128,PPL,47468.0,18.81199,82.71048,odisha-koraput
+OD11,RTO Mayurbhanj,Odisha,MAYURBHANJ,MAYURBHANJ,full,Baripāda,1276942,PPL,116849.0,21.93458,86.72852,odisha-mayurbhanj
+OD111,ARTO Rairangpur,Odisha,RAIRANGPUR,RAIRANGPUR,full,Rairangpur,1265830,PPL,34929.0,22.26675,86.17385,odisha-mayurbhanj
+OD12,RTO Kandhamala,Odisha,KANDHAMALA,,none,,,,,,,
+OD13,RTO Puri,Odisha,PURI,PURI,full,Puri,1259184,PPL,200564.0,19.79825,85.82494,odisha-puri
+OD14,RTO Raurkela,Odisha,RAURKELA,RAVURKELA,spelling,Rourkela,1258315,PPL,273317.0,22.22496,84.86414,odisha-sundargarh
+OD15,RTO Sambalpur,Odisha,SAMBALPUR,SAMBALPUR,full,Sambalpur,1257542,PPL,189366.0,21.46527,83.97573,odisha-sambalpur
+OD16,RTO Sundaragada,Odisha,SUNDARAGADA,SUNDARAGADHA,spelling,Sundergarh,1255437,PPL,45036.0,22.11667,84.03333,odisha-sundargarh
+OD17,RTO Baragada,Odisha,BARAGADA,BARAGADHA,spelling,Bargarh,1276988,PPL,80625.0,21.33348,83.61905,odisha-bargarh
+OD18,RTO Rayagada,Odisha,RAYAGADA,RAYAGADA,full,Rāyagada,1258289,PPL,71208.0,19.17132,83.41428,odisha-rayagada
+OD19,RTO Anugola,Odisha,ANUGOLA,ANUGOLA,full,Angul,1278593,PPL,44386.0,20.84089,85.10192,odisha-anugul
+OD2,RTO Bhubaneswar,Odisha,BHUBANESWAR,BHUBANESWAR,full,Bhubaneswar,1275817,PPLA,885363.0,20.27241,85.83385,odisha-khordha
+OD20,RTO Gajapati,Odisha,GAJAPATI,,none,,,,,,,
+OD201,ARTO Khordha,Odisha,KHORDHA,KHORDHA,full,Khordha,1266616,PPL,46205.0,20.18268,85.61629,odisha-khordha
+OD21,RTO Jagatsinghpur,Odisha,JAGATSINGHPUR,JAGATSINGHPUR,full,Jagatsinghapur,1269581,PPL,33631.0,20.2557,86.17112,odisha-jagatsinghapur
+OD22,RTO Bhadrak,Odisha,BHADRAK,BHADRAK,full,Bhadrak,1276325,PPL,121338.0,21.05447,86.5156,odisha-bhadrak
+OD23,RTO Jharsuguda,Odisha,JHARSUGUDA,JHARSUGUDA,full,Jharsuguda,1268977,PPLA2,97730.0,21.85531,84.00698,odisha-jharsuguda
+OD24,RTO Nabarangpur,Odisha,NABARANGPUR,NABARANGPUR,full,Nowrangapur,1261162,PPLA2,1220946.0,19.23114,82.54826,odisha-nabarangapur
+OD25,RTO Nayagada,Odisha,NAYAGADA,,none,,,,,,,
+OD26,RTO Nuapada,Odisha,NUAPADA,NUAPADA,small-shared,Nuapada,8741030,PPL,0.0,20.8167,82.5333,odisha-nuapada
+OD27,RTO Boudh,Odisha,BOUDH,,none,,,,,,,
+OD28,RTO Debagada,Odisha,DEBAGADA,,none,,,,,,,
+OD29,RTO Kendrapada,Odisha,KENDRAPADA,KENDRAPARA,spelling,Kendrāparha,1267283,PPL,47006.0,20.50166,86.42227,odisha-kendrapara
+OD3,RTO Balangir,Odisha,BALANGIR,BALANGIR,full,Balāngīr,1277643,PPL,98238.0,20.70419,83.49029,odisha-balangir
+OD30,RTO Malkangiri,Odisha,MALKANGIRI,MALKANGIRI,full,Malakanagiri,1264075,PPL,31007.0,18.36428,81.888,odisha-malkangiri
+OD31,RTO Subarnapur,Odisha,SUBARNAPUR,SUBARNAPUR,full,Sonepur,1255763,PPL,20770.0,20.83333,83.91667,odisha-subarnapur
+OD32,RTO Bhanjanagar,Odisha,BHANJANAGAR,BHANJANAGAR,full,Bhanjanagar,1276159,PPL,20647.0,19.92719,84.58201,odisha-ganjam
+OD33,RTO Bhubaneswar-II,Odisha,BHUBANESWAR-II,BHUBANESWAR,spelling,Bhubaneswar,1275817,PPLA,885363.0,20.27241,85.83385,odisha-khordha
+OD34,RTO Jajpur,Odisha,JAJPUR,JAJPUR,full,Jājpur,1269477,PPL,42157.0,20.84852,86.33729,odisha-jajapur
+OD35,RTO Talacher,Odisha,TALACHER,TALCHER,spelling,Tālcher,1255143,PPL,40841.0,20.94927,85.23354,odisha-anugul
+OD4,RTO Chandikhole,Odisha,CHANDIKHOLE,,none,,,,,,,
+OD5,RTO Kataka,Odisha,KATAKA,KATAKA,full,Cuttack,1273780,PPL,610189.0,20.46497,85.87927,odisha-cuttack
+OD6,RTO Dhenkanal,Odisha,DHENKANAL,DHENKANAL,full,Dhenkānāl,1272780,PPL,67414.0,20.65744,85.59693,odisha-dhenkanal
+OD7,RTO Ganjam,Odisha,GANJAM,GANJAM,full,Brahmapur,1275198,PPL,356598.0,19.31151,84.7929,odisha-ganjam
+OD8,RTO Kalahandi,Odisha,KALAHANDI,KALAHANDI,small-unique,Kalāhāndi,11721392,PPL,0.0,20.13661,85.0799,odisha-nayagarh
+OD9,RTO Kendujhar,Odisha,KENDUJHAR,KENDUJHAR,full,Keonjhargarh,1267267,PPL,60590.0,21.6318,85.59686,odisha-kendujhar
+OD901,ARTO Badabil,Odisha,BADABIL,BADABIL,small-unique,Badabīl,11691796,PPL,0.0,21.7166,85.31599,odisha-kendujhar
+PB1,Punjab STA(RAC)/(AITP),Punjab,PUNJAB STA RAC / AITP,,none,,,,,,,
+PB10,RTO Ludhiana,Punjab,LUDHIANA,LUDHIANA,full,Ludhiana,1264728,PPL,1618879.0,30.91204,75.85379,punjab-ludhiana
+PB11,RTO Patiala,Punjab,PATIALA,PATIALA,full,Patiāla,1260107,PPL,446246.0,30.33625,76.3922,punjab-patiala
+PB12,RTO Ropar,Punjab,ROPAR,ROPAR,full,Ropar,1257951,PPL,56038.0,30.96896,76.52695,punjab-rupnagar
+PB13,RTO Sangrur,Punjab,SANGRUR,SANGRUR,full,Sangrūr,1257402,PPL,88615.0,30.24506,75.84488,punjab-sangrur
+PB14,SDM Ajnala,Punjab,AJNALA,AJNALA,full,Ajnāla,1279158,PPL,21107.0,31.84473,74.76295,punjab-amritsar
+PB15,SDM Abohar,Punjab,ABOHAR,ABOHAR,full,Abohar,1279403,PPL,145302.0,30.14453,74.19552,punjab-fazilka
+PB16,SDM Anandpur Sahib,Punjab,ANANDPUR SAHIB,ANANDPUR SAHIB,full,Anandpur,1278676,PPL,16282.0,31.23926,76.50253,punjab-rupnagar
+PB17,SDM Baba Bakala,Punjab,BABA BAKALA,BABA BAKALA,full,Bāba Bakāla,1278077,PPL,8946.0,31.55545,75.26389,punjab-amritsar
+PB18,SDM Batala,Punjab,BATALA,BATALA,full,Batāla,1276720,PPL,158621.0,31.80921,75.20294,punjab-gurdaspur
+PB19,RTO Barnala,Punjab,BARNALA,BARNALA,full,Barnāla,1276895,PPL,116449.0,30.37451,75.5487,punjab-barnala
+PB2,RTO Amritsar,Punjab,AMRITSAR,AMRITSAR,full,Amritsar,1278710,PPL,1159227.0,31.62234,74.87534,punjab-amritsar
+PB20,SDM Balachaur,Punjab,BALACHAUR,BALACHAUR,full,Bālāchor,1277666,PPL,21631.0,31.06062,76.30166,punjab-shahid-bhagat-singh-nagar
+PB21,SDM Dasuya,Punjab,DASUYA,DASUYA,full,Dasūya,1273410,PPL,25192.0,31.81679,75.6531,punjab-hoshiarpur
+PB22,RTO Fazilka,Punjab,FAZILKA,FAZILKA,full,Fazilka,1271891,PPLA2,76492.0,30.40207,74.02836,punjab-fazilka
+PB23,RTO Fatehgarh Sahib,Punjab,FATEHGARH SAHIB,FATEHGARH SAHIB,small-unique,Fatehgarh,1271924,PPL,0.0,30.53333,75.71667,punjab-sangrur
+PB24,SDM Garshankar,Punjab,GARSHANKAR,GARSHANKAR,full,Garhshankar,1271538,PPL,16955.0,31.21537,76.14149,punjab-hoshiarpur
+PB25,SDM Jagraon,Punjab,JAGRAON,JAGRAON,full,Jagraon,1269564,PPL,65305.0,30.78783,75.47391,punjab-ludhiana
+PB26,SDM Khanna,Punjab,KHANNA,KHANNA,full,Khanna,1267016,PPL,128137.0,30.70547,76.22196,punjab-ludhiana
+PB27,SDM Kharar,Punjab,KHARAR,KHARAR,full,Kharar,1266960,PPL,74460.0,30.74632,76.64689,punjab-sahibzada-ajit-singh-nagar
+PB28,RTO Malerkotla,Punjab,MALERKOTLA,MALERKOTLA,full,Māler Kotla,1264111,PPL,135424.0,30.5309,75.87949,punjab-sangrur
+PB29,RTO Moga,Punjab,MOGA,MOGA,full,Moga,1262951,PPL,163397.0,30.81383,75.16878,punjab-moga
+PB3,RTO Bathinda,Punjab,BATHINDA,BATHINDA,full,Bathinda,1276070,PPL,285788.0,30.20747,74.93893,punjab-bathinda
+PB30,RTO Muktsar Sahib,Punjab,MUKTSAR SAHIB,MUKTSAR,part,Muktsar,1262578,PPL,116747.0,30.47426,74.5166,punjab-muktsar
+PB31,RTO Mansa,Punjab,MANSA,MANSA,full,Mānsa,1263622,PPL,82956.0,29.98844,75.40167,punjab-mansa
+PB32,RTO SBS Nagar,Punjab,SBS NAGAR,,none,,,,,,,
+PB33,SDM Nakodar,Punjab,NAKODAR,NAKODAR,full,Nakodar,1262097,PPLA3,36973.0,31.12586,75.47508,punjab-jalandhar
+PB34,SDM Nabha,Punjab,NABHA,NABHA,full,Nābha,1262319,PPL,67972.0,30.37577,76.15292,punjab-patiala
+PB35,RTO Pathankot,Punjab,PATHANKOT,PATHANKOT,full,Pathānkot,1260137,PPL,174306.0,32.27484,75.65287,punjab-pathankot
+PB36,SDM Phagwara,Punjab,PHAGWARA,PHAGWARA,full,Phagwāra,1259827,PPL,100146.0,31.22452,75.77387,punjab-kapurthala
+PB37,SDM Phillour,Punjab,PHILLOUR,PHILLAUR,spelling,Phillaur,1259775,PPL,24688.0,31.01887,75.79111,punjab-jalandhar
+PB38,SDM Patti,Punjab,PATTI,PATTI,full,Patti,1260045,PPL,40976.0,31.28092,74.85849,punjab-tarn-taran
+PB39,SDM Rajpura,Punjab,RAJPURA,RAJPURA,full,Rajpura,1258803,PPL,92301.0,30.47856,76.59284,punjab-patiala
+PB4,RTO Faridkot,Punjab,FARIDKOT,FARIDKOT,full,Farīdkot,1271949,PPL,87695.0,30.67399,74.75579,punjab-faridkot
+PB40,SDM Rampura Phul,Punjab,RAMPURA PHUL,RAMPURA PHUL,full,Rampura Phul,11184474,PPL,51023.0,30.27563,75.24253,punjab-bathinda
+PB41,SDM Sultanpur Lodhi,Punjab,SULTANPUR LODHI,SULTANPUR LODHI,full,Sultanpur,1255488,PPL,16877.0,31.21468,75.19602,punjab-kapurthala
+PB42,SDM Samana,Punjab,SAMANA,SAMANA,full,Samāna,1257559,PPL,54072.0,30.15395,76.19851,punjab-patiala
+PB43,SDM Samrala,Punjab,SAMRALA,SAMRALA,full,Samrāla,1257503,PPL,19678.0,30.83601,76.19324,punjab-ludhiana
+PB44,SDM Sunam,Punjab,SUNAM,SUNAM,full,Sunām,1255449,PPL,69069.0,30.12883,75.79943,punjab-sangrur
+PB45,SDM Talwandi Sabo,Punjab,TALWANDI SABO,TALWANDI SABO,full,Talwandi Sābo,1255078,PPL,20589.0,29.98379,75.08203,punjab-bathinda
+PB46,RTO Tarn Taran,Punjab,TARN TARAN,TARN TARAN,full,Tarn Taran,1254868,PPL,66847.0,31.45191,74.92777,punjab-tarn-taran
+PB47,SDM Zira,Punjab,ZIRA,ZIRA,full,Zira,7645176,PPL,37498.0,30.96853,74.99106,punjab-firozpur
+PB48,SDM Amloh,Punjab,AMLOH,AMLOH,full,Amloh,1278758,PPL,14696.0,30.60837,76.23199,punjab-fatehgarh-sahib
+PB49,SDM Khamano,Punjab,KHAMANO,KHAMANON,spelling,Khamānon Kalān,1267105,PPL,10135.0,30.81725,76.35478,punjab-fatehgarh-sahib
+PB5,RTO Ferozpur,Punjab,FEROZPUR,FEROZEPUR,spelling,Firozpur,1271883,PPL,110313.0,30.92574,74.61311,punjab-firozpur
+PB50,SDM Budhlada,Punjab,BUDHLADA,BUDHLADA,full,Budhlāda,1275147,PPL,26172.0,29.92799,75.56205,punjab-mansa
+PB51,SDM Sardulgarh,Punjab,SARDULGARH,SARDULGARH,full,Sardulgarh,1257191,PPL,19219.0,29.69224,75.23608,punjab-mansa
+PB52,SDM Bassi Pathana,Punjab,BASSI PATHANA,BASSI PATHANA,full,Basi,1276764,PPL,20288.0,30.6885,76.40111,punjab-fatehgarh-sahib
+PB53,SDM Malout,Punjab,MALOUT,MALOUT,full,Malout,1264138,PPL,81406.0,30.21121,74.4818,punjab-muktsar
+PB54,SDM Mukerian,Punjab,MUKERIAN,MUKERIAN,full,Mukeriān,1262596,PPL,29841.0,31.95394,75.61716,punjab-hoshiarpur
+PB55,SDM Payal,Punjab,PAYAL,PAYAL,full,Pail,1260845,PPL,7923.0,30.72131,76.06046,punjab-ludhiana
+PB56,SDM Raikot,Punjab,RAIKOT,RAIKOT,full,Rāikot,1258993,PPL,28734.0,30.65,75.6,punjab-ludhiana
+PB57,SDM Bholath,Punjab,BHOLATH,BHOLATH,full,Bhulath Gharbi,1275859,PPL,10669.0,31.54279,75.50755,punjab-kapurthala
+PB58,SDM Dera Baba Nanak,Punjab,DERA BABA NANAK,DERA BABA NANAK,full,Derā Nānak,1273173,PPL,7491.0,32.03733,75.02787,punjab-gurdaspur
+PB59,SDM Dhuri,Punjab,DHURI,DHURI,full,Dhūri,1272670,PPL,55225.0,30.36846,75.86791,punjab-sangrur
+PB6,RTO Gurdaspur,Punjab,GURDASPUR,GURDASPUR,full,Gurdaspur,1270647,PPL,77928.0,32.03933,75.40318,punjab-gurdaspur
+PB60,SDM Giddarbaha,Punjab,GIDDARBAHA,GIDDARBAHA,full,Giddarbāha,1271212,PPL,45370.0,30.19953,74.66627,punjab-muktsar
+PB61,SDM Jalalabad,Punjab,JALALABAD,JALALABAD,full,Jalālābād,1269445,PPL,39525.0,30.60622,74.25727,punjab-fazilka
+PB62,SDM Jaito,Punjab,JAITO,JAITO,full,Jaito,1269488,PPL,37377.0,30.45126,74.89189,punjab-faridkot
+PB63,SDM Khadur Sahib,Punjab,KHADUR SAHIB,,none,,,,,,,
+PB64,SDM Moonak,Punjab,MOONAK,MOONAK,full,Moonak,11185885,PPL,18141.0,29.82529,75.89055,punjab-sangrur
+PB65,RTO Sahibzada Ajit Singh Nagar,Punjab,SAHIBZADA AJIT SINGH NAGAR,,none,,,,,,,
+PB66,SDM Nihal Singh Wala,Punjab,NIHAL SINGH WALA,NIHAL SINGH WALA,small-shared,Nihāl Singhwāla,1261416,PPL,0.0,30.58509,75.27719,punjab-moga
+PB67,SDM Shahkot,Punjab,SHAHKOT,SHAHKOT,full,Shāhkot,1256725,PPL,14488.0,31.08173,75.33708,punjab-jalandhar
+PB68,SDM Dhar Kalan,Punjab,DHAR KALAN,DHAR KALAN,small-unique,Dhār Kalān,8408320,PPL,0.0,32.41394,75.8038,punjab-pathankot
+PB69,SDM Bagha Purana,Punjab,BAGHA PURANA,BAGHA PURANA,full,Bagha Purana,1277902,PPL,25206.0,30.68809,75.09838,punjab-moga
+PB7,RTO Hoshiarpur,Punjab,HOSHIARPUR,HOSHIARPUR,full,Hoshiārpur,1269937,PPLA2,168653.0,31.53723,75.91269,punjab-hoshiarpur
+PB70,SDM Dera Bassi,Punjab,DERA BASSI,DERA BASSI,full,Basi,1276765,PPL,26295.0,30.58813,76.84498,punjab-sahibzada-ajit-singh-nagar
+PB71,SDM Chamkaur Sahib,Punjab,CHAMKAUR SAHIB,CHAMKAUR SAHIB,full,Chāmkor,1274840,PPL,13920.0,30.89748,76.41539,punjab-rupnagar
+PB72,SDM Patran,Punjab,PATRAN,PATRAN,full,Patran,7910929,PPL,27963.0,29.9577,76.0486,punjab-patiala
+PB73,SDM Tapa,Punjab,TAPA,TAPA,full,Tapa,10255848,PPL,23248.0,30.29794,75.36936,punjab-barnala
+PB74,SDM Nangal,Punjab,NANGAL,NANGAL,full,Nangal,1261922,PPL,48497.0,31.38966,76.37574,punjab-rupnagar
+PB75,SDM Lehragaga,Punjab,LEHRAGAGA,LEHRAGAGA,full,Lehragaga,12501476,PPL,22588.0,29.94265,75.80144,punjab-sangrur
+PB76,SDM Dharamkot,Punjab,DHARAMKOT,DHARMKOT,spelling,Dharmkot,1272839,PPL,19057.0,30.94559,75.23239,punjab-moga
+PB77,SDM Guru Har Sahai,Punjab,GURU HAR SAHAI,GURU HAR SAHAI,full,Guru Har Sahāi,1270612,PPL,17192.0,30.70862,74.40407,punjab-fazilka
+PB78,SDM Banga,Punjab,BANGA,BANGA,full,Banga,1277338,PPL,20906.0,31.18874,75.99495,punjab-shahid-bhagat-singh-nagar
+PB79,SDM Kotkapura,Punjab,KOTKAPURA,KOTKAPURA,full,Kot Kapūra,1265973,PPL,91979.0,30.58061,74.82609,punjab-faridkot
+PB8,RTO Jalandhar,Punjab,JALANDHAR,JALANDHAR,full,Jalandhar,1268782,PPL,868929.0,31.32556,75.57917,punjab-jalandhar
+PB80,SDM Maur Mandi,Punjab,MAUR MANDI,MAUR,part,Maur,1263293,PPL,31849.0,30.08333,75.25,punjab-bathinda
+PB81,SDM Majitha,Punjab,MAJITHA,MAJITHA,full,Majītha,1264241,PPL,14503.0,31.75711,74.95891,punjab-amritsar
+PB82,SDM Ahmedgarh,Punjab,AHMEDGARH,AHMEDGARH,full,Ahmedgarh,13494596,PPL,31302.0,30.67731,75.82633,punjab-sangrur
+PB83,SDM Dudhan Sadhan,Punjab,DUDHAN SADHAN,DUDHAN SADHAN,small-unique,Dūdhan Sādhān,6989581,PPL,0.0,30.15638,76.52827,punjab-patiala
+PB84,SDM Bhawnigarh,Punjab,BHAWNIGARH,BHAWANIGARH,spelling,Bhawānīgarh,1276026,PPL,22320.0,30.26685,76.03854,punjab-sangrur
+PB85,SDM Kalanaur,Punjab,KALANAUR,KALANAUR,full,Kalanaur,1268475,PPL,13671.0,32.01227,75.15063,punjab-gurdaspur
+PB86,SDM Dirba,Punjab,DIRBA,DIRBA,full,Dirba,1272517,PPL,16952.0,30.07222,75.99607,punjab-sangrur
+PB87,SDM Morinda,Punjab,MORINDA,MORINDA,full,Morinda,1262426,PPL,24022.0,30.79014,76.49883,punjab-rupnagar
+PB88,SDM Bhikhiwind,Punjab,BHIKHIWIND,BHIKKIWIND,spelling,Bhikkiwind Uttār,1275974,PPL,20526.0,31.34943,74.70271,punjab-tarn-taran
+PB89,SDM Amritsar-2,Punjab,AMRITSAR-2,AMRITSAR,spelling,Amritsar,1278710,PPL,1159227.0,31.62234,74.87534,punjab-amritsar
+PB9,RTO Kapurthala,Punjab,KAPURTHALA,KAPURTHALA,full,Kapurthala Town,1267911,PPL,98916.0,31.38011,75.38105,punjab-kapurthala
+PB90,SDM Jalandhar-11,Punjab,JALANDHAR-11,JALANDHAR,spelling,Jalandhar,1268782,PPL,868929.0,31.32556,75.57917,punjab-jalandhar
+PB91,SDM Ludhiana East,Punjab,LUDHIANA EAST,LUDHIANA,part,Ludhiana,1264728,PPL,1618879.0,30.91204,75.85379,punjab-ludhiana
+PB92,SDM Amargarh,Punjab,AMARGARH,AMARGARH,full,Amargarh,10432960,PPL,7339.0,30.46207,76.01438,punjab-sangrur
+PB93,SDM Lopoke,Punjab,LOPOKE,LOPOKE,small-unique,Lopoke,1264763,PPL,0.0,31.71868,74.63304,punjab-amritsar
+PB99,SDM Dinanagar,Punjab,DINANAGAR,DINANAGAR,full,Dīnānagar,1272546,PPL,23976.0,32.13664,75.47291,punjab-gurdaspur
+PY1,Puducherry,Puducherry,PUDUCHERRY,PUDUCHERRY,full,Puducherry,1259425,PPLA,657209.0,11.93381,79.82979,puducherry-puducherry
+PY11,Bahour,Puducherry,BAHOUR,BAHOUR,small-unique,Bahūr,1277789,PPL,0.0,11.8065,79.74421,puducherry-puducherry
+PY2,Karaikal,Puducherry,KARAIKAL,KARAIKAL,full,Kāraikāl,1267887,PPL,86838.0,10.91667,79.83333,puducherry-karaikal
+PY3,Mahe,Puducherry,MAHE,MAHE,full,Mahē,1264403,PPL,41816.0,11.70172,75.53474,puducherry-mahe
+PY4,Yanam,Puducherry,YANAM,,none,,,,,,,
+PY5,Oulgaret,Puducherry,OULGARET,OULGARET,small-unique,Oulgaret,11679710,PPL,0.0,11.93569,79.78411,puducherry-puducherry
+PY51,Thirubuvanai(Villianur),Puducherry,THIRUBUVANAI VILLIANUR,VILLIANUR,part,Villianur,1253169,PPL,34383.0,11.91393,79.75568,puducherry-puducherry
+RJ1,Ajmer RTO,Rajasthan,AJMER,AJMER,full,Ajmer,1279159,PPL,542321.0,26.4521,74.63867,rajasthan-ajmer
+RJ10,Churu DTO,Rajasthan,CHURU,CHURU,full,Chūru,1273892,PPL,120157.0,28.30415,74.96718,rajasthan-churu
+RJ11,Dholpur DTO,Rajasthan,DHOLPUR,DHOLPUR,full,Dhaulpur,1272805,PPL,133075.0,26.69286,77.87968,rajasthan-dhaulpur
+RJ12,Dungarpur DTO,Rajasthan,DUNGARPUR,DUNGARPUR,full,Dūngarpur,1272201,PPL,47706.0,23.84306,73.71466,rajasthan-dungarpur
+RJ13,Sri Ganganagar DTO,Rajasthan,SRI GANGANAGAR,SRI GANGANAGAR,full,Sri Ganganagar,1271685,PPLA2,237780.0,29.92009,73.87496,rajasthan-ganganagar
+RJ14,Jaipur (First) RTO,Rajasthan,JAIPUR FIRST,JAIPUR,part,Jaipur,1269515,PPLA,3046163.0,26.91962,75.78781,rajasthan-jaipur
+RJ141,"Jagatpura, Jaipur ARTO",Rajasthan,JAGATPURA JAIPUR,JAIPUR,part,Jaipur,1269515,PPLA,3046163.0,26.91962,75.78781,rajasthan-jaipur
+RJ142,VIDHYADHAR NAGARJAIPUR DTO,Rajasthan,VIDHYADHAR NAGARJAIPUR,,none,,,,,,,
+RJ15,Jaisalmer DTO,Rajasthan,JAISALMER,JAISALMER,full,Jaisalmer,1269507,PPL,67604.0,26.91763,70.90387,rajasthan-jaisalmer
+RJ16,Jalore DTO,Rajasthan,JALORE,JALORE,full,Jalor,1269392,PPL,54081.0,25.34558,72.61559,rajasthan-jalor
+RJ17,Jhalawar DTO,Rajasthan,JHALAWAR,JHALAWAR,full,Jhālāwār,1269027,PPL,66919.0,24.59633,76.16499,rajasthan-jhalawar
+RJ18,Jhunjhunu DTO,Rajasthan,JHUNJHUNU,JHUNJHUNU,full,Jhunjhunūn,1268936,PPL,118473.0,28.12559,75.39797,rajasthan-jhunjhunun
+RJ19,Jodhpur RTO,Rajasthan,JODHPUR,JODHPUR,full,Jodhpur,1268865,PPL,1056191.0,26.26841,73.00594,rajasthan-jodhpur
+RJ2,Alwar RTO,Rajasthan,ALWAR,ALWAR,full,Alwar,1278946,PPL,322568.0,27.56246,76.625,rajasthan-alwar
+RJ20,Kota RTO,Rajasthan,KOTA,KOTA,full,Kota,1266049,PPL,1001694.0,25.18254,75.83907,rajasthan-kota
+RJ21,Nagaur DTO,Rajasthan,NAGAUR,NAGAUR,full,Nāgaur,1262216,PPL,105218.0,27.20201,73.73394,rajasthan-nagaur
+RJ22,Pali RTO,Rajasthan,PALI,PALI,full,Pāli,1260716,PPL,230075.0,25.77276,73.32335,rajasthan-pali
+RJ23,Sikar RTO,Rajasthan,SIKAR,SIKAR,full,Sīkar,1256320,PPL,244497.0,27.61206,75.13996,rajasthan-sikar
+RJ24,Sirohi DTO,Rajasthan,SIROHI,SIROHI,full,Sirohi,1256067,PPL,39229.0,24.88838,72.84794,rajasthan-sirohi
+RJ25,Sawai Madhopur DTO,Rajasthan,SAWAI MADHOPUR,SAWAI MADHOPUR,full,Sawai Madhopur,1256949,PPL,121106.0,26.02301,76.34408,rajasthan-sawai-madhopur
+RJ26,Tonk DTO,Rajasthan,TONK,TONK,full,Tonk,1254241,PPL,165294.0,26.16638,75.78824,rajasthan-tonk
+RJ27,Udaipur RTO,Rajasthan,UDAIPUR,UDAIPUR,full,Udaipur,1253986,PPL,451100.0,24.58584,73.71346,rajasthan-udaipur
+RJ28,Baran DTO,Rajasthan,BARAN,BARAN,full,Bārān,1277084,PPL,117992.0,25.1,76.51667,rajasthan-baran
+RJ29,Dausa RTO,Rajasthan,DAUSA,DAUSA,full,Dausa,1273369,PPL,85960.0,26.89,76.33584,rajasthan-dausa
+RJ3,Banswara DTO,Rajasthan,BANSWARA,BANSWARA,full,Bānswāra,1277214,PPL,101017.0,23.54109,74.4425,rajasthan-banswara
+RJ30,Rajsamand DTO,Rajasthan,RAJSAMAND,RAJSAMAND,full,Rājsamand,1258797,PPL,67798.0,25.07145,73.8798,rajasthan-rajsamand
+RJ31,Hanumangarh DTO,Rajasthan,HANUMANGARH,HANUMANGARH,full,Hanumāngarh,1270407,PPL,155687.0,29.58182,74.32938,rajasthan-hanumangarh
+RJ32,Kotputali DTO,Rajasthan,KOTPUTALI,KOTPUTLI,spelling,Kotputli,1265961,PPL,49202.0,27.70207,76.19911,rajasthan-jaipur
+RJ33,Ramganjmandi DTO,Rajasthan,RAMGANJMANDI,RAMGANJMANDI,full,Rāmganj Mandi,1258692,PPL,41328.0,24.64648,75.94325,rajasthan-kota
+RJ34,Karoli DTO,Rajasthan,KAROLI,KAROLI,small-shared,Kāroli,9915771,PPL,0.0,28.11001,76.79038,rajasthan-alwar
+RJ35,Pratapgarh DTO,Rajasthan,PRATAPGARH,PRATAPGARH,full,Pratāpgarh,1259338,PPL,42079.0,24.03215,74.78162,rajasthan-pratapgarh
+RJ36,Beawar DTO,Rajasthan,BEAWAR,BEAWAR,full,Beāwar,1276634,PPL,151152.0,26.10119,74.32028,rajasthan-ajmer
+RJ37,Didwana DTO,Rajasthan,DIDWANA,DIDWANA,full,Dīdwāna,1272640,PPL,53749.0,27.40096,74.57537,rajasthan-nagaur
+RJ38,Abu Road DTO,Rajasthan,ABU ROAD,ABU ROAD,full,Ābu Road,1279394,PPL,55599.0,24.48012,72.78186,rajasthan-sirohi
+RJ39,Balotra DTO,Rajasthan,BALOTRA,BALOTRA,full,Balotra,1277527,PPL,74496.0,25.83242,72.24,rajasthan-barmer
+RJ4,Barmer DTO,Rajasthan,BARMER,BARMER,full,Bārmer,1276901,PPL,96225.0,25.74572,71.39211,rajasthan-barmer
+RJ40,Bhiwari DTO,Rajasthan,BHIWARI,BHIWARI,small-unique,Bhiwāri,9915842,PPL,0.0,28.20956,76.84306,rajasthan-alwar
+RJ41,Chomu DTO,Rajasthan,CHOMU,CHOMU,full,Chaumu,1274496,PPL,64417.0,27.16955,75.72226,rajasthan-jaipur
+RJ42,Kishangarh DTO,Rajasthan,KISHANGARH,KISHANGARH,full,Kishangarh,1266486,PPL,154886.0,26.59006,74.85397,rajasthan-ajmer
+RJ43,Phalodi DTO,Rajasthan,PHALODI,PHALODI,full,Phalodi,1259813,PPL,49914.0,27.13102,72.36826,rajasthan-jodhpur
+RJ44,Sujangarh DTO,Rajasthan,SUJANGARH,SUJANGARH,full,Sūjāngarh,1255560,PPL,183808.0,27.7,74.46667,rajasthan-churu
+RJ46,Bhinmal DTO,Rajasthan,BHINMAL,BHINMAL,full,Bhīnmāl,1275920,PPL,47932.0,24.99944,72.27141,rajasthan-jalor
+RJ47,Dudu DTO,Rajasthan,DUDU,DUDU,small-shared,Dūdu,1272287,PPL,0.0,27.47799,73.95409,rajasthan-nagaur
+RJ48,Kekri DTO,Rajasthan,KEKRI,KEKRI,full,Kekri,1267336,PPL,41890.0,25.97132,75.14992,rajasthan-ajmer
+RJ49,Nohar DTO,Rajasthan,NOHAR,NOHAR,full,Nohar,1261234,PPL,49835.0,29.18292,74.77064,rajasthan-hanumangarh
+RJ5,Bharatpur RTO,Rajasthan,BHARATPUR,BHARATPUR,full,Bharatpur,1276128,PPL,252838.0,27.21731,77.49009,rajasthan-bharatpur
+RJ50,Nokha DTO,Rajasthan,NOKHA,NOKHA,full,Nokha,1261227,PPL,62699.0,27.56155,73.47141,rajasthan-bikaner
+RJ51,Sahapura (Bhilwara) DTO,Rajasthan,SAHAPURA BHILWARA,BHILWARA,part,Bhilwara,1275960,PPL,359483.0,25.34707,74.64081,rajasthan-bhilwara
+RJ52,Sahapura (Jaipur) DTO,Rajasthan,SAHAPURA JAIPUR,JAIPUR,part,Jaipur,1269515,PPLA,3046163.0,26.91962,75.78781,rajasthan-jaipur
+RJ53,Khetri DTO,Rajasthan,KHETRI,KHETRI,full,Khetri,1266744,PPL,18209.0,28.00069,75.78644,rajasthan-jhunjhunun
+RJ54,Pipar City DTO,Rajasthan,PIPAR CITY,PIPAR CITY,full,Pīpār,1259608,PPL,36810.0,26.38441,73.54394,rajasthan-jodhpur
+RJ55,Pokhran DTO,Rajasthan,POKHRAN,POKHRAN,full,Pokaran,1259460,PPL,23554.0,26.92007,71.91631,rajasthan-jaisalmer
+RJ56,Sadulshahar DTO,Rajasthan,SADULSHAHAR,SADULSHAHAR,full,Sadulshahar,12501475,PPL,24980.0,29.9087,74.17567,rajasthan-ganganagar
+RJ57,Sumerpur DTO,Rajasthan,SUMERPUR,SUMERPUR,full,Sumerpur,8224613,PPL,39132.0,25.1543,73.08157,rajasthan-pali
+RJ58,Salumbar DTO,Rajasthan,SALUMBAR,SALUMBAR,full,Sālūmbar,1257588,PPL,16557.0,24.13524,74.04442,rajasthan-udaipur
+RJ59,Jaipur (Second) RTO,Rajasthan,JAIPUR SECOND,JAIPUR,part,Jaipur,1269515,PPLA,3046163.0,26.91962,75.78781,rajasthan-jaipur
+RJ6,Bhilwara DTO,Rajasthan,BHILWARA,BHILWARA,full,Bhilwara,1275960,PPL,359483.0,25.34707,74.64081,rajasthan-bhilwara
+RJ62,ANOOPGARH DTO,Rajasthan,ANOOPGARH,ANPGARH,spelling,Anūpgarh,1278510,PPL,33309.0,29.19111,73.20861,rajasthan-ganganagar
+RJ63,DEEG DTO,Rajasthan,DEEG,DEEG,full,Dīg,1272639,PPL,44999.0,27.47188,77.32564,rajasthan-bharatpur
+RJ64,KHAIRTHAL-TIJARA DTO,Rajasthan,KHAIRTHAL-TIJARA,,none,,,,,,,
+RJ7,Bikaner RTO,Rajasthan,BIKANER,BIKANER,full,Bikaner,1275665,PPL,644406.0,28.01762,73.31495,rajasthan-bikaner
+RJ8,Bundi DTO,Rajasthan,BUNDI,BUNDI,full,Būndi,1275103,PPL,104919.0,25.43855,75.63735,rajasthan-bundi
+RJ9,Chittorgarh RTO,Rajasthan,CHITTORGARH,CHITTORGARH,full,Chittorgarh,1274040,PPL,116406.0,24.88963,74.62403,rajasthan-chittaurgarh
+SK1,RTO Gangtok,Sikkim,GANGTOK,GANGTOK,full,Gangtok,1271631,PPLA,100286.0,27.32574,88.61216,sikkim-east-district
+SK2,Gyalsing,Sikkim,GYALSING,GYALSHING,spelling,Gyalshing,1270577,PPLA2,4013.0,27.28952,88.25764,sikkim-west-district
+SK3,Mangan,Sikkim,MANGAN,MANGAN,small-unique,Mangan,1263776,PPL,4644.0,27.50965,88.52206,sikkim-north-district
+SK4,JORETHANG,Sikkim,JORETHANG,,none,,,,,,,
+SK5,Namchi,Sikkim,NAMCHI,NAMCHI,full,Namchi,1262029,PPL,12190.0,27.16494,88.3638,sikkim-south-district
+SK6,Soreng,Sikkim,SORENG,SORENG,small-unique,Soreng,1255707,PPL,0.0,27.16902,88.20263,sikkim-west-district
+SK7,Pakyong,Sikkim,PAKYONG,PAKYONG,small-shared,Pākyong,1260819,PPL,0.0,27.24184,88.59838,sikkim-east-district
+SK8,SINGTAM EAST SIKKIM,Sikkim,SINGTAM EAST SIKKIM,SINGTAM,part,Singtam,1256126,PPL,6133.0,27.23467,88.50168,sikkim-east-district
+TG1,RTA Adilabad,Telangana,ADILABAD,ADILABAD,full,Ādilābād,1279344,PPL,118526.0,19.67203,78.5359,telangana-adilabad
+TG10,RTA-Hyderabad-NZ,Telangana,-HYDERABAD-NZ,HYDERABAD,spelling,Hyderabad,1269843,PPLA,6993262.0,17.38405,78.45636,telangana-hydrabad
+TG102,Unit Office Huzurabad,Telangana,HUZURABAD,HUZURABAD,small-unique,Huzūrābād,1269846,PPL,0.0,18.20089,79.39876,telangana-karimnagar
+TG107,RTA Ibrahimpatnam,Telangana,IBRAHIMPATNAM,IBRAHIMPATNAM,full,Ibrāhīmpatan,1269839,PPL,12349.0,17.19573,78.65101,telangana-rangareddy
+TG108,RTA Uppal,Telangana,UPPAL,UPPAL,full,Uppal Kalan,1253744,PPL,118259.0,17.40577,78.55911,telangana-medchal
+TG11,RTA-Hyderabad-EZ,Telangana,-HYDERABAD-EZ,HYDERABAD,spelling,Hyderabad,1269843,PPLA,6993262.0,17.38405,78.45636,telangana-hydrabad
+TG116,Unit Office Armoor,Telangana,ARMOOR,,none,,,,,,,
+TG12,RTA-Hyderabad-SZ,Telangana,-HYDERABAD-SZ,HYDERABAD,spelling,Hyderabad,1269843,PPLA,6993262.0,17.38405,78.45636,telangana-hydrabad
+TG121,Unit Office Korutla,Telangana,KORUTLA,,none,,,,,,,
+TG122,Unit Office Ramagundam,Telangana,RAMAGUNDAM,RAMAGUNDAM,full,Rāmgundam,1258662,PPL,452261.0,18.80084,79.45206,telangana-peddapalli
+TG128,Unit Office Bhadrachalam,Telangana,BHADRACHALAM,BHADRACHALAM,full,Bhadrāchalam,1276328,PPL,50087.0,17.66846,80.88887,telangana-bhadradri
+TG129,Unit Office Kodad,Telangana,KODAD,KODAD,full,Kodār,1266416,PPL,64234.0,16.9985,79.9656,telangana-suryapet
+TG13,RTA-Hyderabad-WZ,Telangana,-HYDERABAD-WZ,HYDERABAD,spelling,Hyderabad,1269843,PPLA,6993262.0,17.38405,78.45636,telangana-hydrabad
+TG131,Unit Office Kalwakurthy,Telangana,KALWAKURTHY,KALWAKURTHY,full,Kalwākurti,1268300,PPL,28060.0,16.66396,78.49143,telangana-nagarkurnool
+TG132,Unit Office Pebbair,Telangana,PEBBAIR,,none,,,,,,,
+TG134,Unit Office Pargi,Telangana,PARGI,PARGI,small-unique,Pargi,1260324,PPL,0.0,17.17561,77.8781,telangana-vikarabad
+TG15,RTA Sangareddy,Telangana,SANGAREDDY,SANGAREDDI,spelling,Sangāreddi,1257431,PPLA2,72344.0,17.62477,78.08669,telangana-sangareddy
+TG16,RTA Nizamabad,Telangana,NIZAMABAD,NIZAMABAD,full,Nizāmābād,1261258,PPL,311152.0,18.67154,78.0988,telangana-nizamabad
+TG17,RTA Kamareddy,Telangana,KAMAREDDY,KAMAREDDI,spelling,Kāmāreddi,1268259,PPLA2,80315.0,18.32001,78.34177,telangana-kamareddy
+TG18,RTA Nirmal,Telangana,NIRMAL,NIRMAL,full,Nirmal,1261288,PPLA2,88433.0,19.09685,78.34407,telangana-nirmal
+TG19,RTA Mancherial,Telangana,MANCHERIAL,MANCHERIAL,full,Mancherial,1263936,PPL,89935.0,18.87074,79.42863,telangana-mancherial
+TG2,RTA Karimnagar,Telangana,KARIMNAGAR,KARIMNAGAR,full,Karīmnagar,1267755,PPLA2,289821.0,18.43915,79.12856,telangana-karimnagar
+TG20,RTA Komrambheem,Telangana,KOMRAMBHEEM,,none,,,,,,,
+TG207,Unit Office Shadnagar,Telangana,SHADNAGAR,SHADNAGAR,small-unique,Shadnagar,1445197,PPL,0.0,17.06473,78.21279,telangana-rangareddy
+TG208,Unit Office Kukatpally,Telangana,KUKATPALLY,KUKATPALLY,full,Kukatpally,1265767,PPLA3,341709.0,17.48486,78.41376,telangana-medchal
+TG21,RTA Jagityal,Telangana,JAGITYAL,JAGITYALA,spelling,Jagtiāl,1269562,PPLA2,103930.0,18.79473,78.91661,telangana-jagtial
+TG215,Unit Office Zahirabad,Telangana,ZAHIRABAD,ZAHIRABAD,full,Zahirābād,1252699,PPL,71166.0,17.68138,77.60743,telangana-sangareddy
+TG216,Unit Office Bhodan,Telangana,BHODAN,,none,,,,,,,
+TG22,RTA Peddapalli,Telangana,PEDDAPALLI,PEDDAPALLI,full,Peddapalli,1259961,PPLA2,41171.0,18.61357,79.37442,telangana-peddapalli
+TG23,RTA Rajanna,Telangana,RAJANNA,,none,,,,,,,
+TG24,RTA Warangal,Telangana,WARANGAL,WARANGAL,full,Warangal,1252948,PPLA2,704570.0,18.0,79.58333,telangana-warangal-u
+TG25,RTA Jayashankar,Telangana,JAYASHANKAR,,none,,,,,,,
+TG26,RTA Mahabubabad,Telangana,MAHABUBABAD,MAHBUBABAD,spelling,Mahbūbābād,1264409,PPLA2,42851.0,17.59728,80.00207,telangana-mahabubabad
+TG27,RTA Jangoan,Telangana,JANGOAN,,none,,,,,,,
+TG28,RTA Bhadradri,Telangana,BHADRADRI,,none,,,,,,,
+TG29,RTA Suryapet,Telangana,SURYAPET,SURYAPET,full,Suriāpet,1255344,PPLA2,111729.0,17.14054,79.62045,telangana-suryapet
+TG3,RTA Hanumakonda,Telangana,HANUMAKONDA,HANUMAKONDA,small-unique,Hanamkonda,1270444,PPL,0.0,18.01009,79.56936,telangana-warangal-u
+TG30,RTA Yadadri,Telangana,YADADRI,,none,,,,,,,
+TG304,Unit Office Sattupalli,Telangana,SATTUPALLI,SATHUPALLI,spelling,Sathupalli,7302851,PPL,40000.0,17.24968,80.86899,telangana-khammam
+TG305,Unit Office Miryalaguda,Telangana,MIRYALAGUDA,MIRYALAGUDA,full,Miryalaguda,1263012,PPL,104918.0,16.8722,79.56247,telangana-nalgonda
+TG31,RTA Nagarkurnool,Telangana,NAGARKURNOOL,,none,,,,,,,
+TG32,RTA Wanaparthy,Telangana,WANAPARTHY,WANAPARTHY,full,Wanparti,1252956,PPLA2,60949.0,16.36738,78.06889,telangana-wanaparthy
+TG33,RTA Jogulamba,Telangana,JOGULAMBA,,none,,,,,,,
+TG34,RTA Vikarabad,Telangana,VIKARABAD,VIKARABAD,full,Vikārābād,1253182,PPLA2,53143.0,17.3381,77.90441,telangana-vikarabad
+TG35,RTA Medak,Telangana,MEDAK,MEDAK,full,Medak,1263230,PPL,46880.0,18.04531,78.26078,telangana-medak
+TG36,RTA Siddipet,Telangana,SIDDIPET,SIDDIPET,full,Siddipet,1256377,PPLA2,66737.0,18.10483,78.84858,telangana-siddipet
+TG37,Mulugu,Telangana,MULUGU,MULUGU,full,Mulugu,12165955,PPLA2,297671.0,18.191,79.943,telangana-mulugu
+TG38,Narayanpet,Telangana,NARAYANPET,NARAYANPET,full,Nārāyanpet,1261823,PPLA2,41752.0,16.74799,77.4954,telangana-narayanpet
+TG4,RTA Khammam,Telangana,KHAMMAM,KHAMMAM,full,Khammam,1267076,PPL,196283.0,17.24767,80.14368,telangana-khammam
+TG404,Unit Office Wyra,Telangana,WYRA,WYRA,small-unique,Wyra,12519628,PPL,0.0,17.19145,80.35616,telangana-khammam
+TG415,Unit Office Patancheruvu,Telangana,PATANCHERUVU,PATANCHERU,spelling,Patancheru,1260168,PPL,46821.0,17.53334,78.2645,telangana-sangareddy
+TG5,RTA Nalgonda,Telangana,NALGONDA,NALGONDA,full,Nalgonda,1262067,PPL,154326.0,17.05439,79.26707,telangana-nalgonda
+TG6,RTA Mahaboobnagar,Telangana,MAHABOOBNAGAR,MAHBOOBNAGAR,spelling,Mahbūbnagar,1264407,PPLA2,190400.0,16.74385,77.98597,telangana-mahabubnagar
+TG7,RTA Rangareddy,Telangana,RANGAREDDY,,none,,,,,,,
+TG8,RTA Medchal,Telangana,MEDCHAL,MEDCHAL,full,Medchal,1263226,PPL,35611.0,17.62972,78.48139,telangana-medchal
+TG9,RTA-Hyderabad-CZ,Telangana,-HYDERABAD-CZ,HYDERABAD,spelling,Hyderabad,1269843,PPLA,6993262.0,17.38405,78.45636,telangana-hydrabad
+TN1,Chennai (Central) RTO,Tamil Nadu,CHENNAI CENTRAL,CHENNAI,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN10,Chennai (South-West) RTO,Tamil Nadu,CHENNAI SOUTH-WEST,CHENNAI -,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN18,Redhills RTO,Tamil Nadu,REDHILLS,,none,,,,,,,
+TN19,Chengalpattu RTO,Tamil Nadu,CHENGALPATTU,CHENGALPATTU,full,Chengalpattu,1274430,PPLA2,65689.0,12.69184,79.97661,tamil-nadu-kancheepuram
+TN2,RTO Chennai (North West),Tamil Nadu,CHENNAI NORTH WEST,CHENNAI,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN20,Tiruvallur RTO,Tamil Nadu,TIRUVALLUR,TIRUVALLUR,full,Tiruvallur,1254331,PPL,56074.0,13.14376,79.90889,tamil-nadu-thiruvallur
+TN21,Kancheepuram RTO,Tamil Nadu,KANCHEEPURAM,KANCHEEPURAM,full,Kanchipuram,1268159,PPL,221715.0,12.83515,79.70006,tamil-nadu-chengalputtu
+TN22,Meenambakkam RTO,Tamil Nadu,MEENAMBAKKAM,MEENAMBAKKAM,full,Meenambakkam,9972728,PPL,24334.0,12.98456,80.1747,tamil-nadu-kancheepuram
+TN23,Vellore RTO,Tamil Nadu,VELLORE,VELLORE,full,Vellore,1253286,PPL,484690.0,12.9184,79.13255,tamil-nadu-vellore
+TN24,Krishnagiri RTO,Tamil Nadu,KRISHNAGIRI,KRISHNAGIRI,full,Krishnagiri,1265863,PPL,71323.0,12.51921,78.21382,tamil-nadu-krishnagiri
+TN25,Tiruvannamalai RTO,Tamil Nadu,TIRUVANNAMALAI,TIRUVANNAMALAI,full,Tiruvannamalai,1254327,PPL,145278.0,12.22662,79.07461,tamil-nadu-tiruvannamalai
+TN28,Namakkal (North) RTO,Tamil Nadu,NAMAKKAL NORTH,NAMAKKAL,part,Nāmakkal,1262039,PPL,55997.0,11.22126,78.16524,tamil-nadu-namakkal
+TN29,Dharmapuri RTO,Tamil Nadu,DHARMAPURI,DHARMAPURI,full,Dharmapuri,1272847,PPL,68619.0,12.1277,78.15794,tamil-nadu-dharmapuri
+TN3,Chennai (North-East) RTO,Tamil Nadu,CHENNAI NORTH-EAST,CHENNAI -,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN30,Salem (West) RTO,Tamil Nadu,SALEM WEST,SALEM,part,Salem,1257629,PPL,917414.0,11.65376,78.15538,tamil-nadu-salem
+TN31,Cuddalore RTO,Tamil Nadu,CUDDALORE,CUDDALORE,full,Cuddalore,1273802,PPL,173636.0,11.75617,79.76693,tamil-nadu-cuddalore
+TN32,Viluppuram RTO,Tamil Nadu,VILUPPURAM,VILUPPURAM,full,Villupuram,1253166,PPL,97380.0,11.93975,79.49244,tamil-nadu-viluppuram
+TN33,Erode RTO,Tamil Nadu,ERODE,ERODE,full,Erode,1272013,PPL,521891.0,11.3428,77.72741,tamil-nadu-erode
+TN34,Tiruchengode RTO,Tamil Nadu,TIRUCHENGODE,TIRUCHENGODE,full,Tiruchengode,1254385,PPL,95335.0,11.38016,77.89444,tamil-nadu-namakkal
+TN36,Gopichettipalayam RTO,Tamil Nadu,GOPICHETTIPALAYAM,GOPICHETTIPALAIYAM,spelling,Gobichettipalayam,1270947,PPL,59523.0,11.45496,77.4422,tamil-nadu-erode
+TN37,Coimbatore (South) RTO,Tamil Nadu,COIMBATORE SOUTH,COIMBATORE,part,Coimbatore,1273865,PPL,2136916.0,11.00555,76.96612,tamil-nadu-coimbatore
+TN38,Coimbatore (North) RTO,Tamil Nadu,COIMBATORE NORTH,COIMBATORE,part,Coimbatore,1273865,PPL,2136916.0,11.00555,76.96612,tamil-nadu-coimbatore
+TN39,Tiruppur (North) RTO,Tamil Nadu,TIRUPPUR NORTH,TIRUPPUR,part,Tiruppur,1254348,PPL,963173.0,11.11541,77.35456,tamil-nadu-tiruppur
+TN4,Chennai (East) RTO,Tamil Nadu,CHENNAI EAST,CHENNAI,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN40,Mettupalayam RTO,Tamil Nadu,METTUPALAYAM,METTUPALAYAM,full,Mettupalayam,1263103,PPL,69213.0,11.29971,76.93485,tamil-nadu-coimbatore
+TN41,Pollachi RTO,Tamil Nadu,POLLACHI,POLLACHI,full,Pollachi,1259440,PPL,90180.0,10.65825,77.0085,tamil-nadu-coimbatore
+TN42,Tiruppur (South) RTO,Tamil Nadu,TIRUPPUR SOUTH,TIRUPPUR,part,Tiruppur,1254348,PPL,963173.0,11.11541,77.35456,tamil-nadu-tiruppur
+TN43,Ooty RTO,Tamil Nadu,OOTY,OOTY,full,Ooty,1253993,PPL,233426.0,11.4134,76.69521,tamil-nadu-the-nilgiris
+TN45,Tiruchi RTO,Tamil Nadu,TIRUCHI,TIRUCHI,full,Tiruchirappalli,1254388,PPL,1022518.0,10.8155,78.69651,tamil-nadu-tiruchirappalli
+TN46,Perambalur RTO,Tamil Nadu,PERAMBALUR,PERAMBALUR,full,Perambalur,1259896,PPL,49648.0,11.23333,78.88333,tamil-nadu-perambalur
+TN47,Karur RTO,Tamil Nadu,KARUR,KARUR,full,Karur,1267648,PPL,234191.0,10.95771,78.08095,tamil-nadu-karur
+TN48,Srirangam RTO,Tamil Nadu,SRIRANGAM,SRIRANGAM,small-unique,Srirangam,1255624,PPL,0.0,10.85733,78.69713,tamil-nadu-tiruchirappalli
+TN49,Thanjavur RTO,Tamil Nadu,THANJAVUR,THANJAVUR,full,Thanjavur,1254649,PPL,291067.0,10.78523,79.13909,tamil-nadu-thanjavur
+TN5,Chennai (North) RTO,Tamil Nadu,CHENNAI NORTH,CHENNAI,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN50,Tiruvarur RTO,Tamil Nadu,TIRUVARUR,TIRUVARUR,full,Thiruvarur,1254589,PPL,58777.0,10.77269,79.6368,tamil-nadu-thiruvarur
+TN508,Madurantagam UO,Tamil Nadu,MADURANTAGAM,MADURANTAKAM,spelling,Madurāntakam,1264520,PPL,30796.0,12.51167,79.88485,tamil-nadu-kancheepuram
+TN51,Nagapattinam RTO,Tamil Nadu,NAGAPATTINAM,NAGAPATTINAM,full,Nagapattinam,1262260,PPL,102905.0,10.76377,79.84313,tamil-nadu-nagapattinam
+TN511,Poonamallee RTO,Tamil Nadu,POONAMALLEE,POONAMALLEE,full,Poonamalle,1259400,PPL,60607.0,13.04888,80.11488,tamil-nadu-thiruvallur
+TN512,Sholinganallur RTO,Tamil Nadu,SHOLINGANALLUR,SHOLINGANALLUR,full,Sholinganallur,6693809,PPL,35602.0,12.88996,80.23127,tamil-nadu-kancheepuram
+TN513,Tambaram RTO,Tamil Nadu,TAMBARAM,TAMBARAM,full,Tambaram,1255062,PPL,174787.0,12.9246,80.12707,tamil-nadu-kancheepuram
+TN514,Gudiyatham UO,Tamil Nadu,GUDIYATHAM,GUDIYATHAM,full,Gudiyatham,1270800,PPL,93973.0,12.94601,78.87377,tamil-nadu-vellore
+TN515,Vaniyambadi RTO,Tamil Nadu,VANIYAMBADI,VANIYAMBADI,full,Vaniyambadi,1253437,PPL,95061.0,12.68162,78.62014,tamil-nadu-tirupathur
+TN516,Arani RTO,Tamil Nadu,ARANI,ARANI,full,Arni,1278454,PPL,63671.0,12.66771,79.28529,tamil-nadu-tiruvannamalai
+TN517,Paramathi Vellure UO,Tamil Nadu,PARAMATHI VELLURE,PARAMATHIVELUR,spelling,Paramathi Velur,12501142,PPL,25012.0,11.1916,77.9563,tamil-nadu-namakkal
+TN52,Sankagiri RTO,Tamil Nadu,SANKAGIRI,SANKAGIRI,full,Sankagiri,8224728,PPL,29467.0,11.47599,77.86637,tamil-nadu-salem
+TN526,Rasipuram UO,Tamil Nadu,RASIPURAM,RASIPURAM,full,Rasipuram,1258386,PPL,50244.0,11.46009,78.18635,tamil-nadu-namakkal
+TN527,Harur UO,Tamil Nadu,HARUR,HARUR,full,Harūr,1270265,PPL,25469.0,12.05267,78.48023,tamil-nadu-dharmapuri
+TN535,Omalure UO,Tamil Nadu,OMALURE,OMALUR,spelling,Omalur,1261049,PPL,16279.0,11.74099,78.04559,tamil-nadu-salem
+TN54,Salem (East) RTO,Tamil Nadu,SALEM EAST,SALEM,part,Salem,1257629,PPL,917414.0,11.65376,78.15538,tamil-nadu-salem
+TN544,Chidambaram RTO,Tamil Nadu,CHIDAMBARAM,CHIDAMBARAM,full,Chidambaram,1274256,PPL,62153.0,11.39933,79.69144,tamil-nadu-cuddalore
+TN55,Pudukottai RTO,Tamil Nadu,PUDUKOTTAI,PUDUKOTTAI,full,Pudukkottai,1259297,PPL,117630.0,10.38128,78.82141,tamil-nadu-pudukkottai
+TN553,Virudhachalam UO,Tamil Nadu,VIRUDHACHALAM,VIRUDHACHALAM,full,Virudhachalam,8223970,PPL,73585.0,11.51497,79.32824,tamil-nadu-cuddalore
+TN56,Perundurai RTO,Tamil Nadu,PERUNDURAI,PERUNDURAI,full,Perundurai,1259855,PPL,24930.0,11.27564,77.58794,tamil-nadu-erode
+TN562,Neyveli UO,Tamil Nadu,NEYVELI,NEYVELI,full,Neyveli,1261473,PPL,179150.0,11.60877,79.4994,tamil-nadu-cuddalore
+TN57,Dindigul RTO,Tamil Nadu,DINDIGUL,DINDIGUL,full,Dindigul,1272543,PPL,292512.0,10.36896,77.98036,tamil-nadu-dindigul
+TN571,Tindivanam RTO,Tamil Nadu,TINDIVANAM,TINDIVANAM,full,Tindivanam,1254444,PPL,72796.0,12.234,79.65551,tamil-nadu-viluppuram
+TN577,Ulundurpet RTO,Tamil Nadu,ULUNDURPET,ULUNDURPET,full,Ulundurpet,1266511,PPL,23734.0,11.69099,79.2873,tamil-nadu-kallakurichi
+TN578,Bhavani UO,Tamil Nadu,BHAVANI,BHAVANI,full,Bhavāni,1276037,PPL,39744.0,11.44553,77.68215,tamil-nadu-erode
+TN579,Sathyamangalam UO,Tamil Nadu,SATHYAMANGALAM,SATHYAMANGALAM,full,Sathyamangalam,1256989,PPL,37816.0,11.50526,77.23826,tamil-nadu-erode
+TN58,Madurai (South) RTO,Tamil Nadu,MADURAI SOUTH,MADURAI,part,Madurai,1264521,PPLA2,1465625.0,9.919,78.11953,tamil-nadu-madurai
+TN580,Avinashi UO,Tamil Nadu,AVINASHI,AVINASHI,full,Avinashi,1278124,PPL,28868.0,11.19297,77.26865,tamil-nadu-tiruppur
+TN581,Udumalpet RTO,Tamil Nadu,UDUMALPET,UDAMALPET,spelling,Udumalaippettai,1253944,PPL,61133.0,10.58806,77.24779,tamil-nadu-tiruppur
+TN582,Gudalore UO,Tamil Nadu,GUDALORE,,none,,,,,,,
+TN583,Tiruveranbur UO,Tamil Nadu,TIRUVERANBUR,,none,,,,,,,
+TN584,Manaparai UO,Tamil Nadu,MANAPARAI,MANAPARAI,full,Manapparai,1263952,PPL,40510.0,10.60772,78.42582,tamil-nadu-tiruchirappalli
+TN585,Kulithali UO,Tamil Nadu,KULITHALI,,none,,,,,,,
+TN586,Thuraiyur UO,Tamil Nadu,THURAIYUR,THURAIYUR,full,Thuraiyur,8223939,PPL,32439.0,11.14805,78.59911,tamil-nadu-tiruchirappalli
+TN587,Pattukottai Unit Office,Tamil Nadu,PATTUKOTTAI,PATTUKOTTAI,full,Pattukkottai,1260040,PPL,73135.0,10.42358,79.31949,tamil-nadu-thanjavur
+TN588,Mannargudi UO,Tamil Nadu,MANNARGUDI,MANNARGUDI,full,Mannargudi,1263659,PPL,66999.0,10.66626,79.45064,tamil-nadu-thiruvarur
+TN589,Mayiladuthurai RTO,Tamil Nadu,MAYILADUTHURAI,MAYILADUTHURAI,full,Mayiladuthurai,1263247,PPLA2,86660.0,11.10354,79.655,tamil-nadu-mayiladuthurai
+TN59,Madurai (North) RTO,Tamil Nadu,MADURAI NORTH,MADURAI,part,Madurai,1264521,PPLA2,1465625.0,9.919,78.11953,tamil-nadu-madurai
+TN590,Mettur RTO,Tamil Nadu,METTUR,METTUR,full,Mettur,1263101,PPL,56743.0,11.78796,77.8008,tamil-nadu-salem
+TN591,Attur RTO,Tamil Nadu,ATTUR,ATTUR,full,Attur,1278173,PPL,61793.0,11.59414,78.60143,tamil-nadu-salem
+TN592,Aranthangi UO,Tamil Nadu,ARANTHANGI,ARANTANGI,spelling,Arantāngi,1278448,PPL,40814.0,10.17235,78.99118,tamil-nadu-pudukkottai
+TN593,Kangeyam UO,Tamil Nadu,KANGEYAM,KANGAYAM,spelling,Kangayam,1268095,PPL,32147.0,11.00599,77.5609,tamil-nadu-tiruppur
+TN594,Dharapuram RTO,Tamil Nadu,DHARAPURAM,DHARAPURAM,full,Dharapuram,1272873,PPL,72291.0,10.73828,77.53223,tamil-nadu-tiruppur
+TN595,Oddanchatram UO,Tamil Nadu,ODDANCHATRAM,ODDANCHATRAM,full,Oddanchathiram,8223974,PPL,30064.0,10.48013,77.74977,tamil-nadu-dindigul
+TN596,Batlagundu UO,Tamil Nadu,BATLAGUNDU,BATLAGUNDU,full,Vattalkundu,1253352,PPL,22928.0,10.16069,77.75883,tamil-nadu-dindigul
+TN597,Palani RTO,Tamil Nadu,PALANI,PALANI,full,Palani,1260671,PPL,70467.0,10.45034,77.5209,tamil-nadu-dindigul
+TN598,Thirumangalam UO,Tamil Nadu,THIRUMANGALAM,THIRUMANGALAM,full,Tirumangalam,1254372,PPL,51194.0,9.82307,77.98381,tamil-nadu-madurai
+TN599,Vadipatti UO,Tamil Nadu,VADIPATTI,VADIPATTI,full,Vadipatti,1253579,PPL,26830.0,10.08481,77.96113,tamil-nadu-madurai
+TN6,Chennai (South-East) RTO,Tamil Nadu,CHENNAI SOUTH-EAST,CHENNAI -,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN60,Theni RTO,Tamil Nadu,THENI,THENI,small-unique,Teni,1254745,PPLX,0.0,10.01115,77.47772,tamil-nadu-theni
+TN600,Melur UO,Tamil Nadu,MELUR,MELUR,full,Melur,1263151,PPL,40017.0,10.03241,78.3393,tamil-nadu-madurai
+TN601,Uthamapalayam UO,Tamil Nadu,UTHAMAPALAYAM,UTHAMAPALAYAM,full,Uttamapālaiyam,1253635,PPL,29050.0,9.80701,77.32718,tamil-nadu-theni
+TN602,Karaikudi UO,Tamil Nadu,KARAIKUDI,KARAIKUDI,full,Kāraikkudi,1267885,PPL,181851.0,10.06615,78.76784,tamil-nadu-sivaganga
+TN603,Paramakudi UO,Tamil Nadu,PARAMAKUDI,PARAMAGUDI,spelling,Paramagudi,1260387,PPL,95579.0,9.54633,78.5907,tamil-nadu-ramanathapuram
+TN604,Sivakasi RTO,Tamil Nadu,SIVAKASI,SIVAKASI,full,Sivakasi,1255947,PPL,234704.0,9.44999,77.79797,tamil-nadu-virudhunagar
+TN605,Srivilliputhur RTO,Tamil Nadu,SRIVILLIPUTHUR,SRIVILLIPUTHUR,full,Srivilliputhur,1255616,PPL,75396.0,9.51272,77.63369,tamil-nadu-virudhunagar
+TN606,Thiruchendur RTO,Tamil Nadu,THIRUCHENDUR,TIRUCHENDUR,spelling,Tiruchchendur,1254390,PPL,32171.0,8.49725,78.11906,tamil-nadu-thoothukkudi
+TN607,Kovilpatti RTO,Tamil Nadu,KOVILPATTI,KOVILPATTI,full,Kovilpatti,1265891,PPL,95057.0,9.17167,77.86989,tamil-nadu-thoothukkudi
+TN608,Valliyur UO,Tamil Nadu,VALLIYUR,,none,,,,,,,
+TN609,Arakkonam UO,Tamil Nadu,ARAKKONAM,ARAKKONAM,full,Arakkonam,1278471,PPL,79080.0,13.08449,79.67053,tamil-nadu-ranipet
+TN61,Ariyalur RTO,Tamil Nadu,ARIYALUR,ARIYALUR,full,Ariyalūr,1278405,PPL,29144.0,11.13849,79.07556,tamil-nadu-ariyalur
+TN610,Sankarankovil RTO,Tamil Nadu,SANKARANKOVIL,SANKARANKOVIL,full,Sankarankovil,1257379,PPL,57277.0,9.17048,77.54107,tamil-nadu-tenkasi
+TN611,Ambasamuthiram UO,Tamil Nadu,AMBASAMUTHIRAM,,none,,,,,,,
+TN612,Ambattur RTO,Tamil Nadu,AMBATTUR,AMBATTUR,full,Ambattur,1278840,PPL,466205.0,13.09818,80.16152,tamil-nadu-thiruvallur
+TN613,Valappadi UO,Tamil Nadu,VALAPPADI,VALAPPADI,small-unique,Sarkār Vālappādi,1253499,PPL,0.0,11.6574,78.40162,tamil-nadu-salem
+TN614,Sriperumbudur RTO,Tamil Nadu,SRIPERUMBUDUR,SRIPERUMBUDUR,full,Srīperumbūdūr,1255630,PPL,24864.0,12.96763,79.94197,tamil-nadu-chengalputtu
+TN615,Kallakurichi RTO,Tamil Nadu,KALLAKURICHI,KALLAKURICHI,full,Kallakurichi,12165956,PPLA2,1682687.0,11.73379,78.95925,tamil-nadu-kallakurichi
+TN616,Palacode UO,Tamil Nadu,PALACODE,,none,,,,,,,
+TN617,Vedachandur UO,Tamil Nadu,VEDACHANDUR,,none,,,,,,,
+TN620,Sulur UO,Tamil Nadu,SULUR,SULUR,full,Sulur,1255484,PPL,27909.0,11.02427,77.12565,tamil-nadu-coimbatore
+TN621,Musuri UO,Tamil Nadu,MUSURI,,none,,,,,,,
+TN622,Aruppukottai UO,Tamil Nadu,ARUPPUKOTTAI,ARUPPUKKOTTAI,spelling,Aruppukkottai,1278340,PPL,87722.0,9.5096,78.09588,tamil-nadu-virudhunagar
+TN623,Sirkali UO,Tamil Nadu,SIRKALI,SIRKALI,full,Sīrkāzhi,1256075,PPL,34927.0,11.23725,79.73585,tamil-nadu-mayiladuthurai
+TN624,Thirupattur RTO,Tamil Nadu,THIRUPATTUR,TIRUPATTUR,spelling,Tirupattur,1254354,PPLA2,64125.0,12.49239,78.56804,tamil-nadu-tirupathur
+TN625,Gummidipoondi UO,Tamil Nadu,GUMMIDIPOONDI,GUMIDIPOONDI,spelling,Gummidipundi,1270718,PPL,18891.0,13.40765,80.10879,tamil-nadu-thiruvallur
+TN626,Panruti UO,Tamil Nadu,PANRUTI,PANRUTI,full,Panruti,1260448,PPL,60323.0,11.77662,79.55269,tamil-nadu-cuddalore
+TN627,Gingee UO,Tamil Nadu,GINGEE,GINGEE,full,Gingee,1271199,PPL,27045.0,12.25282,79.41727,tamil-nadu-viluppuram
+TN628,Ambur UO,Tamil Nadu,AMBUR,AMBUR,full,Ambur,1278815,PPL,114608.0,12.79163,78.71644,tamil-nadu-tirupathur
+TN629,Illuppur UO,Tamil Nadu,ILLUPPUR,ILLUPPUR,full,Iluppūr,1269782,PPL,14127.0,10.51347,78.62357,tamil-nadu-pudukkottai
+TN63,Sivagangai RTO,Tamil Nadu,SIVAGANGAI,SIVAGANGAI,full,Sivaganga,1255953,PPL,42785.0,9.84701,78.48358,tamil-nadu-sivaganga
+TN630,Thiruthuraipoondi UO,Tamil Nadu,THIRUTHURAIPOONDI,THIRUTHURAIPOONDI,full,Thiruthuraipoondi,1254341,PPL,24404.0,10.52819,79.63268,tamil-nadu-thiruvarur
+TN631,Lalgudi UO,Tamil Nadu,LALGUDI,LALGUDI,full,Lalgudi,1265163,PPL,23740.0,10.87419,78.81935,tamil-nadu-tiruchirappalli
+TN632,Aravakurichi UO,Tamil Nadu,ARAVAKURICHI,ARAVAKURICHI,full,Aravakkurichchi,1278435,PPL,12412.0,10.77598,77.90869,tamil-nadu-karur
+TN633,Valparai UO,Tamil Nadu,VALPARAI,VALPARAI,full,Valparai,1253472,PPL,90353.0,10.32691,76.95116,tamil-nadu-coimbatore
+TN634,Thiruttani UO,Tamil Nadu,THIRUTTANI,TIRUTTANI,spelling,Thiruthani,1254342,PPL,44781.0,13.17594,79.61637,tamil-nadu-thiruvallur
+TN635,Cheyyar UO,Tamil Nadu,CHEYYAR,CHEYYAR,full,Cheyyar,1254322,PPL,37802.0,12.66052,79.54308,tamil-nadu-tiruvannamalai
+TN636,Usilampatti UO,Tamil Nadu,USILAMPATTI,USILAMPATTI,full,Usilampatti,1253671,PPL,35219.0,9.96936,77.78621,tamil-nadu-madurai
+TN637,Manmangalam UO,Tamil Nadu,MANMANGALAM,MANMANGALAM,small-unique,Manmangalam,11683573,PPL,0.0,11.02612,78.06381,tamil-nadu-karur
+TN638,Kumarapalayam RTO,Tamil Nadu,KUMARAPALAYAM,KUMARAPALAYAM,full,Kumarapalayam,8223943,PPL,195071.0,11.44495,77.71102,tamil-nadu-namakkal
+TN639,Thirukalukuntram UO,Tamil Nadu,THIRUKALUKUNTRAM,,none,,,,,,,
+TN64,Madurai (Central) RTO,Tamil Nadu,MADURAI CENTRAL,MADURAI,part,Madurai,1264521,PPLA2,1465625.0,9.919,78.11953,tamil-nadu-madurai
+TN640,Natham UO,Tamil Nadu,NATHAM,NATHAM,full,Natham,1261705,PPL,23660.0,10.22776,78.22969,tamil-nadu-dindigul
+TN641,Alangudi UO,Tamil Nadu,ALANGUDI,ALANGUDI,full,Ālangudi,1279059,PPL,12367.0,10.3606,78.98492,tamil-nadu-pudukkottai
+TN643,Rajapalayam UO,Tamil Nadu,RAJAPALAYAM,RAJAPALAYAM,full,Rajapalayam,1258916,PPL,130442.0,9.45296,77.55335,tamil-nadu-virudhunagar
+TN644,Alangulam UO,Tamil Nadu,ALANGULAM,ALANGULAM,full,Ālangulam,1279058,PPL,28558.0,8.86404,77.49937,tamil-nadu-tenkasi
+TN65,Ramanathapuram RTO,Tamil Nadu,RAMANATHAPURAM,RAMANATHAPURAM,full,Ramanathapuram,1258740,PPL,65314.0,9.37158,78.83077,tamil-nadu-ramanathapuram
+TN66,Coimbatore (Central) RTO,Tamil Nadu,COIMBATORE CENTRAL,COIMBATORE,part,Coimbatore,1273865,PPL,2136916.0,11.00555,76.96612,tamil-nadu-coimbatore
+TN67,Virudhunagar RTO,Tamil Nadu,VIRUDHUNAGAR,VIRUDUNAGAR,spelling,Virudunagar,1253113,PPL,73273.0,9.58509,77.95787,tamil-nadu-virudhunagar
+TN68,Kumbakonam RTO,Tamil Nadu,KUMBAKONAM,KUMBAKONAM,full,Kumbakonam,1265683,PPL,167155.0,10.96209,79.39124,tamil-nadu-thanjavur
+TN69,Thoothukudi RTO,Tamil Nadu,THOOTHUKUDI,THOOTHUKUDI,full,Thoothukudi,8629640,PPL,410760.0,8.76735,78.13425,tamil-nadu-thoothukkudi
+TN7,Chennai (South) RTO,Tamil Nadu,CHENNAI SOUTH,CHENNAI,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN70,Hosur RTO,Tamil Nadu,HOSUR,HOSUR,full,Hosūr,1269934,PPL,229528.0,12.73647,77.83264,tamil-nadu-krishnagiri
+TN72,Tirunelveli RTO,Tamil Nadu,TIRUNELVELI,TIRUNELVELI,full,Tirunelveli,1254361,PPLA2,1435844.0,8.72742,77.6838,tamil-nadu-tirunelveli
+TN73,Ranipet RTO,Tamil Nadu,RANIPET,RANIPET,full,Rānipet,1258451,PPLA2,264330.0,12.92471,79.33331,tamil-nadu-ranipet
+TN74,Nagercoil RTO,Tamil Nadu,NAGERCOIL,NAGERCOIL,full,Nāgercoil,1262204,PPL,224849.0,8.17899,77.43227,tamil-nadu-kanniyakumari
+TN75,Marthandam RTO,Tamil Nadu,MARTHANDAM,MARTHANDAM,full,Marthandam,11185837,PPL,20938.0,8.30812,77.22144,tamil-nadu-kanniyakumari
+TN76,Tenkasi RTO,Tamil Nadu,TENKASI,TENKASI,full,Thenkasi,1254744,PPL,70545.0,8.96003,77.31525,tamil-nadu-tenkasi
+TN81,Tiruchi(East) RTO,Tamil Nadu,TIRUCHI EAST,TIRUCHI,part,Tiruchirappalli,1254388,PPL,1022518.0,10.8155,78.69651,tamil-nadu-tiruchirappalli
+TN85,Kundrathur RTO,Tamil Nadu,KUNDRATHUR,KUNDRATHUR,full,Kavanur,1465873,PPL,54986.0,12.99623,80.07514,tamil-nadu-chengalputtu
+TN86,Erode (West) RTO,Tamil Nadu,ERODE WEST,ERODE,part,Erode,1272013,PPL,521891.0,11.3428,77.72741,tamil-nadu-erode
+TN88,Namakkal (South) RTO,Tamil Nadu,NAMAKKAL SOUTH,NAMAKKAL,part,Nāmakkal,1262039,PPL,55997.0,11.22126,78.16524,tamil-nadu-namakkal
+TN9,Chennai (West) RTO,Tamil Nadu,CHENNAI WEST,CHENNAI,part,Chennai,1264527,PPLA,4681087.0,13.08784,80.27847,tamil-nadu-chennai
+TN90,Salem (South) RTO,Tamil Nadu,SALEM SOUTH,SALEM,part,Salem,1257629,PPL,917414.0,11.65376,78.15538,tamil-nadu-salem
+TN99,Coimbatore (West) RTO,Tamil Nadu,COIMBATORE WEST,COIMBATORE,part,Coimbatore,1273865,PPL,2136916.0,11.00555,76.96612,tamil-nadu-coimbatore
+TR1,West Tripura JTC,Tripura,WEST TRIPURA JTC,,none,,,,,,,
+TR2,Unakoti DTO,Tripura,UNAKOTI,,none,,,,,,,
+TR3,Gomati DTO,Tripura,GOMATI,,none,,,,,,,
+TR4,Dhalai DTO,Tripura,DHALAI,,none,,,,,,,
+TR5,North Tripura DTO,Tripura,NORTH TRIPURA,,none,,,,,,,
+TR6,Khowai DTO,Tripura,KHOWAI,KHOWAI,full,Khowai,1266649,PPLA2,20046.0,24.07964,91.59972,tripura-khowai
+TR7,Sepahijala DTO,Tripura,SEPAHIJALA,,none,,,,,,,
+TR8,South Tripura DTO,Tripura,SOUTH TRIPURA,,none,,,,,,,
+UK1,Almora RTO,Uttarakhand,ALMORA,ALMORA,full,Almora,1278974,PPL,32442.0,29.59713,79.65911,uttarakhand-almora
+UK10,Uttarkashi ARTO,Uttarakhand,UTTARKASHI,UTTARKASHI,full,Uttarkāshi,1253628,PPL,17123.0,30.72986,78.44342,uttarakhand-uttarkashi
+UK11,Karanprayag ARTO,Uttarakhand,KARANPRAYAG,,none,,,,,,,
+UK12,Pauri RTO,Uttarakhand,PAURI,PAURI,full,Pauri,1260016,PPL,26514.0,30.15286,78.7771,uttarakhand-garhwal
+UK13,Rudraprayag ARTO,Uttarakhand,RUDRAPRAYAG,RUDRAPRAYAG,small-unique,Rudraprayāg,1258003,PPL,2571.0,30.28467,78.98354,uttarakhand-rudraprayag
+UK14,Rishikesh ARTO,Uttarakhand,RISHIKESH,RISHIKESH,full,Rishīkesh,1258128,PPL,66390.0,30.10778,78.29255,uttarakhand-dehradun
+UK15,Kotdwar ARTO,Uttarakhand,KOTDWAR,KOTDWARA,spelling,Kotdwāra,1266014,PPL,27009.0,29.74612,78.52219,uttarakhand-garhwal
+UK16,Vikas Nagar ARTO,Uttarakhand,VIKAS NAGAR,VIKAS NAGAR,full,Vikāsnagar,1273943,PPL,13055.0,30.46944,77.77275,uttarakhand-dehradun
+UK17,Roorkee ARTO,Uttarakhand,ROORKEE,ROORKEE,full,Roorkee,1258044,PPL,103894.0,29.86632,77.89118,uttarakhand-hardwar
+UK18,Kashipur ARTO,Uttarakhand,KASHIPUR,KASHIPUR,full,Kashipur,1267579,PPL,103138.0,29.21399,78.95693,uttarakhand-udham-singh-nagar
+UK19,Ramnagar ARTO,Uttarakhand,RAMNAGAR,RAMNAGAR,full,Rāmnagar,1258637,PPL,51244.0,29.3925,79.1283,uttarakhand-nainital
+UK2,Bageshwar ARTO,Uttarakhand,BAGESHWAR,BAGESHWAR,full,Bāgeshwar,1277907,PPL,8708.0,29.83738,79.77161,uttarakhand-bageshwar
+UK20,Ranikhet ARTO,Uttarakhand,RANIKHET,RANIKHET,full,Rānikhet,1258455,PPL,19873.0,29.64082,79.43229,uttarakhand-almora
+UK3,Tanakpur ARTO,Uttarakhand,TANAKPUR,TANAKPUR,full,Tanakpur,1255027,PPL,16905.0,29.074,80.11139,uttarakhand-champawat
+UK4,Haldwani RTO,Uttarakhand,HALDWANI,HALDWANI,full,Haldwani,1270498,PPL,139497.0,29.22254,79.5286,uttarakhand-nainital
+UK5,Pithoragarh ARTO,Uttarakhand,PITHORAGARH,PITHORAGARH,full,Pithorāgarh,1259503,PPL,47571.0,29.58349,80.20947,uttarakhand-pithoragarh
+UK6,Udham Singh Nagar ARTO,Uttarakhand,UDHAM SINGH NAGAR,,none,,,,,,,
+UK7,Dehradun RTO,Uttarakhand,DEHRADUN,DEHRADUN,full,Dehradun,1273313,PPLA,522081.0,30.32443,78.03392,uttarakhand-dehradun
+UK8,Haridwar ARTO,Uttarakhand,HARIDWAR,HARIDWAR,full,Haridwar,1270351,PPL,186079.0,29.94791,78.16025,uttarakhand-hardwar
+UK9,Tehri ARTO,Uttarakhand,TEHRI,TEHRI,full,Tehri,1254808,PPL,27611.0,30.39086,78.4803,uttarakhand-tehri-garhwal
+UP11,Saharanpur RTO,Uttar Pradesh,SAHARANPUR,SAHARANPUR,full,Sahāranpur,1257806,PPL,484873.0,29.9679,77.54522,uttar-pradesh-saharanpur
+UP12,Muzaffarnagar,Uttar Pradesh,MUZAFFARNAGAR,MUZAFFARNAGAR,full,Muzaffarnagar,1262332,PPLA2,349706.0,29.47091,77.70332,uttar-pradesh-muzaffarnagar
+UP13,Bulandshahar,Uttar Pradesh,BULANDSHAHAR,BULANDSHAHR,spelling,Bulandshahr,1275120,PPL,198612.0,28.40392,77.85773,uttar-pradesh-bulandshahr
+UP14,Ghaziabad,Uttar Pradesh,GHAZIABAD,GHAZIABAD,full,Ghāziābād,1271308,PPLA2,1199191.0,28.66535,77.43915,uttar-pradesh-ghaziabad
+UP15,Meerut RTO,Uttar Pradesh,MEERUT,MEERUT,full,Meerut,1263214,PPL,1223184.0,28.98002,77.70636,uttar-pradesh-meerut
+UP16,Noida,Uttar Pradesh,NOIDA,NOIDA,full,Noida,7279746,PPL,293908.0,28.58,77.33,uttar-pradesh-gautam-buddha-nagar
+UP17,Baghpat,Uttar Pradesh,BAGHPAT,BAGHPAT,full,Bāghpat,1277882,PPL,41766.0,28.94485,77.21865,uttar-pradesh-baghpat
+UP19,Shamli ARTO,Uttar Pradesh,SHAMLI,SHAMLI,full,Shāmli,1256671,PPLA2,97966.0,29.4497,77.30959,uttar-pradesh-samli
+UP20,Bijnor,Uttar Pradesh,BIJNOR,BIJNOR,full,Bijnor,1275679,PPL,84593.0,29.373,78.13636,uttar-pradesh-bijnor
+UP21,Moradabad,Uttar Pradesh,MORADABAD,MORADABAD,full,Morādābād,1262801,PPLA2,721139.0,28.83893,78.77684,uttar-pradesh-moradabad
+UP22,ARTO Office Rampur,Uttar Pradesh,RAMPUR,RAMPUR,full,Rāmpur,1258599,PPL,296418.0,28.81014,79.02699,uttar-pradesh-rampur
+UP23,Jpnagar,Uttar Pradesh,JPNAGAR,,none,,,,,,,
+UP24,Badaun,Uttar Pradesh,BADAUN,BADAUN,full,Budaun,1275163,PPL,161555.0,28.03811,79.12668,uttar-pradesh-budaun
+UP25,Bareilly,Uttar Pradesh,BAREILLY,BAREILLY,full,Bareilly,1277013,PPL,745435.0,28.36678,79.43167,uttar-pradesh-bareilly
+UP26,Pilibhit,Uttar Pradesh,PILIBHIT,PILIBHIT,full,Pīlibhīt,1259686,PPL,131008.0,28.63124,79.80436,uttar-pradesh-pilibhit
+UP27,Sahjahanpur,Uttar Pradesh,SAHJAHANPUR,SHAHJAHANPUR,spelling,Shāhjānpur,1256728,PPL,320434.0,27.88165,79.90918,uttar-pradesh-shahjahanpur
+UP30,Hardoi,Uttar Pradesh,HARDOI,HARDOI,full,Hardoī,1270370,PPL,122635.0,27.39491,80.13165,uttar-pradesh-hardoi
+UP31,Lakhimpur Kheri,Uttar Pradesh,LAKHIMPUR KHERI,LAKHIMPUR KHERI,full,Kheri,1266762,PPL,26327.0,27.90354,80.79754,uttar-pradesh-kheri
+UP32,Transport Nagar RTO Lucknow (Up32),Uttar Pradesh,NAGAR LUCKNOW UP32,LUCKNOW,part,Lucknow,1264733,PPLA,2472011.0,26.83928,80.92313,uttar-pradesh-lucknow
+UP321,Trans Gomti ARTO Lucknow (Up321),Uttar Pradesh,TRANS GOMTI LUCKNOW UP321,LUCKNOW,part,Lucknow,1264733,PPLA,2472011.0,26.83928,80.92313,uttar-pradesh-lucknow
+UP33,Raibareilly,Uttar Pradesh,RAIBAREILLY,,none,,,,,,,
+UP34,Sitapur,Uttar Pradesh,SITAPUR,SITAPUR,full,Sītāpur,1255969,PPL,164435.0,27.56192,80.68265,uttar-pradesh-sitapur
+UP35,Unnao,Uttar Pradesh,UNNAO,UNNAO,full,Unnāo,1253747,PPL,161671.0,26.54706,80.48781,uttar-pradesh-unnao
+UP36,Amethi ARTO,Uttar Pradesh,AMETHI,AMETHI,full,Amethī,1278806,PPL,13684.0,26.15696,81.80519,uttar-pradesh-amethi
+UP37,Hapur,Uttar Pradesh,HAPUR,HAPUR,full,Hāpur,1270393,PPLA2,242920.0,28.72985,77.78068,uttar-pradesh-hapur
+UP38,Sambhal ARTO,Uttar Pradesh,SAMBHAL,SAMBHAL,full,Sambhal,1257540,PPLA2,196109.0,28.58498,78.56959,uttar-pradesh-sambhal
+UP40,Bahraich,Uttar Pradesh,BAHRAICH,BAHRAICH,full,Bahraigh,1277799,PPL,182218.0,27.57429,81.59474,uttar-pradesh-bahraich
+UP41,Barabanki ARTO,Uttar Pradesh,BARABANKI,BARABANKI,small-unique,Bāra Bankī,1277157,PPL,0.0,26.92384,81.17927,uttar-pradesh-bara-banki
+UP42,Ayodhya RTO,Uttar Pradesh,AYODHYA,AYODHYA,full,Ayodhya,1278094,PPL,53293.0,26.79909,82.2047,uttar-pradesh-faizabad
+UP43,Gonda,Uttar Pradesh,GONDA,GONDA,full,Gondā City,1270996,PPL,133583.0,27.13181,81.95332,uttar-pradesh-gonda
+UP44,Sultanpur,Uttar Pradesh,SULTANPUR,SULTANPUR,full,Sultānpur,1255491,PPL,110368.0,26.25788,82.07269,uttar-pradesh-sultanpur
+UP45,Akbarpur(Ambedkar Nagar),Uttar Pradesh,AKBARPUR AMBEDKAR NAGAR,AKBARPUR,part,Akbarpur,1279134,PPL,36865.0,26.42953,82.53431,uttar-pradesh-ambedkar-nagar
+UP46,Shravasti,Uttar Pradesh,SHRAVASTI,SHRAVASTI,small-unique,Shravasti,12032136,PPLH,0.0,27.50617,82.0298,uttar-pradesh-shrawasti
+UP47,Balrampur,Uttar Pradesh,BALRAMPUR,BALRAMPUR,full,Balrampur,11875614,PPLA2,4456.0,23.61219,83.61115,uttar-pradesh-balrampur-1
+UP50,Azamgarh RTO,Uttar Pradesh,AZAMGARH,AZAMGARH,full,Azamgarh,1278083,PPLA2,116644.0,26.06832,83.18358,uttar-pradesh-azamgarh
+UP51,Basti RTO,Uttar Pradesh,BASTI,BASTI,full,Bastī,1276736,PPL,115115.0,26.78817,82.71617,uttar-pradesh-basti
+UP52,Deoria,Uttar Pradesh,DEORIA,DEORIA,full,Deoria,1273193,PPL,129570.0,26.50167,83.77936,uttar-pradesh-deoria
+UP53,Gorakhpur RTO,Uttar Pradesh,GORAKHPUR,GORAKHPUR,full,Gorakhpur,1270927,PPL,674246.0,26.76628,83.36889,uttar-pradesh-gorakhpur
+UP54,Mau,Uttar Pradesh,MAU,,none,,,,,,,
+UP55,Siddharth Nagar(Naugarh),Uttar Pradesh,SIDDHARTH NAGAR NAUGARH,,none,,,,,,,
+UP56,Maharajganj,Uttar Pradesh,MAHARAJGANJ,MAHARAJGANJ,full,Mahārāganj,1264433,PPL,30548.0,27.14456,83.56214,uttar-pradesh-mahrajganj
+UP57,Padrauna(Kushi Nagar),Uttar Pradesh,PADRAUNA KUSHI NAGAR,KUSHI NAGAR,part,Kushinagar,12032137,PPL,274403.0,26.74134,83.88689,uttar-pradesh-kushinagar
+UP58,Sant Kabir Nagar,Uttar Pradesh,SANT KABIR NAGAR,,none,,,,,,,
+UP60,Ballia,Uttar Pradesh,BALLIA,BALLIA,small-shared,Ballia,1277550,PPL,0.0,28.20069,79.36668,uttar-pradesh-bareilly
+UP61,Ghazipur,Uttar Pradesh,GHAZIPUR,GHAZIPUR,full,Ghazīpur,1271306,PPL,103095.0,25.58333,83.58526,uttar-pradesh-ghazipur
+UP62,Jaunpur,Uttar Pradesh,JAUNPUR,JAUNPUR,full,Jaunpur,1269135,PPL,169572.0,25.75356,82.68689,uttar-pradesh-jaunpur
+UP63,Mirzapur RTO,Uttar Pradesh,MIRZAPUR,MIRZAPUR,full,Mirzāpur,1262995,PPL,220029.0,25.1449,82.56534,uttar-pradesh-mirzapur
+UP64,Sonbhadra,Uttar Pradesh,SONBHADRA,SONBHADRA,full,Robertsganj,1258111,PPL,37855.0,24.6886,83.06784,uttar-pradesh-sonbhadra
+UP65,Varanasi RTO,Uttar Pradesh,VARANASI,VARANASI,full,Varanasi,1253405,PPL,1164404.0,25.31668,83.01041,uttar-pradesh-varanasi
+UP66,Bhadohi(Sant Ravidas Nagar),Uttar Pradesh,BHADOHI SANT RAVIDAS NAGAR,BHADOHI,part,Bhadohi,1276335,PPL,78568.0,25.39526,82.5703,uttar-pradesh-sant-ravidas-nagar-bhadohi
+UP67,Chandauli,Uttar Pradesh,CHANDAULI,CHANDAULI,full,Chandauli,1274770,PPL,25035.0,25.25803,83.26825,uttar-pradesh-chandauli
+UP70,Prayagraj RTO,Uttar Pradesh,PRAYAGRAJ,PRAYAGRAJ,full,Prayagraj,1278994,PPL,1073438.0,25.44478,81.84322,uttar-pradesh-allahabad
+UP71,Fathehpur,Uttar Pradesh,FATHEHPUR,FATEHPUR,spelling,Fatehpur,1271912,PPL,166480.0,25.92774,80.81266,uttar-pradesh-fatehpur
+UP72,Pratapgarh,Uttar Pradesh,PRATAPGARH,PRATAPGARH,full,Bela,1276574,PPL,73992.0,25.92058,81.99629,uttar-pradesh-pratapgarh
+UP73,Kaushambi,Uttar Pradesh,KAUSHAMBI,,none,,,,,,,
+UP74,Kannauj,Uttar Pradesh,KANNAUJ,KANNAUJ,full,Kannauj,1268011,PPL,76714.0,27.05524,79.9188,uttar-pradesh-kannauj
+UP75,Etawah,Uttar Pradesh,ETAWAH,ETAWAH,full,Etāwah,1271987,PPL,257448.0,26.77615,79.02133,uttar-pradesh-etawah
+UP76,Farrukhabad,Uttar Pradesh,FARRUKHABAD,FARRUKHABAD,full,Farrukhābād,1271942,PPL,241152.0,27.39134,79.5793,uttar-pradesh-farrukhabad
+UP77,Kanpur Dehat,Uttar Pradesh,KANPUR DEHAT,KANPUR,part,Kanpur,1267995,PPL,2823249.0,26.46523,80.34975,uttar-pradesh-kanpur-nagar
+UP78,Kanpur Nagar,Uttar Pradesh,KANPUR NAGAR,KANPUR,part,Kanpur,1267995,PPL,2823249.0,26.46523,80.34975,uttar-pradesh-kanpur-nagar
+UP79,Auraiya,Uttar Pradesh,AURAIYA,AURAIYA,full,Auraiya,1278152,PPL,70508.0,26.46517,79.50918,uttar-pradesh-auraiya
+UP80,Agra RTO,Uttar Pradesh,AGRA,AGRA,full,Agra,1279259,PPLA2,1430055.0,27.18333,78.01667,uttar-pradesh-agra
+UP81,Aligarh RTO,Uttar Pradesh,ALIGARH,ALIGARH,full,Alīgarh,1279017,PPL,753207.0,27.88145,78.07464,uttar-pradesh-aligarh
+UP82,Etah,Uttar Pradesh,ETAH,ETAH,full,Etah,1271992,PPL,131023.0,27.55879,78.65692,uttar-pradesh-etah
+UP83,Ferozabad,Uttar Pradesh,FEROZABAD,FIROZABAD,spelling,Fīrozābād,1271885,PPL,306409.0,27.15092,78.39781,uttar-pradesh-firozabad
+UP84,Mainpuri,Uttar Pradesh,MAINPURI,MAINPURI,full,Mainpuri,1264292,PPL,94619.0,27.22857,79.02882,uttar-pradesh-mainpuri
+UP85,Mathura,Uttar Pradesh,MATHURA,MATHURA,full,Mathura,1263364,PPL,330511.0,27.5035,77.67215,uttar-pradesh-mathura
+UP86,Hathras,Uttar Pradesh,HATHRAS,HATHRAS,full,Hāthras,1270216,PPL,126882.0,27.59551,78.05201,uttar-pradesh-mahamaya-nagar
+UP87,Kasganj(Kashi Ram Nagar),Uttar Pradesh,KASGANJ KASHI RAM NAGAR,KASHI,part,Varanasi,1253405,PPL,1164404.0,25.31668,83.01041,uttar-pradesh-varanasi
+UP90,Bandarto,Uttar Pradesh,BANDARTO,,none,,,,,,,
+UP91,Hamirpur(Up),Uttar Pradesh,HAMIRPUR UP,HAMIRPUR,part,Hamīrpur,1270455,PPL,34144.0,25.9553,80.14842,uttar-pradesh-hamirpur
+UP92,Orai,Uttar Pradesh,ORAI,ORAI,full,Orai,1261039,PPL,158265.0,25.99023,79.45334,uttar-pradesh-jalaun
+UP93,Jhansirto,Uttar Pradesh,JHANSIRTO,,none,,,,,,,
+UP94,Lalitpur,Uttar Pradesh,LALITPUR,LALITPUR,full,Lalitpur,1265157,PPL,126475.0,24.69007,78.41915,uttar-pradesh-lalitpur
+UP95,Mahoba,Uttar Pradesh,MAHOBA,MAHOBA,full,Mahobā,1264359,PPL,89170.0,25.2905,79.87533,uttar-pradesh-mahoba
+UP96,Chitrakoot,Uttar Pradesh,CHITRAKOOT,CHITRAKOOT,full,Chitrakoot Dham,1267629,PPL,23316.0,25.21473,80.91645,uttar-pradesh-chitrakoot
+WB1,PVD Kolkata,West Bengal,PVD KOLKATA,KOLKATA,part,Kolkata,1275004,PPLA,4631392.0,22.56263,88.36304,west-bengal-kolkata
+WB11,Howrah RTO,West Bengal,HOWRAH,HOWRAH,full,Howrah,1270396,PPL,1027672.0,22.57688,88.31857,west-bengal-haora
+WB13,Uluberia ARTO,West Bengal,ULUBERIA,ULUBERIA,full,Uluberiya,1253880,PPL,235345.0,22.4756,88.09898,west-bengal-haora
+WB15,Hooghly RTO,West Bengal,HOOGHLY,HOOGHLY,full,Hugli,1269910,PPL,177005.0,22.90877,88.39674,west-bengal-hugli
+WB17,Srirampur ARTO,West Bengal,SRIRAMPUR,SRIRAMPUR,full,Srirāmpur,1348562,PPL,18682.0,22.94849,88.01954,west-bengal-hugli
+WB18,Arambag ARTO,West Bengal,ARAMBAG,ARAMBAGH,spelling,Arāmbāgh,1278466,PPL,60639.0,22.88333,87.78333,west-bengal-hugli
+WB19,Alipore RTO,West Bengal,ALIPORE,ALIPORE,small-unique,Ālīpur,1279006,PPL,0.0,22.53195,88.32318,west-bengal-kolkata
+WB21,Basirhat ARTO,West Bengal,BASIRHAT,BASIRHAT,full,Basirhat City,1276759,PPL,143007.0,22.66142,88.85477,west-bengal-north-twenty-four-parganas
+WB23,Barrackpore ARTO,West Bengal,BARRACKPORE,BARRACKPORE,full,Bārākpur,1277100,PPL,148174.0,22.76602,88.36336,west-bengal-north-twenty-four-parganas
+WB25,Barasat RTO,West Bengal,BARASAT,BARASAT,full,Bārāsat,1277065,PPL,298127.0,22.72154,88.48198,west-bengal-north-twenty-four-parganas
+WB27,Bangaon ARTO,West Bengal,BANGAON,BANGAON,full,Bangaon,1277324,PPL,111693.0,23.04553,88.83084,west-bengal-north-twenty-four-parganas
+WB29,Tamluk RTO,West Bengal,TAMLUK,TAMLUK,full,Tamlūk,1255046,PPL,48646.0,22.30083,87.92593,west-bengal-purba-medinipur
+WB31,Contai ARTO,West Bengal,CONTAI,CONTAI,full,Contai,1344069,PPL,88702.0,21.77985,87.74892,west-bengal-purba-medinipur
+WB32,Haldia ARTO,West Bengal,HALDIA,HALDIA,full,Haldia,1344377,PPL,170695.0,22.06046,88.10975,west-bengal-purba-medinipur
+WB33,Paschim Midnapore RTO,West Bengal,PASCHIM MIDNAPORE,MIDNAPORE,part,Medinīpur,1263220,PPL,153349.0,22.42114,87.32257,west-bengal-paschim-medinipur
+WB35,Kharagpur ARTO,West Bengal,KHARAGPUR,KHARAGPUR,full,Kharagpur,1266976,PPL,219665.0,22.33971,87.32501,west-bengal-paschim-medinipur
+WB37,Paschim Burdwan RTO,West Bengal,PASCHIM BURDWAN,BURDWAN,part,Barddhamān,1277029,PPL,301725.0,23.25572,87.85691,west-bengal-barddhaman
+WB39,Durgapore ARTO,West Bengal,DURGAPORE,,none,,,,,,,
+WB41,Purba Burdwan RTO,West Bengal,PURBA BURDWAN,BURDWAN,part,Barddhamān,1277029,PPL,301725.0,23.25572,87.85691,west-bengal-barddhaman
+WB43,Kalna ARTO,West Bengal,KALNA,KALNA,full,Kālna,1268341,PPL,53964.0,23.21944,88.36295,west-bengal-barddhaman
+WB45,Rampurhat ARTO,West Bengal,RAMPURHAT,RAMPURHAT,full,Rampur Hat,1258581,PPL,53468.0,24.17737,87.78275,west-bengal-birbhum
+WB47,Bolpur ARTO,West Bengal,BOLPUR,BOLPUR,full,Bolpur,1275346,PPL,70998.0,23.66278,87.69695,west-bengal-birbhum
+WB49,Jhargram RTO,West Bengal,JHARGRAM,JHARGRAM,full,Jhārgrām,1268990,PPLA2,57796.0,22.45384,86.99497,west-bengal-jhargram
+WB5,Kasba ARTO,West Bengal,KASBA,,none,,,,,,,
+WB50,Ghatal ARTO,West Bengal,GHATAL,GHATAL,full,Ghātāl,1271346,PPL,54658.0,22.66244,87.73399,west-bengal-paschim-medinipur
+WB51,Nadia RTO,West Bengal,NADIA,NADIA,full,Navadwīp,1261669,PPL,111123.0,23.4067,88.36861,west-bengal-nadia
+WB52,Tehatta ARTO,West Bengal,TEHATTA,,none,,,,,,,
+WB53,Birbhum RTO,West Bengal,BIRBHUM,,none,,,,,,,
+WB55,Purulia RTO,West Bengal,PURULIA,PURULIA,full,Puruliya,1259163,PPL,122533.0,23.33062,86.36303,west-bengal-puruliya
+WB57,Murshidabad RTO,West Bengal,MURSHIDABAD,MURSHIDABAD,full,Murshidābād,1262412,PPL,39557.0,24.1839,88.27171,west-bengal-murshidabad
+WB59,Uttar Dinajpur RTO,West Bengal,UTTAR DINAJPUR,,none,,,,,,,
+WB61,Dakshin Dinajpur RTO,West Bengal,DAKSHIN DINAJPUR,,none,,,,,,,
+WB62,BUNIADPUR ARTO,West Bengal,BUNIADPUR,,none,,,,,,,
+WB63,Coochbehar RTO,West Bengal,COOCHBEHAR,COOCHBEHAR,full,Koch Bihār,1266436,PPL,78737.0,26.32539,89.44508,west-bengal-koch-bihar
+WB65,Malda RTO,West Bengal,MALDA,MALDA,full,Malda,1269723,PPLA2,170039.0,25.00447,88.14573,west-bengal-maldah
+WB67,Bankura RTO,West Bengal,BANKURA,BANKURA,full,Bānkura,1277264,PPL,133966.0,23.23241,87.0716,west-bengal-bankura
+WB69,Alipurduar RTO,West Bengal,ALIPURDUAR,ALIPURDUAR,full,Alīpur Duār,1279003,PPLA2,65232.0,26.4835,89.52286,west-bengal-alipurduar
+WB7,Saltlake ARTO,West Bengal,SALTLAKE,,none,,,,,,,
+WB71,Jalpaiguri RTO,West Bengal,JALPAIGURI,JALPAIGURI,full,Jalpāiguri,1269388,PPLA2,107832.0,26.51667,88.73333,west-bengal-jalpaiguri
+WB73,Siliguri ARTO,West Bengal,SILIGURI,SILIGURI,full,Siliguri,1256525,PPL,515574.0,26.71004,88.42851,west-bengal-darjiling
+WB75,Katwa ARTO,West Bengal,KATWA,KATWA,full,Kātoya,1267457,PPL,78408.0,23.64558,88.13258,west-bengal-barddhaman
+WB76,Darjeeling RTO,West Bengal,DARJEELING,DARJEELING,full,Dārjiling,1273467,PPL,123797.0,27.03333,88.26667,west-bengal-darjiling
+WB78,Kalimpong RTO,West Bengal,KALIMPONG,KALIMPONG,full,"Kalimpong, Крукети",8690167,PPLA2,0.0,27.05623,88.46207,west-bengal-kalimpong
+WB80,Manbazar,West Bengal,MANBAZAR,MANBAZAR,small-unique,Mānbāzār,1263938,PPL,0.0,23.0591,86.66269,west-bengal-puruliya
+WB81,Raghunathpur ARTO,West Bengal,RAGHUNATHPUR,RAGHUNATHPUR,full,Raghunathpur,1259049,PPL,22802.0,23.53878,86.6735,west-bengal-puruliya
+WB83,Chanchol ARTO,West Bengal,CHANCHOL,,none,,,,,,,
+WB85,Mathabhanga ARTO,West Bengal,MATHABHANGA,MATHABHANGA,full,Mātābhānga,1263395,PPL,22642.0,26.34197,89.21555,west-bengal-koch-bihar
+WB87,Bishnupur ARTO,West Bengal,BISHNUPUR,BISHNUPUR,full,Bishnupur,1275462,PPL,64041.0,23.0738,87.31991,west-bengal-bankura
+WB89,Kalyani ARTO,West Bengal,KALYANI,KALYANI,full,Kalyani,1268293,PPL,93184.0,22.9757,88.4337,west-bengal-nadia
+WB9,Behala ARTO,West Bengal,BEHALA,BEHALA,small-unique,Behāla,1276607,PPLX,0.0,22.50147,88.27884,west-bengal-south-twenty-four-parganas
+WB91,Islampur ARTO,West Bengal,ISLAMPUR,ISLAMPUR,full,Islāmpur,1269665,PPL,55691.0,26.26541,88.18982,west-bengal-uttar-dinajpur
+WB93,Jangipur ARTO,West Bengal,JANGIPUR,JANGIPUR,full,Jangipur,1269247,PPL,82548.0,24.47001,88.07659,west-bengal-murshidabad
+WB95,Baruipur ARTO,West Bengal,BARUIPUR,BARUIPUR,full,Baruipur,1276832,PPL,53128.0,22.36544,88.4325,west-bengal-south-twenty-four-parganas
+WB97,Diamond Harbour ARTO,West Bengal,DIAMOND HARBOUR,DIAMOND HARBOUR,full,Diamond Harbour,1272657,PPL,41802.0,22.19268,88.18951,west-bengal-south-twenty-four-parganas
+WB98,CANNING ARTO,West Bengal,CANNING,CANNING,full,Canning,1274984,PPL,42132.0,22.31399,88.66508,west-bengal-south-twenty-four-parganas
+WB99,Kandi,West Bengal,KANDI,KANDI,full,Kāndi,1268135,PPL,54848.0,23.95946,88.04018,west-bengal-murshidabad

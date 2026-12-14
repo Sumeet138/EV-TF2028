@@ -10,15 +10,15 @@
   {
    "id": "ev-alloc",
    "label": "District EV counts",
-   "value": "State VAHAN total split in two parts. Share m = matched RTO EVs / all RTO EVs in the state (2022-2026) follows each district's matched RTO registrations; the rest (1 - m) follows 0.4 x (2W + car households) + 0.3 x power-parity households + 0.3 x VIIRS nightlights. Districts with no matched RTO get evsSource 'proxy'; state sums equal VAHAN exactly",
+   "value": "Proxy weight = 0.4 x (2W + car households) + 0.3 x power-parity households + 0.3 x VIIRS nightlights, as a share of the state. A district with no placed RTO takes its proxy share of the state VAHAN total (evsSource 'proxy'): its vehicles are registered at an RTO elsewhere. The districts with an RTO split the rest: share m = placed RTO EVs / all RTO EVs in the state (2022-2026) follows each district's RTO registrations, and (1 - m) follows the proxy. State sums equal VAHAN exactly",
    "source": "India Data Portal VAHAN by RTO (data/raw/vahan_rto/fuel.csv, HR207 dealer total excluded); proxy shares from Census 2011 and VIIRS 2024",
    "kind": "modelled"
   },
   {
    "id": "rto-crosswalk",
    "label": "RTO to district match",
-   "value": "1377 RTOs matched to 2021 districts by normalised name inside the state (exact, then containment, then fuzzy >= 0.8); 51% of RTOs and 79% of RTO EVs matched. Written to rto_district_crosswalk.csv",
-   "source": "Name matching only; no official RTO-to-district list was used",
+   "value": "1377 RTOs placed in 2021 districts, most trusted method first: the RTO carries a district's name (exact or a listed alias); its office town is found in the GeoNames gazetteer inside the state and lies in that district's polygon (whole name, then a spelling variant); a district name sits inside the RTO name; part of the RTO name is a town of 5,000+ people; a smaller place whose name is unique in the state; fuzzy district name >= 0.8. 63 larger RTOs the gazetteer cannot place are set by hand (rto_manual_placements.csv, with the reason for each); statewide units such as Delhi's taxi and auto units stay unplaced. 96.7% of RTOs and 99.8% of RTO EVs placed (exact 552, office-full 469, office-spelling 94, office-small 64, manual 63, none 45, contains 29, office-part 29, alias 19, fuzzy 13). On RTOs named for a district, a whole-name office match agrees with the district 98.9% of the time and a part-name match 85%. Written to rto_district_crosswalk.csv",
+   "source": "data/raw/rto/rto_office_locations.csv (scripts/build_rto_offices.py; GeoNames IN, CC BY 4.0). No official RTO-to-district list was used; an office town is not a jurisdiction boundary",
    "kind": "assumed"
   },
   {
@@ -45,7 +45,7 @@
   {
    "id": "coverage-factor",
    "label": "Charger coverage factor per state",
-   "value": "coverageFactor = min(1, stations found / official state count), floored at 0.1. Official state count = the 29 Jul 2026 annexure for the 16 states where press confirms it (41,238), and the Dec 2025 state total scaled by 1.920 for the other 20 so the states sum to 52,718. Found stations: 31,259 (national 0.593). Ratios above 1 are capped at 1 (0 states: found data from BEE Dec 2024 / OSM exceeds the older state count); the BEE snapshot is Dec 2024 and may hold closed stations, which overstates coverage",
+   "value": "coverageFactor = min(1, stations found / official state count), floored at 0.1. Official state count = the 29 Jul 2026 annexure for the 16 states where press confirms it (41,238), and the Dec 2025 state total scaled by 1.920 for the other 20 so the states sum to 52,718. Found stations: 45,361 (national 0.860). Ratios above 1 are capped at 1 (6 states: found data from BEE Dec 2024 / OSM exceeds the older state count); the BEE snapshot is Dec 2024 and may hold closed stations, which overstates coverage",
    "source": "Parliament replies and PIB state counts in data/data.csv; BHEL and BEE universes differ and the series do not nest, so this is a rough scaling",
    "kind": "assumed"
   },

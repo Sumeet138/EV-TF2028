@@ -36,16 +36,23 @@
  },
  {
   "id": "site-demand",
-  "label": "Site demand points",
-  "value": "District EVs spread over up to 300 random points drawn around the district centroid (sd = quarter of the district's linear size); points within the radius of a listed charger are treated as served",
-  "source": "scripts/pipeline/04_corridors.py",
+  "label": "Site demand",
+  "value": "The district's modelled EVs spread over WorldPop 2025 1 km cells in proportion to population; a cell whose centre is within the radius of a listed charger is treated as served",
+  "source": "data/raw/worldpop (WorldPop 2025, constrained, 1 km); scripts/pipeline/04_corridors.py",
   "kind": "assumed"
  },
  {
   "id": "site-candidates",
   "label": "Site candidates",
-  "value": "OSM substation locations (grid proximity as a proxy for spare capacity) and toll plazas, inside the district; greedy maximal coverage, up to 4 sites in each of the 60 districts with the worst gap score; plus, for the 3 longest gaps on each corridor, the highway point nearest the midpoint, moved to an OSM fuel station within 300 m of the road and 2 km of the midpoint when one exists",
-  "source": "data/raw/grid/osm_substations.json; morth_toll_plazas.parquet; OSM fuel stations in data/data.csv",
+  "value": "Inside the district: OSM substations (grid proximity as a proxy for spare capacity), toll plazas, OSM fuel stations and OSM industrial areas. Where a district has fewer than 3, the 40 cells with the most unserved EVs stand in. Plus, for the 3 longest gaps on each corridor, the highway point nearest the midpoint, moved to an OSM fuel station within 300 m of the road and 2 km of the midpoint when one exists",
+  "source": "data/raw/grid/osm_substations.json; morth_toll_plazas.parquet; OSM fuel stations and industrial areas in data/data.csv",
+  "kind": "modelled"
+ },
+ {
+  "id": "site-method",
+  "label": "Site choice",
+  "value": "Maximal Covering Location Problem (Church and ReVelle, 1974): in each Stretched, Severe or Critical district, the set of at most p candidates that puts the most unserved EVs within 1.5 km of a site, where p is one site per 500 chargers to add by 2030 (base forecast), no fewer than 4 and no more than 12, solved to proven optimality as a mixed-integer program with the HiGHS solver (scipy.optimize.milp). Equal coverage is settled in favour of a substation, then a toll plaza, fuel station, industrial area. A chosen site that adds under 1 EV is dropped. Result: 1982 sites in 438 districts cover 361,193 of 5,480,404 unserved EVs; the earlier greedy pick on the same inputs covers 360,661, so the optimal sets cover 0.1% more. Each district is its own problem, so the run splits cleanly across districts: 439 problems took 9 seconds on one laptop core, the largest with 2,159 variables. Distance is straight-line, not by road, and demand follows where people live",
+  "source": "scripts/pipeline/04_corridors.py",
   "kind": "modelled"
  },
  {

@@ -25,7 +25,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from shapely.geometry import mapping
 
-from common import AREA_CRS, DATA_CSV, GEOJSON, OUT, RAW, canon_state, to_m
+from common import AREA_CRS, DATA_CSV, GEOJSON, OUT, RAW, canon_state, slug, to_m
 
 RAW_DIR = Path(os.environ.get("RAW_DIR") or RAW)
 WORLDPOP = RAW_DIR / "worldpop" / "ind_pop_2025_CN_1km_R2025A_UA_v1.tif"
@@ -43,9 +43,11 @@ OMC_INSTALLED, OMC_OPERATIONAL, OMC_AS_OF = 27737, 22753, "2026-03-01"  # PIB re
 PM_EDRIVE = {"sanctioned": 6562, "installed": 0, "asOf": "2026-08-04",
              "source": "Lok Sabha written reply, Ministry of Heavy Industries, reported by Business Standard, 4 Aug 2026",
              "url": "https://www.business-standard.com/industry/auto/pm-ev-drive-scheme-charges-stations-approved-infra-lok-sabha-sales-126080401097_1.html"}
-CITIES = {  # city -> (UCDB urban-centre name, districts the clip is limited to)
+CITY_MIN_POP = 1_000_000  # every GHSL urban centre in India with a 2025 population of 10 lakh or more gets a city clip
+CITY_DISTRICT_MIN = 0.01  # a district joins a clip when it holds at least 1% of the urban centre's area
+CITIES = {  # hand-set overrides: city -> (UCDB urban-centre name, districts the clip is limited to)
     "Pune": ("Pune", ["maharashtra-pune"]),
-    "Mumbai": ("Mumbai", ["maharashtra-mumbai", "maharashtra-mumbai-suburban"]),
+    "Mumbai": ("Mumbai", ["maharashtra-mumbai", "maharashtra-mumbai-suburban"]),  # Thane and Navi Mumbai left out
 }
 
 # ---------- inputs ----------
@@ -190,30 +192,58 @@ uz = zipfile.ZipFile(UCDB_ZIP)
 gpkg = next(x for x in uz.namelist() if x.endswith(".gpkg"))
 uc = gpd.read_file(f"zip://{UCDB_ZIP.as_posix()}!{gpkg}", layer=gpd.list_layers(f"zip://{UCDB_ZIP.as_posix()}!{gpkg}").name.iloc[0])
 name_col = next(c for c in uc.columns if c.upper() in ("GC_UCN_MAI_2025", "UC_NM_MN", "NAME_MAIN"))
+pop_col, cnt_col = "GC_POP_TOT_2025", "GC_CNT_GAD_2025"
 uc = uc.to_crs(4326)
 chg_pts = gpd.GeoSeries(gpd.points_from_xy(chg.lon, chg.lat), crs=4326)
-cities = []
+g_eq = g.to_crs(AREA_CRS)
+
+
+def wp_sum(geom):
+    """WorldPop sum inside one geometry: zonal_sum on the full raster, without re-reading it."""
+    lab1 = rasterize([(geom, 1)], out_shape=wp_arr.shape, transform=wp_tr, fill=0, dtype="int32")
+    return np.bincount(lab1.ravel(), weights=wp_arr.ravel(), minlength=2)[1]
+
+
+def rnd(c):
+    return [rnd(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 4), round(c[1], 4)]
+
+
+# which urban centres: the overrides by name (as before), then every other Indian centre of 10 lakh or more
+big = uc[uc[cnt_col].astype(str).str.fullmatch("India") & (uc[pop_col] >= CITY_MIN_POP)].sort_values(pop_col, ascending=False)
+picks = []  # (city name, UCDB row, district ids)
 for city, (uc_name, dids) in CITIES.items():
     hit = uc[uc[name_col].astype(str).str.fullmatch(uc_name, case=False)]
     hit = hit[hit.representative_point().within(g[g.id.isin(dids + ["maharashtra-thane"])].union_all())]
     assert len(hit) == 1, f"{city}: {len(hit)} urban centres named {uc_name}"
+    picks.append((city, hit.iloc[0], dids))
+taken = {p[1].name for p in picks}
+for i, r in big.iterrows():
+    if i in taken:
+        continue
+    r_eq = gpd.GeoSeries([r.geometry], crs=4326).to_crs(AREA_CRS).iloc[0]
+    cand_i = g_eq.sindex.query(r_eq, predicate="intersects")
+    share = {g.id.iloc[j]: g_eq.geometry.iloc[j].intersection(r_eq).area / r_eq.area for j in cand_i}
+    dids = sorted((d for d, s in share.items() if s >= CITY_DISTRICT_MIN), key=lambda d: -share[d])
+    assert dids, f"{r[name_col]}: no district holds {CITY_DISTRICT_MIN:.0%} of it"
+    picks.append((str(r[name_col]), r, dids))
+
+cities = []
+for city, hit, dids in picks:
     dist_union = g[g.id.isin(dids)].union_all()
-    clip = hit.geometry.iloc[0].intersection(dist_union).simplify(0.002, preserve_topology=True).intersection(dist_union)
+    clip = hit.geometry.intersection(dist_union).simplify(0.002, preserve_topology=True).intersection(dist_union)
     clip_eq = gpd.GeoSeries([clip], crs=4326).to_crs(AREA_CRS).iloc[0]
-    with rasterio.open(WORLDPOP) as wp:
-        per_d = {d: zonal_sum(wp, [clip.intersection(g.geometry.iloc[idx[d]])], None)[0][0] for d in dids}
+    per_d = {d: wp_sum(clip.intersection(g.geometry.iloc[idx[d]])) for d in dids}
     city_pop = sum(per_d.values())
     evs = sum(gap.evs[d] * per_d[d] / pop[idx[d]] for d in dids)
     inside = int(chg_pts.within(clip).sum())
     geo = json.loads(json.dumps(mapping(clip)))
-
-    def rnd(c):
-        return [rnd(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 4), round(c[1], 4)]
     geo["coordinates"] = rnd(geo["coordinates"])
-    cities.append({"id": city.lower(), "name": city, "districtIds": dids, "outline": geo, "areaKm2": round(clip_eq.area / 1e6, 1),
+    cities.append({"id": slug(city), "name": city, "districtIds": dids, "outline": geo, "areaKm2": round(clip_eq.area / 1e6, 1),
                    "population2025": int(round(city_pop)), "chargers": inside, "evsModelled": int(round(evs)),
                    "chargersPerLakh": round(inside / city_pop * 1e5, 3), "evsPerCharger": round(evs / inside, 1) if inside else None,
-                   "ucdbName": str(hit[name_col].iloc[0])})
+                   "ucdbName": str(hit[name_col]), "ucdbPopulation2025": int(round(float(hit[pop_col])))})
+cities.sort(key=lambda c: -c["ucdbPopulation2025"])
+assert len({c["id"] for c in cities}) == len(cities), "duplicate city ids"
 
 # ---------- write ----------
 dc.drop(columns=["chargers", "evs"]).to_csv(OUT / "districts_context.csv", index=False)
@@ -228,7 +258,8 @@ w("context_points.json", {"kinds": ["tourism", "industrial", "airport"],
 w("powerplants.json", {"types": PP_TYPES, "rows": [[round(r.lat, 4), round(r.lon, 4), int(r.type), str(r.name)[:50],
                                                      None if pd.isna(r.mw) else float(r.mw), int(r.di)] for r in pp.itertuples()]})
 w("cities.json", cities)
-w("context_national.json", {"pmEdrive": PM_EDRIVE, "omcStations": {
+w("context_national.json", {"citiesExpected": int(len(set(big.index) | taken)), "cityMinPopulation": CITY_MIN_POP,
+                            "pmEdrive": PM_EDRIVE, "omcStations": {
     "installed": OMC_INSTALLED, "operational": OMC_OPERATIONAL, "asOf": OMC_AS_OF, "share": round(OMC_OPERATIONAL / OMC_INSTALLED, 4),
     "source": "PIB release 2246042", "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2246042"}})
 
@@ -243,7 +274,7 @@ assumptions = [
       "so per-lakh figures there run high.",
       "data/raw/worldpop/ind_pop_2025_CN_1km_R2025A_UA_v1.tif", "modelled"),
     A("per-capita", "Chargers per lakh people and per 1,000 EVs", "Deduplicated stations found (not adjusted for coverage) divided by WorldPop 2025 "
-      "population x 100,000, and by modelled cumulative EVs x 1,000. Null when a district has no modelled EVs. Found stations are about 59% of the "
+      "population x 100,000, and by modelled cumulative EVs x 1,000. Null when a district has no modelled EVs. Found stations are about 86% of the "
       "official total, so these are lower bounds.", "scripts/pipeline/05_context.py", "assumed"),
     A("urban-extent", "Urban extent share", f"Share of the district's 1 km GHS-SMOD 2025 cells in an urban cluster or urban centre (class {URBAN_SMOD} "
       "or above: suburban, semi-dense, dense urban cluster, urban centre). Cells go to the district holding their centre.",
@@ -260,8 +291,13 @@ assumptions = [
     A("airport-points", "Airports from the HOT export", f"The export is point features (gates, stands, towers, terminals). Points within "
       f"{AIRPORT_CLUSTER_KM:g} km of each other form one airport; a cluster needs an aerodrome, airstrip or terminal point, or 3 points. "
       f"{len(air)} airports and airfields found, including military fields; heliports are left out.", "data/raw/context/airports_points.geojson", "assumed"),
-    A("city-clip", "City clips (Pune, Mumbai)", "The GHSL urban centre (GHS-UCDB R2024A, 2025 epoch) cut to the city's districts: Pune district for Pune; "
-      "Mumbai City and Mumbai Suburban for Mumbai (Thane and Navi Mumbai are left out). Chargers are stations found inside the clip.",
+    A("city-clip", f"City clips ({len(cities)} urban centres of 10 lakh or more)",
+      f"Every GHSL urban centre in India with a 2025 population of {CITY_MIN_POP:,} or more in GHS-UCDB R2024A ({len(cities)} centres), "
+      f"named and ided by the UCDB main name, cut to its districts: each district holding at least {CITY_DISTRICT_MIN:.0%} of the centre's area. "
+      "Two are set by hand: Pune district only for Pune; Mumbai City and Mumbai Suburban for Mumbai (Thane and Navi Mumbai are left out). "
+      "A GHSL urban centre is any contiguous 1 km area of 1,500 or more people per km2, so some centres are dense rural belts named after "
+      f"a town (for example {', '.join(c['name'] for c in cities if c['id'] in ('hajipur', 'maharajganj', 'bibhutpur', 'mehsi')) or 'none'} in Bihar) "
+      "and the New Delhi centre spans the NCR districts of Haryana and Uttar Pradesh. Chargers are stations found inside the clip.",
       "GHS-UCDB R2024A", "assumed"),
     A("city-evs", "EVs inside a city clip", "Each district's modelled EVs times the clip's share of the district's WorldPop 2025 population.",
       "scripts/pipeline/05_context.py", "modelled"),
@@ -271,7 +307,7 @@ sources = [
      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/IND/v1/1km_ua/constrained/"},
     {"name": "GHSL GHS-SMOD 2025 (R2023A), 1 km", "layer": "Urban extent", "rows": n, "licence": "CC BY 4.0",
      "url": "https://human-settlement.emergency.copernicus.eu/download.php?ds=smod"},
-    {"name": "GHSL Urban Centre Database R2024A", "layer": "City outlines (Pune, Mumbai)", "rows": len(cities), "licence": "CC BY 4.0",
+    {"name": "GHSL Urban Centre Database R2024A", "layer": "City outlines (urban centres of 10 lakh or more)", "rows": len(cities), "licence": "CC BY 4.0",
      "url": "https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php"},
     {"name": "OpenStreetMap (tourism, landuse=industrial)", "layer": "Context points", "rows": len(tour) + len(ind), "licence": "ODbL",
      "url": "https://www.openstreetmap.org"},

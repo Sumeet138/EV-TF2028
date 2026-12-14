@@ -21,3 +21,4 @@ reports/
 research_notes/
 # Local working specs, not published
 docs/specs/
+data/raw/geonames/

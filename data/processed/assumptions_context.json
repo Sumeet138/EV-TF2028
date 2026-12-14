@@ -10,7 +10,7 @@
   {
    "id": "per-capita",
    "label": "Chargers per lakh people and per 1,000 EVs",
-   "value": "Deduplicated stations found (not adjusted for coverage) divided by WorldPop 2025 population x 100,000, and by modelled cumulative EVs x 1,000. Null when a district has no modelled EVs. Found stations are about 59% of the official total, so these are lower bounds.",
+   "value": "Deduplicated stations found (not adjusted for coverage) divided by WorldPop 2025 population x 100,000, and by modelled cumulative EVs x 1,000. Null when a district has no modelled EVs. Found stations are about 86% of the official total, so these are lower bounds.",
    "source": "scripts/pipeline/05_context.py",
    "kind": "assumed"
   },
@@ -52,14 +52,14 @@
   {
    "id": "airport-points",
    "label": "Airports from the HOT export",
-   "value": "The export is point features (gates, stands, towers, terminals). Points within 3 km of each other form one airport; a cluster needs an aerodrome, airstrip or terminal point, or 3 points. 135 airports and airfields found, including military fields; heliports are left out.",
+   "value": "The export is point features (gates, stands, towers, terminals). Points within 3 km of each other form one airport; a cluster needs an aerodrome, airstrip or terminal point, or 3 points. 134 airports and airfields found, including military fields; heliports are left out.",
    "source": "data/raw/context/airports_points.geojson",
    "kind": "assumed"
   },
   {
    "id": "city-clip",
-   "label": "City clips (Pune, Mumbai)",
-   "value": "The GHSL urban centre (GHS-UCDB R2024A, 2025 epoch) cut to the city's districts: Pune district for Pune; Mumbai City and Mumbai Suburban for Mumbai (Thane and Navi Mumbai are left out). Chargers are stations found inside the clip.",
+   "label": "City clips (77 urban centres of 10 lakh or more)",
+   "value": "Every GHSL urban centre in India with a 2025 population of 1,000,000 or more in GHS-UCDB R2024A (77 centres), named and ided by the UCDB main name, cut to its districts: each district holding at least 1% of the centre's area. Two are set by hand: Pune district only for Pune; Mumbai City and Mumbai Suburban for Mumbai (Thane and Navi Mumbai are left out). A GHSL urban centre is any contiguous 1 km area of 1,500 or more people per km2, so some centres are dense rural belts named after a town (for example Hajipur, Maharajganj, Bibhutpur, Mehsi in Bihar) and the New Delhi centre spans the NCR districts of Haryana and Uttar Pradesh. Chargers are stations found inside the clip.",
    "source": "GHS-UCDB R2024A",
    "kind": "assumed"
   },
@@ -88,8 +88,8 @@
   },
   {
    "name": "GHSL Urban Centre Database R2024A",
-   "layer": "City outlines (Pune, Mumbai)",
-   "rows": 2,
+   "layer": "City outlines (urban centres of 10 lakh or more)",
+   "rows": 77,
    "licence": "CC BY 4.0",
    "url": "https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php"
   },
@@ -103,7 +103,7 @@
   {
    "name": "HOT OSM export, India airports",
    "layer": "Airports",
-   "rows": 135,
+   "rows": 134,
    "licence": "ODbL",
    "url": "https://data.humdata.org/dataset/hotosm_ind_airports"
   },

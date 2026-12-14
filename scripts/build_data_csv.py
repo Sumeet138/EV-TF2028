@@ -27,6 +27,21 @@ def points(layer, source, df, metric="station", value=1):
     return df.assign(layer=layer, source=source, level="point", metric=metric, value=value)
 
 
+ECI_SOURCE = "EV Charge India merged dataset Dec 2026"
+
+
+def ev_charge_india():
+    """EV Charge India (ev.reclaim.city, ODbL): 12 sources merged, incl. ChargeZone, Ather Grid, Bolt.Earth, Jio-bp, KSEB.
+    The privacy-safe copy written by scripts/fetch_ev_charge_india.py (no phone, url or address)."""
+    e = pd.read_csv(RAW / "chargers/ev_charge_india_2026-12-01.csv", dtype=str, keep_default_na=False)
+    detail = ("operator=" + e.operator + "; kw=" + e.max_power_kw + "; points=" + e.n_points
+              + "; via=" + e.sources.str.replace("; ", "|", regex=False))
+    return points("charger", ECI_SOURCE, pd.DataFrame({
+        "name": e.name.replace("", None), "state": up(e.state).replace("", None), "district": up(e.district).replace("", None),
+        "lat": e.lat.astype(float), "lon": e.lng.astype(float), "detail": detail,
+    }))
+
+
 def chargers():
     tp = pd.DataFrame(json.load(open(RAW / "chargers/cpo_tatapower.json")))
     tp = pd.DataFrame({
@@ -67,6 +82,7 @@ def chargers():
         points("charger", "BEE EV Yatra snapshot Dec 2024", bee),
         points("charger", "Open Charge Map", ocm),
         *ops,
+        ev_charge_india(),
         points("charger_pending", "Zeon locator", zeon),
         nat.assign(layer="charger", source="Rajya Sabha Q3929 via data.gov.in", level="national"),
     ]

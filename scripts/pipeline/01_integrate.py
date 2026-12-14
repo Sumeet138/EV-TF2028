@@ -7,7 +7,8 @@ Writes data/processed/chargers_clean.csv and districts_base.csv. Choices, in sho
   surviving polygon descended from it, by area), then fuzzy name (>= 0.8, against the parent's split descendants) inside the same state. Telangana (10 old
   districts) and Ladakh (Leh, Kargil) are carved out of Andhra Pradesh and Jammu and Kashmir by name.
 - Area apportioning is crude: it assumes people and light are spread evenly over the parent. Flagged 'apportioned'.
-- Chargers: points outside India dropped; same site = within 30 m, or within 100 m with similar names.
+- Chargers: points outside India dropped; same site = within 30 m, or within 100 m with similar names. A pair with an
+  EV Charge India station uses that dataset's own rule (75 m, or 150 m with similar names); two of its stations never merge.
 
 Run: uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy python scripts/pipeline/01_integrate.py
 """
@@ -135,6 +136,17 @@ if g.state.isna().any():  # last resort: nearest resolved centroid
     ok = g.state.notna()
     for i in g.index[~ok]:
         g.loc[i, ["state", "how"]] = [g.state[cc[ok].distance(cc[i]).idxmin()], "nearest"]
+# A name the Census has in one state can be a newer district in another (Balrampur: Uttar Pradesh in 2011, Chhattisgarh since 2012).
+# Where polygons share a name and got the same state, each takes the state most of its neighbours are in, among the states the
+# district lists know that name in.
+for pn_, idx in g.groupby("pn").groups.items():
+    if len(idx) < 2 or g.state[idx].nunique() > 1:
+        continue
+    for i in idx:
+        c = Counter(g.state[j] for j in nb.get(i, []) if g.state[j] in names.get(pn_, {}))
+        if c and c.most_common(1)[0][0] != g.state[i]:
+            print("same-name polygon moved:", g.pn[i], g.state[i], "->", c.most_common(1)[0][0])
+            g.loc[i, ["state", "how"]] = [c.most_common(1)[0][0], "neighbour"]
 assert set(g.state) == set(STATES), f"states missing: {set(STATES) - set(g.state)}"
 
 # ---------- crosswalk 2011 districts -> polygons ----------
@@ -211,7 +223,8 @@ unmatched_cen = cen[cen.polys.map(len) == 0]
 
 # ---------- chargers ----------
 ch = data[(data.layer == "charger") & (data.level == "point")].copy()
-SRC = {"Tata": "Tata Power", "Statiq": "Statiq", "BEE": "BEE", "Open Charge Map": "OCM", "Ola": "Operators", "ChargeMOD": "Operators", "Relux": "Operators"}  # source prefix -> label; anything else is OSM
+SRC = {"Tata": "Tata Power", "Statiq": "Statiq", "BEE": "BEE", "Open Charge Map": "OCM", "Ola": "Operators", "ChargeMOD": "Operators", "Relux": "Operators",
+       "EV Charge India": "EV Charge India"}  # source prefix -> label; anything else is OSM
 ch["src"] = ch.source.map(lambda s: next((v for k, v in SRC.items() if s.startswith(k)), "OSM"))
 ch["conn"] = ch.value.where(ch.src == "Tata Power")
 raw_n = len(ch)
@@ -227,9 +240,18 @@ STOP = set("charging station stations charger chargers ev point tata power stati
 ch["tok"] = ch.name.map(lambda n: frozenset(w for w in re.findall(r"[a-z0-9]+", str(n).lower()) if w not in STOP) if isinstance(n, str) else frozenset())
 
 
+ECI = "EV Charge India"  # already deduplicated by its makers (75 m, or 150 m with agreeing names), so it brings its own rule
+is_eci = (ch.src == ECI).to_numpy()
+
+
 def same_site(i, j, d):
-    if d <= 30:
+    if is_eci[i] and is_eci[j]:
+        return False  # two EV Charge India stations: its makers already kept them apart
+    near, far = (75, 150) if is_eci[i] or is_eci[j] else (30, 100)
+    if d <= near:
         return True
+    if d > far:
+        return False
     a, b = ch.tok[i], ch.tok[j]
     if not a or not b:
         return False  # no name evidence: only the 30 m rule applies
@@ -237,13 +259,13 @@ def same_site(i, j, d):
 
 
 xy = to_m(ch.lat, ch.lon)
-pairs = cKDTree(xy).query_pairs(100, output_type="ndarray")
+pairs = cKDTree(xy).query_pairs(150, output_type="ndarray")
 dist = np.hypot(*(xy[pairs[:, 0]] - xy[pairs[:, 1]]).T)
 keep = np.array([same_site(i, j, d) for (i, j), d in zip(pairs, dist)], dtype=bool)
 e = pairs[keep]
 _, ch["cl"] = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(ch),) * 2), directed=False)
-ch["pri"] = ch.src.map({"Tata Power": 0, "Statiq": 1, "BEE": 2, "OCM": 3, "Operators": 4, "OSM": 5})
-ch = ch.sort_values(["cl", "pri"])  # first row per cluster (Tata > Statiq > BEE > OCM > OSM) supplies name and coordinates
+ch["pri"] = ch.src.map({"Tata Power": 0, "Statiq": 1, "BEE": 2, "OCM": 3, "Operators": 4, ECI: 5, "OSM": 6})
+ch = ch.sort_values(["cl", "pri"])  # first row per cluster (Tata > Statiq > BEE > OCM > operators > EV Charge India > OSM) supplies name and coordinates
 grp = ch.groupby("cl")
 clean = pd.DataFrame({
     "name": grp.name.agg(lambda s: next((x for x in s if isinstance(x, str) and x.strip()), "")),

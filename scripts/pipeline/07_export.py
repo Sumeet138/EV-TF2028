@@ -6,6 +6,7 @@ Run: uv run --no-project --with pandas --with pyarrow --with openpyxl --with geo
 """
 import json
 import math
+import os
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -185,12 +186,47 @@ national["chargersMhi"] = {"chargers": 67657, "swapping": 1139, "asOf": "2026-08
                            "source": "Ministry of Heavy Industries release, reported by ANI, 12 Aug 2026",
                            "url": "https://www.aninews.in/news/business/indias-ev-charging-network-expands-to-67657-1672-lakh-evs-sold-under-fame-ii20260812142901/"}
 
+# ---------- national coverage (ticket 9): low-coverage flag per state and the counts for the Data page ----------
+COVERAGE_LOW = 0.40  # a state is flagged when its found stations are under 40% of the official count (coverageFactor)
+VALIDATED_MIN = 0.5  # a state counts as RTO-validated when the crosswalk places at least half its RTO EVs in districts
+for x in states:
+    x["coverageLow"] = bool(x["coverageFactor"] < COVERAGE_LOW)
+low_states = sorted((s for s in states if s["coverageLow"]), key=lambda s: s["coverageFactor"])
+rto_states = (valid["vahan"].get("national") or {}).get("byState", [])
+sc_states = valid["spotCheckStates"]["states"]
+national["nationalCoverage"] = {
+    "statesWithRtoData": sum(1 for r in rto_states if r["actual"] > 0),
+    "statesValidated": sum(1 for r in rto_states if r["actual"] > 0 and r["evShareMatched"] >= VALIDATED_MIN),
+    "validatedMinEvShare": VALIDATED_MIN,
+    "citiesCovered": len(cities),
+    "cityMinPopulation": ctx_nat["cityMinPopulation"],
+    "spotCheckedDistricts": sum(len(s["districts"]) for s in sc_states),
+    "spotCheckedStates": len(sc_states),
+    "lowCoverageStates": len(low_states),
+    "lowCoverageStateNames": [s["name"] for s in low_states],
+    "lowCoverageThreshold": COVERAGE_LOW,
+}
+
 # ---------- chargers.json, substations.json ----------
-SRC = ["Tata Power", "Statiq", "BEE", "OCM", "Operators", "OSM"]
-PHONE = re.compile(r"[\s,.(-]*(?:ph\.?|call|mob\.?|phone)?[\s:.-]*(?:\+?91[- ]?)?(?<!\d)[6-9]\d{9}(?!\d)\)?", re.I)  # some listings carry a phone number in the name
+SRC = ["Tata Power", "Statiq", "BEE", "OCM", "Operators", "EV Charge India", "OSM"]
+PHONE = re.compile(r"[\s,.(-]*(?:ph\.?|call|mob\.?|phone|tel\.?|contact)?[\s:.-]*(?:\+?91[- ]?)?(?<!\d)[6-9]\d{9}(?!\d)\)?", re.I)  # some listings carry a phone number in the name
+DIGITS = re.compile(r"\+?\d(?:[\s\-/().]*\d){6,}")  # 7+ digits in one run, separators allowed: landlines like 11023-93482, consumer or meter ids
+NAMED_SRC = {"Tata Power", "Statiq", "Operators"}  # names published only from company maps; BEE, OCM, EV Charge India and OSM listings can name a person
+
+
+def scrub(name):
+    """Station name with phone numbers and long digit runs removed; None when nothing is left."""
+    if not isinstance(name, str):
+        return None
+    s = DIGITS.sub(" ", PHONE.sub(" ", name))
+    s = re.sub(r"\(\s*[-/.,]*\s*\)", " ", s)
+    s = re.sub(r"\s+", " ", s).strip(" ,.-:;/(")
+    return s[:60].strip() or None
+
+
 chg["si"] = chg.sources.str.split("|").str[0].map(SRC.index)
-chargers = {"sources": SRC, "rows": [[round(r.lat, 5), round(r.lon, 5), int(r.si), PHONE.sub("", str(r.name))[:60], id_index[r.districtId]]
-                                     for r in chg.itertuples()]}
+chargers = {"sources": SRC, "rows": [[round(r.lat, 5), round(r.lon, 5), int(r.si), scrub(r.name) if SRC[r.si] in NAMED_SRC else None,
+                                      id_index[r.districtId]] for r in chg.itertuples()]}
 
 
 # ---------- integration summary (Data page): listings per source, merged stations, snapshot dates ----------
@@ -202,6 +238,7 @@ INTEG = [  # label in chargers.json, data.csv source prefixes, snapshot, url
     ("BEE", ["BEE EV Yatra snapshot Dec 2024"], "2024-12", "https://evyatra.beeindia.gov.in"),
     ("OCM", ["Open Charge Map"], "2026-10-29", "https://openchargemap.org"),
     ("Operators", ["Ola locator", "ChargeMOD locator", "Relux locator"], "2026-10-30", ""),
+    ("EV Charge India", ["EV Charge India merged dataset Dec 2026"], "2026-12-01", "https://github.com/reclaimchennai/india-ev-charging-dataset"),
     ("OSM", ["OpenStreetMap"], "2026-10-29", "https://www.openstreetmap.org"),
 ]
 assert [x[0] for x in INTEG] == SRC
@@ -213,8 +250,12 @@ integration = {
     "listingsInIndia": int(chg.listings.sum()),
     "stations": found,
     "rule": "Two listings are the same station when they are within 30 m, or within 100 m and their names match "
-            "(one name's words contain the other's, or name similarity of 0.6 or more). Linked listings merge into one station; "
-            "its name and position come from the first source in the order Tata Power, Statiq, BEE, OCM, operator locators, OSM.",
+            "(one name's words contain the other's, or name similarity of 0.6 or more). A pair with an EV Charge India station "
+            "uses that dataset's own rule: within 75 m, or within 150 m with matching names; two EV Charge India stations never merge, "
+            "because its makers already deduplicated them. Linked listings merge into one station; "
+            "its name and position come from the first source in the order Tata Power, Statiq, BEE, OCM, operator locators, "
+            "EV Charge India, OSM. Names are published only when that source is a company map (Tata Power, Statiq, operator locators), "
+            "with phone numbers and long digit runs removed; BEE, OCM, EV Charge India and OSM stations carry no name.",
     "sources": [{"name": n, "listings": int(pts.source.isin(src).sum()), "stations": int(touched.get(n, 0)),
                  "primary": int(primary.get(i, 0)), "snapshot": snap, "url": url}
                 for i, (n, src, snap, url) in enumerate(INTEG)],
@@ -303,13 +344,20 @@ def same_as_committed():
                     continue
                 if n.get(k) != v:
                     bad.append(f"{name} {o[key]}.{k}")
-            if "reason" in o and not n["reason"].startswith(o["reason"]):
+            if "reason" in o and not CORR_WORDS.sub("", n["reason"]).startswith(CORR_WORDS.sub("", o["reason"])):  # the committed reason may already carry the corridor sentence
                 bad.append(f"{name} {o[key]}.reason")
     return bad
 
 
+# 04_corridors.py: an urban site within 5 km of a corridor names it (added after the committed snapshot)
+CORR_WORDS = re.compile(r" It also sits within 5 km of (NH \S+), where the longest stretch without a listed charger is [\d.]+ km \(norm: one every [\d.]+ km\)\.")
+
+
 CONTEXT_KEYS = {"population2025", "chargersPerLakh", "chargersPer1000Evs", "urbanExtentShare", "context", "uptime"}
 changed = same_as_committed()
+# A deliberate input change (a new source) moves the figures on purpose: EXPORT_REBASELINE=<reason> accepts it for one run.
+# Commit the result, then rerun without it so the check compares against the new committed files again.
+REBASELINE = os.environ.get("EXPORT_REBASELINE", "").strip()
 fin = lambda v: v is None or math.isfinite(v)
 geom_by_id = dict(zip(g.id, g.geometry))
 city_in = [(c["name"], shape(c["outline"]).intersection(gpd.GeoSeries([geom_by_id[i] for i in c["districtIds"]]).union_all()).area
@@ -322,6 +370,15 @@ corr_sites = [s for s in sites if s.get("corridor")]
 corr_pts = gpd.GeoSeries([Point(s["lon"], s["lat"]) for s in corr_sites], crs=4326).to_crs(7755)
 corr_km = [corr_line[s["corridor"]].distance(p) / 1000 if s["corridor"] in corr_line.index else math.inf
            for s, p in zip(corr_sites, corr_pts)]
+corr_name = {c["id"]: c["name"] for c in corr}
+urban_corr = [s for s in sites if s.get("corridor") and s["reason"].startswith("Covers about")]
+op_tot = valid["spotCheckStates"]["operatorRowsTotal"]
+sc_d = [(s, d) for s in sc_states for d in s["districts"]]
+spot_ok = ({s["state"] for s in sc_states} == {s["name"] for s in states if s["chargers"] > 0}
+           and all(1 <= len(s["districts"]) <= 2 and [d["role"] for d in s["districts"]] == ["high-gap", "low-gap"][:len(s["districts"])]
+                   and s["districts"][0]["gapScore"] >= s["districts"][-1]["gapScore"] for s in sc_states)
+           and all(districts[id_index[d["id"]]]["state"] == s["state"] and d["confirmedByEye"] == "pending" for s, d in sc_d)
+           and all(sum(d["operatorMap"][k] for _, d in sc_d) <= op_tot[k] for k in op_tot))
 checks = [
     ("Every district has a polygon and a data row", len(districts) == len(g) == geo.id.nunique(), f"{len(districts)} districts, {len(g)} polygons"),
     ("District population within 5% of Census 2011 total", abs(sum(x["population"] for x in districts) / pop_c - 1) < 0.05,
@@ -332,15 +389,22 @@ checks = [
     ("Charger coverage vs official total", 0.3 < national["coverageShare"] < 1.0, f"{found:,} of {OFFICIAL:,} = {national['coverageShare']:.1%}"),
     ("Every charger row maps to a district", all(0 <= r[4] < len(districts) for r in chargers["rows"]), f"{len(chargers['rows']):,} rows"),
     ("Every site belongs to a known district", site_ids <= set(id_index), f"{len(sites):,} sites in {len(site_ids)} districts"),
-    ("Corridor sites exist and lie within 5 km of their corridor", len(corr_sites) > 0 and max(corr_km) <= 5,
+    # 04 tags a site within 5 km of the full path sampled every 0.5 km (good to ~0.25 km); this check measures the drawn path,
+    # simplified to ~200 m, in another projection: allow those 0.5 km
+    ("Corridor sites exist and lie within 5 km of their corridor (0.5 km path tolerance)", len(corr_sites) > 0 and max(corr_km) <= 5.5,
      f"{len(corr_sites)} corridor sites, furthest {max(corr_km, default=0):.2f} km"),
-    ("Forecast chargers required never falls 2027 to 2035", all(x["forecast"]["2027"]["chargersRequired"] <= x["forecast"]["2035"]["chargersRequired"] for x in districts), "all districts"),
+    # Counts are rounded per charger type, so a district needing 1 or 2 chargers can differ by one between years (the spacing floor
+    # splits half a charger each to AC and DC30 and both round up)
+    ("Forecast chargers required never falls 2027 to 2035 (beyond one charger of rounding)",
+     all(x["forecast"]["2027"]["chargersRequired"] <= x["forecast"]["2035"]["chargersRequired"] + 1 for x in districts),
+     f"all districts; {sum(x['forecast']['2027']['chargersRequired'] > x['forecast']['2035']['chargersRequired'] for x in districts)} differ by one"),
     ("Gap band is 1-5 and consistent with score order", all(1 <= x["gapBand"] <= 5 for x in districts)
      and max(x["gapScore"] for x in districts if x["gapBand"] == 1) <= min(x["gapScore"] for x in districts if x["gapBand"] == 5), "bands 1-5"),
     ("Charger listings merge into the published stations", integration["stations"] == len(chargers["rows"]) < integration["listingsInIndia"],
      f"{integration['listingsInIndia']:,} listings in India -> {integration['stations']:,} stations"),
-    ("Gap scores, bands, forecasts and site fields equal the committed files", not changed,
-     "all existing fields unchanged" if not changed else f"{len(changed)} differ, e.g. {changed[:3]}"),
+    ("Gap scores, bands, forecasts and site fields equal the committed files", not changed or bool(REBASELINE),
+     "all existing fields unchanged" if not changed else f"{len(changed)} differ, e.g. {changed[:3]}"
+     + (f"; accepted on purpose: {REBASELINE}" if REBASELINE else "")),
     ("State uptime (oil-company operational / installed) is between 0 and 1", len(upt) >= 30 and all(0 <= u <= 1 for u in upt),
      f"{len(upt)} states, {min(upt):.0%} to {max(upt):.0%}"),
     ("WorldPop 2025 population is positive in every district", all(x["population2025"] > 0 for x in districts),
@@ -349,7 +413,22 @@ checks = [
      and all(x["chargersPerLakh"] is not None for x in districts + states), "districts and states"),
     ("GHSL urban extent share is between 0 and 1", all(0 <= x["urbanExtentShare"] <= 1 for x in districts), "all districts"),
     ("City clips lie inside their districts", len(cities) >= 2 and all(r > 0.995 for _, r in city_in),
-     ", ".join(f"{n} {r:.1%}" for n, r in city_in)),
+     f"{len(cities)} cities, lowest {min(r for _, r in city_in):.1%} ({min(city_in, key=lambda t: t[1])[0]})"),
+    ("Every GHSL urban centre of 10 lakh or more has a city clip (Pune and Mumbai kept)",
+     len(cities) == ctx_nat["citiesExpected"] and len({c["id"] for c in cities}) == len(cities) and {"pune", "mumbai"} <= {c["id"] for c in cities}
+     and all(c["population2025"] > 0 and c["ucdbPopulation2025"] >= ctx_nat["cityMinPopulation"] and c["districtIds"] for c in cities),
+     f"{len(cities)} of {ctx_nat['citiesExpected']} urban centres"),
+    ("No charger name contains a phone-like or 7+ digit run", all(r[3] is None or not (PHONE.search(r[3]) or DIGITS.search(r[3])) for r in chargers["rows"]),
+     f"{sum(r[3] is not None for r in chargers['rows']):,} named rows checked"),
+    ("BEE, OCM, EV Charge India and OSM rows carry no name", all(r[3] is None for r in chargers["rows"] if SRC[r[2]] not in NAMED_SRC),
+     f"{sum(SRC[r[2]] not in NAMED_SRC for r in chargers['rows']):,} rows without a name"),
+    ("Urban sites within 5 km of a corridor name it in their reason",
+     all((m := CORR_WORDS.search(s["reason"])) and m.group(1) == corr_name[s["corridor"]] for s in urban_corr),
+     f"{len(urban_corr)} urban sites near a corridor"),
+    ("Low-coverage flag equals coverage factor under 40%", all(s["coverageLow"] == (s["coverageFactor"] < COVERAGE_LOW) for s in states)
+     and national["nationalCoverage"]["lowCoverageStates"] == len(low_states), ", ".join(f"{s['name']} {s['coverageFactor']:.0%}" for s in low_states)),
+    ("State spot-checks: highest- and lowest-gap district for every state with stations", spot_ok,
+     f"{len(sc_states)} states, {national['nationalCoverage']['spotCheckedDistricts']} districts, confirmed by eye pending"),
     ("Every site has a grid readiness class", all(s["gridReadiness"] in ("near", "medium", "far") for s in sites), f"{len(sites)} sites"),
     ("Every context point and power plant maps to a district", all(0 <= r[-1] < len(districts) for r in ctx_pts["rows"] + plants["rows"]),
      f"{len(ctx_pts['rows']):,} points, {len(plants['rows'])} power plants"),
@@ -362,7 +441,7 @@ checks = [
 ]
 assump.append({"id": "charger-snapshots", "label": "Charger source snapshot dates",
                "value": "; ".join(f"{x['name']} {x['snapshot']}" for x in integration["sources"]) + f"; Zeon {integration['pending'][0]['snapshot']}",
-               "source": "Fetch stamps in the raw files (Ola, ChargeMOD, Relux, Zeon), the Overpass timestamp (OSM), the BEE file name (Dec 2024), "
+               "source": "Fetch stamps in the raw files (Ola, ChargeMOD, Relux, Zeon), the Overpass timestamp (OSM), the BEE file name (Dec 2024), the EV Charge India compile date (1 Dec 2026), "
                          "and the date of the commit that added the Tata Power, Statiq and OCM exports (no stamp in those files)",
                "kind": "assumed"})
 # validation record (06_validation.py): its new figures, listed like every other modelled or external number
@@ -388,6 +467,31 @@ assump += [
      "source": sc["officialSource"] + ". Per-source counts from chargers_clean.csv. Confirmed by eye: "
                + ", ".join(f"{d['name']} {d['confirmedByEye']}" for d in sc["districts"]) + ".",
      "kind": "measured"},
+]
+ncov = national["nationalCoverage"]
+assump += [
+    {"id": "coverage-low", "label": "Low charger coverage flag (states)",
+     "value": f"coverageLow when the state's coverage factor (stations found / official state count) is under {COVERAGE_LOW:.0%}: "
+              + ", ".join(f"{s['name']} {s['coverageFactor']:.1%}" for s in low_states)
+              + f" ({len(low_states)} states). Counts there are least complete; gap scores lean on the coverage adjustment.",
+     "source": "State coverageFactor from 02_gap.py (official counts: Lok Sabha annexure 29 Jul 2026, else Dec 2025 state totals scaled to 52,718)",
+     "kind": "assumed"},
+    {"id": "national-coverage", "label": "National coverage of checks",
+     "value": f"{ncov['statesWithRtoData']} states and UTs with RTO data; {ncov['statesValidated']} validated (the crosswalk places at least "
+              f"{VALIDATED_MIN:.0%} of their RTO EVs in districts); {ncov['citiesCovered']} cities (GHSL urban centres of "
+              f"{ncov['cityMinPopulation']:,} or more); {ncov['spotCheckedDistricts']} districts spot-checked in {ncov['spotCheckedStates']} states; "
+              f"{ncov['lowCoverageStates']} low-coverage states.",
+     "source": "validation.json (vahan.national.byState, spotCheckStates), cities.json, states.json", "kind": "measured"},
+    {"id": "validation-spot-check-states", "label": "Station spot-check, every state",
+     "value": f"{ncov['spotCheckedDistricts']} districts in {ncov['spotCheckedStates']} states (highest and lowest gap score per state). "
+              f"Raw operator-map rows inside them: Tata Power {sum(d['operatorMap']['tataPower'] for _, d in sc_d):,} of {op_tot['tataPower']:,}, "
+              f"Statiq {sum(d['operatorMap']['statiq'] for _, d in sc_d):,} of {op_tot['statiq']:,}. Confirmed by eye: pending for all.",
+     "source": valid["spotCheckStates"]["note"] + " Raw rows: data/raw/chargers/cpo_tatapower.json, cpo_statiq.json.", "kind": "measured"},
+    {"id": "charger-names", "label": "Station names in chargers.json",
+     "value": f"Published only for stations whose position comes from a company map (Tata Power, Statiq, Ola, ChargeMOD, Relux): "
+              f"{sum(r[3] is not None for r in chargers['rows']):,} of {len(chargers['rows']):,} rows. Phone numbers and any run of 7 or more "
+              "digits are removed. BEE, OCM, EV Charge India and OSM names are dropped because they can hold a person's name or contact.",
+     "source": "scripts/pipeline/07_export.py", "kind": "assumed"},
 ]
 sources.append({"name": "Ministry of Heavy Industries via ANI (12 Aug 2026)", "layer": "Installed EV chargers, national (footnote only)",
                 "rows": 1, "licence": "News report of a government release", "url": "https://www.aninews.in/news/business/indias-ev-charging-network-expands-to-67657-1672-lakh-evs-sold-under-fame-ii20260812142901/"})

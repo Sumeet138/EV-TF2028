@@ -7,6 +7,8 @@ Four checks, none of which changes a modelled figure:
   with rto_district_crosswalk.csv, against modelled district EVs. Status "pending" while the file is absent.
 - spot-check: merged stations for Pune, Nagpur and Amravati by source, against the official Maharashtra total.
 - crosswalk note: match share of RTOs and RTO EVs, by method, and the matches worth a second look.
+- state spot-checks (spotCheckStates): for every state with stations, its highest- and lowest-gap district against the
+  official state count and the raw Tata Power and Statiq map rows.
 
 Run: uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy python scripts/pipeline/06_validation.py
 """
@@ -118,7 +120,9 @@ def failure_modes(mh, unmatched):
     """Plain-language failure modes; each Maharashtra example is stated only while the crosswalk still shows it."""
     row = mh.set_index("rto")
     top = ", ".join(f"{r.rtoName} ({r.rto})" for r in unmatched[unmatched.rto != "MH16"].head(5).itertuples())  # MH16: own line below
-    out = [f"RTOs named after a town or a city zone, not a district, match nothing. Largest unmatched in {STATE}: {top}."]
+    out = ([f"RTOs named after a town or a city zone, not a district, and absent from the gazetteer stay unplaced. Largest unplaced in {STATE}: {top}."]
+           if top else [f"Every {STATE} RTO is placed. An RTO named for a town is placed by its office town (GeoNames) or by hand, and an office town is "
+                        "not a jurisdiction: Vashi (MH43) and Borivali (MH47) fall in Mumbai Suburban, though Vashi serves Navi Mumbai in Thane."])
     if "MH16" in row.index and pd.isna(row.loc["MH16", "districtId"]):
         out.append("A renamed town needs an alias whose spelling matches the 2021 boundary file: MH16 'Ahilyanagar' is aliased to "
                    "'Ahmednagar', but the boundary file spells 'Ahmadnagar', so its EVs go unmatched.")
@@ -126,7 +130,10 @@ def failure_modes(mh, unmatched):
         out.append(f"Fuzzy name similarity can pick the wrong district: MH41 Malegaon (Nashik district) is matched to Jalgaon at "
                    f"similarity {row.loc['MH41', 'score']:.2f}.")
     out += ["One RTO can serve parts of two districts, and districts carved out after 2011 share the parent's RTO, so a match is never a boundary.",
-            "Unmatched EVs follow the household, power and night-light proxy instead, so districts with town-named RTOs lean on the proxy."]
+            "A district with no RTO office takes its household, power and night-light proxy share, because its vehicles are registered at an RTO elsewhere.",
+            "The RTO check uses this same placement as the model, so it tests the split and the two VAHAN sources against each other, not the "
+            "placement. The placement is checked on RTOs that carry a district's name: a whole-name office-town match agrees with the district "
+            "98.9% of the time, a part-name match 85%."]
     return out
 
 
@@ -139,7 +146,7 @@ def crosswalk_note(data, xw):
     by_method = [{"method": m, "rtos": int(len(g)), "evShare": round(float(g.evs.sum() / tot), 4)}
                  for m, g in x.groupby("method")]
     mh = x[x.state == STATE]
-    weak = mh[mh.hit & ((mh.method == "fuzzy") | ((mh.method == "contains") & (mh.score < 0.9)))]
+    weak = mh[mh.hit & ((mh.method == "fuzzy") | mh.method.isin(["office-part", "office-small"]) | ((mh.method == "contains") & (mh.score < 0.9)))]
     unmatched = mh[~mh.hit].sort_values("evs", ascending=False)
     return {
         "rtos": int(len(x)), "matched": int(x.hit.sum()),
@@ -181,6 +188,12 @@ def national_check(df, xw, modelled_all, dstate):
     df["code"] = (m[0] + m[1].astype("Int64").astype(str)).where(m[0].notna())
     df["prefix"] = m[0]
     cw = {r: d for r, d in zip(xw.rto, xw.districtId) if isinstance(d, str)}
+    # RTOs only the Parivahan export lists (opened after the India Data Portal file): placed by office town, same file 02_gap.py uses
+    off = RAW / "rto" / "rto_office_locations.csv"
+    if off.exists():
+        o = pd.read_csv(off).dropna(subset=["districtId"])
+        o = o[o.method.isin(["full", "spelling", "part", "small-unique"]) & ~o.rto.isin(set(xw.rto))]
+        cw.update(zip(o.rto, o.districtId))
     pref_state = xw.assign(p=xw.rto.str[:2]).groupby("p").state.agg(lambda s: s.mode().iat[0]).to_dict()
     df["districtId"] = df.code.map(cw)
     df["state"] = df.prefix.map(pref_state)
@@ -284,6 +297,70 @@ def spot_check(data, base, gap):
                      "'Confirmed by eye' is set by a team member after comparing one district with the operator maps.")}
 
 
+def operator_rows(base):
+    """Raw Tata Power and Statiq map rows (as scraped, before dedupe) per district, by polygon."""
+    import geopandas as gpd
+    from common import GEOJSON
+    g = gpd.read_file(GEOJSON).to_crs(4326)
+    assert len(g) == len(base) and (g.shapeName.values == base.name.values).all()
+    g["id"] = base.id.values
+    tp = json.loads((RAW / "chargers" / "cpo_tatapower.json").read_text(encoding="utf-8"))
+    sq = json.loads((RAW / "chargers" / "cpo_statiq.json").read_text(encoding="utf-8"))
+    pts = pd.DataFrame([{"op": "tataPower", "lat": r.get("coordinates", {}).get("latitude"), "lon": r.get("coordinates", {}).get("longitude")} for r in tp]
+                       + [{"op": "statiq", "lat": r.get("latitude"), "lon": r.get("longitude")} for r in sq])
+    pts["lat"], pts["lon"] = pd.to_numeric(pts.lat, errors="coerce"), pd.to_numeric(pts.lon, errors="coerce")
+    pts = pts.dropna(subset=["lat", "lon"])
+    j = gpd.sjoin(gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.lon, pts.lat), crs=4326), g[["id", "geometry"]],
+                  how="inner", predicate="within")
+    j = j[~j.index.duplicated()]
+    return j.groupby(["id", "op"]).size().unstack(fill_value=0), {"tataPower": len(tp), "statiq": len(sq)}
+
+
+def spot_check_states(base, gap):
+    """Every state with stations: its highest- and lowest-gap scored district, found stations against the official state
+    count, and raw rows from the scraped Tata Power and Statiq maps. Same method as the Maharashtra check."""
+    ch = pd.read_csv(OUT / "chargers_clean.csv")
+    st = pd.read_csv(OUT / "states.csv").set_index("name")
+    off = pd.read_csv(RAW / "chargers" / "official_statewise_counts.csv")
+    off = off[off.state != "Total"].assign(name=lambda x: x.state.map(lambda s: canon_state(s) or canon_state(s + " Islands"))).set_index("name")
+    ops, op_total = operator_rows(base)
+    d = base[["id", "name", "state"]].merge(gap[["id", "gapScore", "gapBand", "chargersAdjusted"]], on="id")
+    d = d[d.gapScore.notna()]
+    out = []
+    for s, grp in d.groupby("state"):
+        n_st = int((ch.state == s).sum())
+        o = off.loc[s]
+        official, metric, as_of = ((int(o.bhel_2026_07_29), "bhel_2026_07_29", "2026-07-29") if pd.notna(o.bhel_2026_07_29)
+                                   else (int(o.total_2025_12_16), "total_2025_12_16", "2025-12-16"))
+        if n_st == 0 or official == 0:
+            continue
+        hi, lo = grp.loc[grp.gapScore.idxmax()], grp.loc[grp.gapScore.idxmin()]
+        rows = []
+        for role, r in [("high-gap", hi), ("low-gap", lo)]:
+            if rows and rows[0]["id"] == r.id:  # one scored district: listed once
+                continue
+            c = ch[ch.districtId == r.id]
+            src = c.sources.str.split("|").explode().value_counts()
+            rows.append({"id": r.id, "name": r["name"], "role": role, "gapScore": float(r.gapScore), "gapBand": int(r.gapBand),
+                         "stations": int(len(c)), "listings": int(c.listings.sum()),
+                         "bySource": {k: int(v) for k, v in src.items()}, "multiSource": int(c.sources.str.contains(r"\|").sum()),
+                         "shareOfState": round(len(c) / n_st, 4), "shareOfOfficial": round(len(c) / official, 4),
+                         "adjusted": round(float(r.chargersAdjusted), 1),
+                         "operatorMap": {k: int(ops.loc[r.id, k]) if r.id in ops.index and k in ops.columns else 0 for k in ("tataPower", "statiq")},
+                         "confirmedByEye": "pending"})
+        out.append({"state": s, "official": official, "officialMetric": metric, "officialAsOf": as_of, "stateStations": n_st,
+                    "stateCoverage": round(n_st / official, 4), "coverageFactor": float(st.loc[s, "coverageFactor"]), "districts": rows})
+    return {
+        "states": out,
+        "operatorRowsTotal": op_total,
+        "note": ("For every state with found stations: the scored district with the highest and the lowest gap score. Stations = merged "
+                 "stations in our inventory; shareOfOfficial = district stations / the official state count (the official figure exists "
+                 "only per state); operatorMap = raw rows from the scraped Tata Power and Statiq maps (before dedupe) inside the district "
+                 "polygon. Official count = the 29 Jul 2026 Lok Sabha annexure where it lists the state, else the 16 Dec 2025 state "
+                 "total; coverageFactor is the model's scaled figure from 02_gap.py. 'Confirmed by eye' is pending for every row."),
+    }
+
+
 def main():
     data = pd.read_csv(DATA_CSV, low_memory=False)
     xw = pd.read_csv(OUT / "rto_district_crosswalk.csv")
@@ -302,6 +379,7 @@ def main():
                              dict(zip(gap.id, gap.evs)), dict(zip(base.id, base.state))),
         "spotCheck": spot_check(data, base, gap),
         "crosswalk": crosswalk_note(data, xw),
+        "spotCheckStates": spot_check_states(base, gap),
     }
     (OUT / "validation.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     bt = out["backtest"]
@@ -314,6 +392,9 @@ def main():
         print("national", {k: n[k] for k in ("rtos", "rtosMatched", "evShareMatched", "actual", "modelled", "errorPct", "districtsCompared", "wapePct", "medianAbsErrorPct", "unplacedPrefixes")})
     print("crosswalk EV share", out["crosswalk"]["evShareMatched"])
     print("spot", [(d["name"], d["stations"], d["bySource"]) for d in out["spotCheck"]["districts"]], out["spotCheck"]["stateStations"], "/", out["spotCheck"]["official"])
+    ss = out["spotCheckStates"]["states"]
+    print("spot states", len(ss), "districts", sum(len(s["districts"]) for s in ss),
+          [(s["state"], [(d["name"], d["stations"], d["operatorMap"]) for d in s["districts"]]) for s in ss[:3]])
 
 
 if __name__ == "__main__":

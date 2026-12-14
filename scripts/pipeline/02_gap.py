@@ -10,7 +10,7 @@ import pandas as pd
 import shapely
 from scipy.spatial import cKDTree
 
-from common import AREA_CRS, DATA_CSV, GEOJSON, OUT, canon_state, norm
+from common import AREA_CRS, DATA_CSV, GEOJSON, OUT, RAW, canon_state, norm
 
 OFFICIAL, OFFICIAL_ASOF = 52718, "2026-07-21"  # Lok Sabha Q.453, BHEL portal (reports/India EV charger data and assumptions.md)
 COV_FLOOR = 0.1  # never divide found chargers by less than 0.1: a state with a handful of found stations must not be scaled up 50x
@@ -46,7 +46,7 @@ RTO_WORDS = re.compile(r"\b(RTO|ARTO|DTO|SRTO|RTA|RLA|SDM|UO|UNIT|OFFICE|MVI|JTO
 # RTO names that are zones, renamed towns or old spellings of a 2021 district; applied first, only when the target exists in the state
 ALIAS = {"BENGALURU": "BANGALORE", "ELECTRONICCITY": "BANGALORE", "KRISHNARAJAPURAM": "BANGALORE", "YALAHANKA": "BANGALORE", "PIMPRICHINCHWAD": "PUNE",
          "NOIDA": "GAUTAMBUDDHANAGAR", "BHUBANESWAR": "KHORDHA", "KATAKA": "CUTTACK", "SAMBHAJINAGAR": "AURANGABAD", "AHILYANAGAR": "AHMEDNAGAR",
-         "RAIBAREILLY": "RAEBARELI", "TRIVANDRUM": "THIRUVANANTHAPURAM", "BELAGAVI": "BELGAUM"}
+         "RAIBAREILLY": "RAEBARELI", "TRIVANDRUM": "THIRUVANANTHAPURAM", "BELAGAVI": "BELGAUM", "SINGROLI": "SINGRAULI"}
 
 
 def match_rto(name, cands):
@@ -65,8 +65,44 @@ def match_rto(name, cands):
     return (i, "fuzzy", round(sc, 2)) if sc >= 0.8 else (None, "none", round(sc, 2))
 
 
+# Office locations (scripts/build_rto_offices.py): the RTO's office town found in the GeoNames gazetteer inside its state, and the
+# district polygon holding it. Checked on the RTOs that carry a district's name: a whole-name town match agrees with the district
+# 98.9% of the time, a part-name match 85%, a place under 5,000 people about half the time (used only when its name is unique).
+OFFICE_FILE = RAW / "rto" / "rto_office_locations.csv"
+office = pd.read_csv(OFFICE_FILE).dropna(subset=["districtId"]).set_index("rto") if OFFICE_FILE.exists() else pd.DataFrame(columns=["districtId", "method", "state"])
+OFFICE_METHOD = {"full": "office-full", "spelling": "office-spelling", "part": "office-part", "small-unique": "office-small"}
+dist_state = dict(zip(base.id, base.state))
+# Placed by hand: larger RTOs the gazetteer cannot place (a locality, an initialism, a spelling too far off). One row per RTO, with the reason.
+MANUAL_FILE = RAW / "rto" / "rto_manual_placements.csv"
+manual = {}
+if MANUAL_FILE.exists():
+    for r in pd.read_csv(MANUAL_FILE).itertuples():
+        hit = base[(base.state == r.state) & (base.name.map(norm) == norm(r.district))]
+        assert len(hit) == 1, f"rto_manual_placements.csv: {r.rto} names '{r.district}', which is not one district of {r.state}"
+        manual[r.rto] = hit.id.iat[0]
+
+
+def place_rto(r, cands):
+    """Most trusted first: district name (exact, alias), office town (full, spelling), district name inside the RTO name,
+    office town (part of the name, small unique place), fuzzy district name."""
+    if r.rto in manual:
+        return manual[r.rto], "manual", 1.0
+    did, method, score = match_rto(r.rtoName, cands)
+    if method in ("exact", "alias"):
+        return did, method, score
+    o = office.loc[r.rto] if r.rto in office.index else None
+    om = OFFICE_METHOD.get(o.method) if o is not None and dist_state.get(o.districtId) == r.st else None
+    if om in ("office-full", "office-spelling"):
+        return o.districtId, om, 1.0
+    if method == "contains":
+        return did, method, score
+    if om:
+        return o.districtId, om, 1.0
+    return did, method, score
+
+
 by_state = {st: {norm(n): i for n, i in zip(d.name, d.id)} for st, d in base.groupby("state")}
-xw = [match_rto(r.rtoName, by_state.get(r.st, {})) for r in rto.itertuples()]
+xw = [place_rto(r, by_state.get(r.st, {})) for r in rto.itertuples()]
 rto["districtId"], rto["method"], rto["score"] = zip(*xw)
 rto[["rto", "st", "districtId", "method", "score"]].rename(columns={"rto": "rto", "st": "state"}).to_csv(OUT / "rto_district_crosswalk.csv", index=False)
 rto["hit"] = rto.districtId.notna()
@@ -98,8 +134,12 @@ for st, idx in b.groupby("state").groups.items():
     ww = b.loc[idx, "w"].values
     ww = ww / ww.sum()
     rw, m = b.loc[idx, "rw"].values, rto_share.get(st, 0.0)
-    if rw.sum() > 0:  # matched share of EVs follows RTO registrations, the unmatched rest follows the proxy
-        ww = m * rw / rw.sum() + (1 - m) * ww
+    if rw.sum() > 0:
+        # A district with no placed RTO keeps its proxy share: its vehicles are registered at an RTO in another district, and with
+        # nearly every RTO placed the unmatched rest alone would leave it almost none. The districts with an RTO split what is left:
+        # the matched share m by RTO registrations, the unmatched rest by the proxy.
+        has = rw > 0
+        ww = np.where(has, (1 - ww[~has].sum()) * (m * rw / rw.sum() + (1 - m) * ww / ww[has].sum()), ww)
     b.loc[idx, "evs"] = lrm(ww, ev.loc[st, "cumulative"])
     for y in YEARS:
         a = lrm(ww, ev.loc[st, y] if y in ev.columns else 0)
@@ -207,10 +247,10 @@ S[["name", "evs", "evsByYear", "evShare2025", "chargers", "chargersAdjusted", "e
 A = lambda id, label, value, source, kind: {"id": id, "label": label, "value": value, "source": source, "kind": kind}
 assumptions = [
     A("vahan-ev", "State EV registrations", "ELECTRIC(BOV) + PURE EV, cumulative and by year", "VAHAN4 dashboard rows in data/data.csv", "measured"),
-    A("ev-alloc", "District EV counts", "State VAHAN total split in two parts. Share m = matched RTO EVs / all RTO EVs in the state (2022-2026) follows each district's matched RTO registrations; the rest (1 - m) follows 0.4 x (2W + car households) + 0.3 x power-parity households + 0.3 x VIIRS nightlights. Districts with no matched RTO get evsSource 'proxy'; state sums equal VAHAN exactly",
+    A("ev-alloc", "District EV counts", "Proxy weight = 0.4 x (2W + car households) + 0.3 x power-parity households + 0.3 x VIIRS nightlights, as a share of the state. A district with no placed RTO takes its proxy share of the state VAHAN total (evsSource 'proxy'): its vehicles are registered at an RTO elsewhere. The districts with an RTO split the rest: share m = placed RTO EVs / all RTO EVs in the state (2022-2026) follows each district's RTO registrations, and (1 - m) follows the proxy. State sums equal VAHAN exactly",
       "India Data Portal VAHAN by RTO (data/raw/vahan_rto/fuel.csv, HR207 dealer total excluded); proxy shares from Census 2011 and VIIRS 2024", "modelled"),
-    A("rto-crosswalk", "RTO to district match", f"{len(rto)} RTOs matched to 2021 districts by normalised name inside the state (exact, then containment, then fuzzy >= 0.8); {rto.hit.mean() * 100:.0f}% of RTOs and {rto.evs[rto.hit].sum() / rto.evs.sum() * 100:.0f}% of RTO EVs matched. Written to rto_district_crosswalk.csv",
-      "Name matching only; no official RTO-to-district list was used", "assumed"),
+    A("rto-crosswalk", "RTO to district match", f"{len(rto)} RTOs placed in 2021 districts, most trusted method first: the RTO carries a district's name (exact or a listed alias); its office town is found in the GeoNames gazetteer inside the state and lies in that district's polygon (whole name, then a spelling variant); a district name sits inside the RTO name; part of the RTO name is a town of 5,000+ people; a smaller place whose name is unique in the state; fuzzy district name >= 0.8. {len(manual)} larger RTOs the gazetteer cannot place are set by hand (rto_manual_placements.csv, with the reason for each); statewide units such as Delhi's taxi and auto units stay unplaced. {rto.hit.mean() * 100:.1f}% of RTOs and {rto.evs[rto.hit].sum() / rto.evs.sum() * 100:.1f}% of RTO EVs placed ({', '.join(f'{m} {n}' for m, n in rto.method.value_counts().items())}). On RTOs named for a district, a whole-name office match agrees with the district 98.9% of the time and a part-name match 85%. Written to rto_district_crosswalk.csv",
+      "data/raw/rto/rto_office_locations.csv (scripts/build_rto_offices.py; GeoNames IN, CC BY 4.0). No official RTO-to-district list was used; an office town is not a jurisdiction boundary", "assumed"),
     A("rto-jurisdiction", "RTO jurisdiction is not a district boundary", "An RTO can cover part of a district or several districts, and metro RTOs (Delhi, Mumbai, Bengaluru, Chennai) are often named for zones, not districts. Where several RTOs match one district their EVs add; a district with an unmatched sibling RTO is under-counted and the proxy only partly corrects it",
       "RTO series start in 2022, so shares reflect recent registrations, not the earlier stock", "assumed"),
     A("registration-vs-charging", "Registration place is not charging place", "A vehicle is counted where it is registered (often a dealer or fleet owner's city), not where it charges or runs. District EVs therefore show registration, not charging demand",

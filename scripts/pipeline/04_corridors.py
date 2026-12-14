@@ -1,14 +1,19 @@
 """Corridors (measured NH geometry, MORTH/GatiShakti June 2022) and recommended charger sites. Writes corridors.json, sites.json, assumptions_corridors.json."""
 import json
+import os
 import re
 import sys
 import time
 import warnings
+from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-from scipy.sparse import csr_matrix
+import rasterio
+from rasterio.features import rasterize
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import csr_matrix, hstack, identity
 from scipy.sparse.csgraph import connected_components, dijkstra, minimum_spanning_tree
 from shapely.geometry import LineString
 from shapely.ops import linemerge
@@ -210,48 +215,144 @@ def ctype(kind, ev_cov):
 
 
 CONN = {"ac": 4, "dc30": 2, "dc60": 4, "dc120": 4}
-sites = []
-worst = gap.sort_values("gapScore", ascending=False).head(60)
-geoms = g.set_index("id").geometry
-for _, row in worst.iterrows():
-    did, ev = row["id"], float(row.evs)
-    poly = geoms[did]
-    # demand: EVs spread over sampled points, concentrated near the centroid (urban-core assumption)
-    cx, cy = dist.loc[did, ["lon", "lat"]]
-    s = 0.25 * np.sqrt(dist.loc[did, "areaKm2"]) / 111
-    raw = np.c_[rng.normal(cx, s, 600), rng.normal(cy, s, 600)]
-    ok = gpd.GeoSeries(gpd.points_from_xy(raw[:, 0], raw[:, 1]), crs=4326).within(poly).to_numpy()
-    D = raw[ok][:300]
-    if len(D) < 20:
-        continue
-    dm = to_m(D[:, 1], D[:, 0])
-    w = np.full(len(D), ev / len(D))
-    w[ch_tree.query(dm)[0] <= RADIUS_KM * 1000] = 0  # already served by an existing charger
-    cd = cand[cand.did == did]
-    if len(cd) < 3:  # no grid/toll candidates: fall back to demand points themselves
-        cd = pd.DataFrame({"lat": D[:40, 1], "lon": D[:40, 0], "kind": "demand"})
-    cm = to_m(cd.lat, cd.lon)
-    cover = cKDTree(dm).query_ball_point(cm, RADIUS_KM * 1000)
-    used = set()
-    for rank in range(1, 5):
-        gains = [(-1 if i in used else w[idx].sum()) for i, idx in enumerate(cover)]
-        i = int(np.argmax(gains))
-        if gains[i] <= 0.5:
+corr_by_id = {c["id"]: c for c in corridors}
+
+
+def corridor_words(cid):
+    """Sentence appended to an urban site that also lies within 5 km of a corridor."""
+    c = corr_by_id[cid]
+    return (f" It also sits within 5 km of {c['name']}, where the longest stretch without a listed charger is "
+            f"{c['maxGapKm']:g} km (norm: one every {HWY_KM:g} km).")
+
+
+# ---------- urban sites: Maximal Covering Location Problem (Church and ReVelle, 1974), solved exactly ----------
+# Demand: the district's EVs spread over WorldPop 2025 1 km cells by population; a cell within the radius of a listed charger is served.
+# Candidates: substations, toll plazas, fuel stations and industrial areas inside the district.
+# Choose at most p candidates so that the EVs within the radius of a chosen site are as many as possible.
+# p scales with the district's need: one site per SITE_PER chargers to add by 2030 (base forecast), between SITES_MIN and SITES_MAX.
+# These are the first sites to build, not the whole need; the cap keeps one district from crowding the map.
+SITES_MIN, SITES_MAX, SITE_PER = 4, 12, 500
+SITE_BANDS = (3, 4, 5)  # Stretched, Severe and Critical districts
+fc = pd.read_csv(OUT / "districts_forecast.csv")
+to_add_2030 = {i: json.loads(f)["2030"]["chargersToAdd"] for i, f in zip(fc.id, fc.forecast)}
+
+
+def site_budget(did):
+    return int(np.clip(np.ceil(to_add_2030.get(did, 0) / SITE_PER), SITES_MIN, SITES_MAX))
+
+
+# Equal coverage is settled in favour of grid access, then road access: a tie-break far smaller than one EV
+PREF = {"substation": 4, "toll": 3, "fuel": 2, "industrial": 1, "demand": 0}
+WORLDPOP = Path(os.environ.get("RAW_DIR") or RAW) / "worldpop" / "ind_pop_2025_CN_1km_R2025A_UA_v1.tif"
+if not WORLDPOP.exists():
+    raise FileNotFoundError(f"missing {WORLDPOP}; download it per data/README.md or set RAW_DIR")
+with rasterio.open(WORLDPOP) as wp:
+    arr = wp.read(1).astype("float64")
+    arr[(arr == wp.nodata) | ~np.isfinite(arr)] = 0
+    lab = rasterize(((geom, i + 1) for i, geom in enumerate(g.geometry)), out_shape=arr.shape, transform=wp.transform, fill=0, dtype="int32")
+    rr, cc = np.nonzero((lab > 0) & (arr > 0))
+    tr = wp.transform
+cells = pd.DataFrame({"di": lab[rr, cc] - 1, "lon": tr.c + (cc + 0.5) * tr.a, "lat": tr.f + (rr + 0.5) * tr.e, "pop": arr[rr, cc]})
+cells["served"] = ch_tree.query(to_m(cells.lat, cells.lon))[0] <= RADIUS_KM * 1000
+cell_groups = cells.groupby("di").indices
+del arr, lab
+
+ind = pd.read_csv(ROOT / "data" / "data.csv", usecols=["metric", "lat", "lon"], low_memory=False)
+ind = ind[ind.metric == "industrial_area"].dropna(subset=["lat", "lon"])
+cand = pd.concat([cand, fuel[["lat", "lon"]].assign(kind="fuel", did=district_of(fuel.lat, fuel.lon)),
+                  ind[["lat", "lon"]].assign(kind="industrial", did=district_of(ind.lat, ind.lon))], ignore_index=True).dropna(subset=["did"])
+cand["pref"] = cand.kind.map(PREF)
+
+
+def mclp(A, w, pref, p):
+    """A: demand x candidate cover matrix (0/1), w: demand weights. Returns chosen candidate indices, optimal (HiGHS)."""
+    n, m = A.shape
+    c = np.r_[-(pref * 1e-4), -w]  # x_j (candidate chosen), y_i (demand covered); milp minimises
+    cons = [LinearConstraint(hstack([-A, identity(n, format="csr")], format="csr"), -np.inf, 0),  # y_i <= sum of chosen sites covering i
+            LinearConstraint(hstack([csr_matrix(np.ones((1, m))), csr_matrix((1, n))], format="csr"), 0, p)]
+    r = milp(c, constraints=cons, integrality=np.r_[np.ones(m), np.zeros(n)], bounds=Bounds(0, 1))
+    assert r.status == 0, r.message
+    return np.flatnonzero(r.x[:m] > 0.5)
+
+
+def greedy(A, w, p):
+    """The earlier method, kept as the comparison: best site, remove what it covers, repeat."""
+    left, total = w.copy(), 0.0
+    for _ in range(p):
+        gain = A.T @ left
+        j = int(np.argmax(gain))
+        if gain[j] <= 0:
             break
-        used.add(i)
-        c = cd.iloc[i]
-        cov = float(gains[i])
-        w[cover[i]] = 0
-        cid = on_corridor(c.lat, c.lon)
-        kind = c.kind
+        total += gain[j]
+        left[A[:, j].toarray().ravel() > 0] = 0
+    return total
+
+
+sites = []
+geoms = g.set_index("id").geometry
+gidx = {d: i for i, d in enumerate(g.id)}
+cov_opt = cov_greedy = uncovered = 0.0
+n_solved = max_vars = 0
+t_solve = time.time()
+for _, row in gap[gap.gapBand.isin(SITE_BANDS)].sort_values("gapScore", ascending=False).iterrows():
+    did, ev = row["id"], float(row.evs)
+    ci = cell_groups.get(gidx[did])
+    if ci is None or ev <= 0:
+        continue
+    c = cells.iloc[ci]
+    w = ev * c["pop"].to_numpy() / c["pop"].sum()
+    w[c.served.to_numpy()] = 0  # already served by an existing charger
+    uncovered += w.sum()
+    dm = to_m(c.lat, c.lon)
+    cd = cand[cand.did == did].reset_index(drop=True)
+    if len(cd) < 3:  # no candidates: fall back to the cells with the most unserved EVs
+        top = np.argsort(-w)[:40]
+        cd = pd.DataFrame({"lat": c.lat.to_numpy()[top], "lon": c.lon.to_numpy()[top], "kind": "demand", "pref": 0})
+    cover = cKDTree(dm).query_ball_point(to_m(cd.lat, cd.lon), RADIUS_KM * 1000)
+    rows_ = np.concatenate([np.asarray(ix, dtype=int) for ix in cover]) if len(cover) else np.array([], dtype=int)
+    cols_ = np.concatenate([np.full(len(ix), j) for j, ix in enumerate(cover)]) if len(cover) else np.array([], dtype=int)
+    A = csr_matrix((np.ones(len(rows_)), (rows_, cols_)), shape=(len(c), len(cd)))
+    keep_i = np.flatnonzero((w > 0) & (np.asarray(A.sum(axis=1)).ravel() > 0))  # unserved cells some candidate can reach
+    if not len(keep_i):
+        continue
+    A, w = A[keep_i], w[keep_i]
+    keep_j = np.flatnonzero(np.asarray(A.sum(axis=0)).ravel() > 0)
+    A, cd = A[:, keep_j], cd.iloc[keep_j].reset_index(drop=True)
+    p_d = min(site_budget(did), len(cd))
+    chosen = mclp(A, w, cd.pref.to_numpy(float), p_d)
+    n_solved += 1
+    max_vars = max(max_vars, sum(A.shape))
+    cov_greedy += greedy(A, w, p_d)
+    # rank the chosen sites by what each adds, largest first
+    left, order = w.copy(), []
+    todo = list(chosen)
+    while todo:
+        gains = [float((A[:, j].T @ left)[0]) for j in todo]
+        k = int(np.argmax(gains))
+        if gains[k] <= 0.5:
+            break
+        j = todo.pop(k)
+        order.append((j, gains[k]))
+        left[A[:, j].toarray().ravel() > 0] = 0
+    for rank, (j, cov) in enumerate(order, 1):
+        cc_ = cd.iloc[j]
+        cov_opt += cov
+        cid = on_corridor(cc_.lat, cc_.lon)
+        kind = cc_.kind
         sites.append({
-            "id": f"s-{len(sites) + 1:04d}", "districtId": did, "lat": round(float(c.lat), 5), "lon": round(float(c.lon), 5),
+            "id": f"s-{len(sites) + 1:04d}", "districtId": did, "lat": round(float(cc_.lat), 5), "lon": round(float(cc_.lon), 5),
             "rank": rank, "chargerType": "dc60" if cid else ctype(kind, cov), "connectors": 0, "evsCovered": int(round(cov)),
-            "nearestSubstationKm": round(float(near_sub_km(c.lat, c.lon)), 2), "corridor": cid,
+            "nearestSubstationKm": round(float(near_sub_km(cc_.lat, cc_.lon)), 2), "corridor": cid,
             "reason": f"Covers about {int(round(cov))} EVs in {dist.loc[did, 'name']} not within {RADIUS_KM:g} km of any listed charger; "
                       + {"substation": "next to a substation, so grid connection is likely cheaper.", "toll": "at a toll plaza on a national highway with space and grid access.",
-                         "demand": "no substation or toll plaza in the district, placed at the demand centre (grid distance shown)."}[kind],
+                         "fuel": "at an existing fuel station, with road access and space.", "industrial": "in an industrial area, close to grid supply and fleet demand.",
+                         "demand": "no substation, toll plaza, fuel station or industrial area in reach, placed where the most unserved EVs are (grid distance shown)."}[kind]
+                      + (corridor_words(cid) if cid else ""),
         })
+N_URBAN = len(sites)
+t_solve = time.time() - t_solve
+print(f"urban sites: {N_URBAN} in {len({s['districtId'] for s in sites})} districts ({n_solved} solved); EVs covered {cov_opt:,.0f} optimal vs {cov_greedy:,.0f} greedy "
+      f"({(cov_opt / cov_greedy - 1) * 100 if cov_greedy else 0:.1f}% more) of {uncovered:,.0f} unserved; {t_solve:.0f} s, largest problem {max_vars:,} variables")
 
 # corridor gap midpoints on the real path; snap to a fuel station within 300 m of the road and 2 km of the midpoint if one exists
 for cr in corridors:
@@ -295,8 +396,9 @@ json.dump([
     A("corridor-spacing", "Highway charger spacing norm", f"{HWY_KM:g} km. The guideline reads 'on both sides of highways'; a station within the buffer on either side is counted as serving the corridor, so the add-count is per corridor, not per carriageway side.", src_hwy, "norm"),
     A("corridor-to-add", "Stations to add on a corridor", "Sum over gaps longer than the norm of ceil(gap/norm) - 1", "scripts/pipeline/04_corridors.py", "modelled"),
     A("site-radius", "Site service radius", f"{RADIUS_KM:g} km (half of the {URBAN_KM:g} km urban grid cell)", src_urb, "norm"),
-    A("site-demand", "Site demand points", "District EVs spread over up to 300 random points drawn around the district centroid (sd = quarter of the district's linear size); points within the radius of a listed charger are treated as served", "scripts/pipeline/04_corridors.py", "assumed"),
-    A("site-candidates", "Site candidates", "OSM substation locations (grid proximity as a proxy for spare capacity) and toll plazas, inside the district; greedy maximal coverage, up to 4 sites in each of the 60 districts with the worst gap score; plus, for the 3 longest gaps on each corridor, the highway point nearest the midpoint, moved to an OSM fuel station within 300 m of the road and 2 km of the midpoint when one exists", "data/raw/grid/osm_substations.json; morth_toll_plazas.parquet; OSM fuel stations in data/data.csv", "modelled"),
+    A("site-demand", "Site demand", "The district's modelled EVs spread over WorldPop 2025 1 km cells in proportion to population; a cell whose centre is within the radius of a listed charger is treated as served", "data/raw/worldpop (WorldPop 2025, constrained, 1 km); scripts/pipeline/04_corridors.py", "assumed"),
+    A("site-candidates", "Site candidates", f"Inside the district: OSM substations (grid proximity as a proxy for spare capacity), toll plazas, OSM fuel stations and OSM industrial areas. Where a district has fewer than 3, the 40 cells with the most unserved EVs stand in. Plus, for the 3 longest gaps on each corridor, the highway point nearest the midpoint, moved to an OSM fuel station within 300 m of the road and 2 km of the midpoint when one exists", "data/raw/grid/osm_substations.json; morth_toll_plazas.parquet; OSM fuel stations and industrial areas in data/data.csv", "modelled"),
+    A("site-method", "Site choice", f"Maximal Covering Location Problem (Church and ReVelle, 1974): in each Stretched, Severe or Critical district, the set of at most p candidates that puts the most unserved EVs within {RADIUS_KM:g} km of a site, where p is one site per {SITE_PER} chargers to add by 2030 (base forecast), no fewer than {SITES_MIN} and no more than {SITES_MAX}, solved to proven optimality as a mixed-integer program with the HiGHS solver (scipy.optimize.milp). Equal coverage is settled in favour of a substation, then a toll plaza, fuel station, industrial area. A chosen site that adds under 1 EV is dropped. Result: {N_URBAN} sites in {len({s['districtId'] for s in sites[:N_URBAN]})} districts cover {cov_opt:,.0f} of {uncovered:,.0f} unserved EVs; the earlier greedy pick on the same inputs covers {cov_greedy:,.0f}, so the optimal sets cover {(cov_opt / cov_greedy - 1) * 100 if cov_greedy else 0:.1f}% more. Each district is its own problem, so the run splits cleanly across districts: {n_solved} problems took {t_solve:.0f} seconds on one laptop core, the largest with {max_vars:,} variables. Distance is straight-line, not by road, and demand follows where people live", "scripts/pipeline/04_corridors.py", "modelled"),
     A("site-type", "Charger type and connectors", "Corridor sites dc60 (dc120 where the gap exceeds 3x the norm); urban sites dc30 if they cover 150 or more EVs, else ac; connectors ac 4, dc30 2, dc60 4, dc120 4", "scripts/pipeline/04_corridors.py", "assumed"),
 ], open(OUT / "assumptions_corridors.json", "w"), indent=1)
 
@@ -309,7 +411,7 @@ BRIDGED = {c[0]: round(c[3]["bridged_km"]) for c in pick}
 print("lengths vs known (NH44 3700-4100, NH48 ~2800, NH27 ~3500):", {k: L.get(k) for k in ("nh-44", "nh-48", "nh-27")}, "bridged km", BRIDGED)
 assert 15 <= len(corridors) <= 20 and all(c["lengthKm"] > 0 and c["maxGapKm"] <= c["lengthKm"] + 1e-6 for c in corridors)
 assert all(s["districtId"] in set(base.id) and 6 < s["lat"] < 38 for s in sites) and len({s["id"] for s in sites}) == len(sites)
-assert 0 < len(sites) and size < 1_000_000, size
+assert 0 < len(sites) and size < 2_000_000, size
 w = corridors[0]
 print({k: LENGTHS[k] for k in list(LENGTHS)[:20]}, {k: v for k, v in L.items()})
 print(f"corridors.json {csz / 1e3:.0f} KB; {len(corridors)} corridors; worst {w['name']} ({w['stationsToAdd']} to add, max gap {w['maxGapKm']} km); {len(sites)} sites, {size / 1e3:.0f} KB; spacing norm {HWY_KM}")
