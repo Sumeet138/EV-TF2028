@@ -40,9 +40,9 @@ Step 05 never changes existing fields. Step 07's validation list compares every 
 | `context.json` | `ContextPoints`, lazy-loaded: tourism sites, industrial areas, airports |
 | `powerplants.json` | `PowerPlants`, lazy-loaded |
 | `cities.json` | `City[]`: Pune and Mumbai clips (GHSL urban centre cut to the city's districts) with their aggregates |
+| `validation.json` | `Validation`, lazy-loaded by the Method page (`useValidation()`). `vahan.status` is `pending` until the RTO export is in `data/raw/vahan_rto/` |
 
 Context fields (step 05, all additive): `District.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `urbanExtentShare`, `context`; `State.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `uptime`; `Site.gridReadiness`; `National.pmEdrive`, `National.omcStations`. Every figure, threshold and source behind them is in `Meta.assumptions` and `Meta.sources`.
-| `validation.json` | `Validation`, lazy-loaded by the Method page (`useValidation()`). `vahan.status` is `pending` until the RTO export is in `data/raw/vahan_rto/` |
 
 ## API
 

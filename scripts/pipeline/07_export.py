@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from common import DATA_CSV, GEOJSON, OUT, RAW, ROOT, STATES
-from shapely.geometry import shape
+from shapely.geometry import LineString, Point, shape
 
 DEST = ROOT / "client" / "public" / "data"
 DEST.mkdir(parents=True, exist_ok=True)
@@ -74,6 +74,9 @@ for a in ["gap", "forecast", "corridors"]:
     assump += j["assumptions"] if isinstance(j, dict) else j
     if isinstance(j, dict) and "norms" in j:
         gap_norms = j["norms"]
+for x in assump:  # step 03 (frozen) labels its fit "least-squares on log stock"; it fits annual flow (03_forecast.py)
+    if x["id"] == "fc_logistic":
+        x["value"] = "Logistic S=K/(1+exp(-r(t-t0))); r, t0 least-squares on annual registrations (the curve's yearly flow), K fixed per scenario, stock anchored to 2025"
 ctx_assump = json.loads(need("assumptions_context.json").read_text())
 assump += ctx_assump["assumptions"]
 ctx_d = pd.read_csv(need("districts_context.csv")).set_index("id")
@@ -309,6 +312,12 @@ city_in = [(c["name"], shape(c["outline"]).intersection(gpd.GeoSeries([geom_by_i
             / shape(c["outline"]).area) for c in cities]
 upt = [s["uptime"]["share"] for s in states if s["uptime"]]
 site_ids = {s["districtId"] for s in sites}
+# corridor sites: distance to their own corridor line, in km (EPSG:7755, India-wide metric projection)
+corr_line = gpd.GeoSeries({c["id"]: LineString(c["path"]) for c in corr}, crs=4326).to_crs(7755)
+corr_sites = [s for s in sites if s.get("corridor")]
+corr_pts = gpd.GeoSeries([Point(s["lon"], s["lat"]) for s in corr_sites], crs=4326).to_crs(7755)
+corr_km = [corr_line[s["corridor"]].distance(p) / 1000 if s["corridor"] in corr_line.index else math.inf
+           for s, p in zip(corr_sites, corr_pts)]
 checks = [
     ("Every district has a polygon and a data row", len(districts) == len(g) == geo.id.nunique(), f"{len(districts)} districts, {len(g)} polygons"),
     ("District population within 5% of Census 2011 total", abs(sum(x["population"] for x in districts) / pop_c - 1) < 0.05,
@@ -319,6 +328,8 @@ checks = [
     ("Charger coverage vs official total", 0.3 < national["coverageShare"] < 1.0, f"{found:,} of {OFFICIAL:,} = {national['coverageShare']:.1%}"),
     ("Every charger row maps to a district", all(0 <= r[4] < len(districts) for r in chargers["rows"]), f"{len(chargers['rows']):,} rows"),
     ("Every site belongs to a known district", site_ids <= set(id_index), f"{len(sites):,} sites in {len(site_ids)} districts"),
+    ("Corridor sites exist and lie within 5 km of their corridor", len(corr_sites) > 0 and max(corr_km) <= 5,
+     f"{len(corr_sites)} corridor sites, furthest {max(corr_km, default=0):.2f} km"),
     ("Forecast chargers required never falls 2027 to 2035", all(x["forecast"]["2027"]["chargersRequired"] <= x["forecast"]["2035"]["chargersRequired"] for x in districts), "all districts"),
     ("Gap band is 1-5 and consistent with score order", all(1 <= x["gapBand"] <= 5 for x in districts)
      and max(x["gapScore"] for x in districts if x["gapBand"] == 1) <= min(x["gapScore"] for x in districts if x["gapBand"] == 5), "bands 1-5"),

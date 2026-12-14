@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
 import { useData, useValidation } from '../lib/data';
-import { formatCompactIN, formatIN, formatPct } from '../lib/format';
-import { backtestReading, backtestRows, formatErrorPct, sourceCells, vahanHeadline, vahanNationalHeadline } from '../lib/validation';
+import { formatCompactIN, formatErrorPct, formatIN, formatPct } from '../lib/format';
+import { backtestReading, backtestRows, sourceCells, vahanHeadline, vahanNationalHeadline } from '../lib/validation';
 import type { BacktestRow } from '../types';
 import { ModelledTag } from '../ui';
 import './MethodView.css';

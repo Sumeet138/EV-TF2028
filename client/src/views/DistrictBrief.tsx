@@ -1,6 +1,6 @@
 import { useData } from '../lib/data';
 import { estimate, type Overrides } from '../lib/estimator';
-import { formatDay, formatIN, formatKm, formatPct, gapBandLabel } from '../lib/format';
+import { formatCoord, formatDay, formatIN, formatKm, formatPct, gapBandLabel } from '../lib/format';
 import { googleMapsUrl } from '../lib/mapLinks';
 import { effectiveChargers } from '../lib/planning';
 import type { District } from '../types';
@@ -76,7 +76,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
                 <tr key={s.id}>
                   <td>{s.rank}</td><td>{TYPES.find((t) => t[0] === s.chargerType)?.[1]}</td><td>{s.connectors}</td>
                   <td>{formatIN(s.evsCovered)}</td><td>{formatKm(s.nearestSubstationKm)}</td><td>{s.reason}</td>
-                  <td><a href={googleMapsUrl(s.lat, s.lon)}>{s.lat.toFixed(4)}, {s.lon.toFixed(4)}</a></td>
+                  <td><a href={googleMapsUrl(s.lat, s.lon)}>{formatCoord(s.lat, s.lon)}</a></td>
                 </tr>
               ))}
             </tbody>

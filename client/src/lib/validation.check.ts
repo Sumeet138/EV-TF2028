@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { backtestReading, backtestRows, formatErrorPct, sourceCells, vahanHeadline, vahanNationalHeadline } from './validation';
+import { formatErrorPct } from './format';
+import { backtestReading, backtestRows, sourceCells, vahanHeadline, vahanNationalHeadline } from './validation';
 
 assert.equal(formatErrorPct(16.7), '+16.7%');
 assert.equal(formatErrorPct(-1), '−1.0%');

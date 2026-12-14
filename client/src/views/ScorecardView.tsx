@@ -118,7 +118,7 @@ export default function ScorecardView() {
         </dl>
         {(nat.pmEdrive || nat.omcStations) && (
           <p className="sc-note">
-            {nat.pmEdrive && <>PM E-DRIVE: {formatIN(nat.pmEdrive.sanctioned)} public chargers sanctioned, {formatIN(nat.pmEdrive.installed)} installed, as reported on {formatDay(nat.pmEdrive.asOf)} (<a href={nat.pmEdrive.url} target="_blank" rel="noreferrer">Lok Sabha reply</a>). </>}
+            {nat.pmEdrive && <>PM E-DRIVE: {formatIN(nat.pmEdrive.sanctioned)} public chargers sanctioned, {formatIN(nat.pmEdrive.installed)} installed, as reported on {formatDay(nat.pmEdrive.asOf)} (<a href={nat.pmEdrive.url} target="_blank" rel="noreferrer">Lok Sabha reply, as reported by Business Standard</a>). </>}
             {nat.omcStations && <>Installed does not mean working: on {formatDay(nat.omcStations.asOf)} only {formatPct(nat.omcStations.share)} of oil-company stations were operational (<a href={nat.omcStations.url} target="_blank" rel="noreferrer">{nat.omcStations.source}</a>). The Effective column applies each state's share to its chargers found; it covers oil-company stations only.</>}
           </p>
         )}

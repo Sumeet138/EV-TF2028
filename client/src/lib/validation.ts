@@ -1,14 +1,7 @@
 import type { BacktestRow, Validation, VahanNational } from '../types';
-import { formatCompactIN, formatIN, formatPct } from './format';
+import { formatCompactIN, formatErrorPct, formatIN, formatPct } from './format';
 
 const DASH = '–';
-
-/** Signed percentage error with a true minus sign: +16.7%, −1.0%. */
-export function formatErrorPct(e: number | null | undefined): string {
-  if (e == null || !Number.isFinite(e)) return DASH;
-  const sign = e > 0 ? '+' : e < 0 ? '−' : '';
-  return `${sign}${Math.abs(e).toFixed(1)}%`;
-}
 
 const LABEL: Record<BacktestRow['measure'], (y: number) => string> = {
   flow: (y) => `EVs registered in ${y}`,
@@ -42,11 +35,11 @@ export function backtestReading(national: BacktestRow[], state: BacktestRow[]): 
   const shareErr = Math.max(...state.filter((r) => r.measure === 'share').map((r) => Math.abs(r.errorPct ?? 0)));
   if (!last || last.errorPct == null) return '';
   const e = last.errorPct;
-  const nat = `By ${last.year} the national curve is ${Math.abs(e).toFixed(1)}% ${e >= 0 ? 'above' : 'below'} VAHAN`;
+  const nat = `By ${last.year} the national curve is ${formatIN(Math.abs(e), 1)}% ${e >= 0 ? 'above' : 'below'} VAHAN`;
   const big = Math.abs(e) > 10 && e > 0 ? ', so read the forecast as an upper-leaning path' : '';
   const st = shareErr <= 5
-    ? `Maharashtra's share is within ${shareErr.toFixed(1)}%, so the state split holds and the error comes from the national curve`
-    : `Maharashtra's share is off by up to ${shareErr.toFixed(1)}%`;
+    ? `Maharashtra's share is within ${formatIN(shareErr, 1)}%, so the state split holds and the error comes from the national curve`
+    : `Maharashtra's share is off by up to ${formatIN(shareErr, 1)}%`;
   return `${nat}${big}; ${st}.`;
 }
 

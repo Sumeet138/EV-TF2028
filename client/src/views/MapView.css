@@ -103,3 +103,14 @@
 .map-controls, .map-legend { z-index: 2; } /* above district labels */
 .map-legend .map-overlay-legend i.dot.sq { border-radius: 2px; }
 .map-legend .map-overlay-legend i.line.dash { width: 18px; height: 0; border-top: 2px dashed var(--ink); background: none; }
+/* Fixed legend swatches (DESIGN.md: no static inline styles) */
+.map-legend .biv-names i.biv-2-0 { background: var(--biv-2-0); }
+.map-legend .biv-names i.biv-0-2 { background: var(--biv-0-2); }
+.map-legend .biv-names i.biv-2-2 { background: var(--biv-2-2); }
+.map-legend .biv-names i.biv-0-0 { background: var(--biv-0-0); }
+.map-legend .map-overlay-legend i.k-chargers { background: var(--peacock-700); }
+.map-legend .map-overlay-legend i.k-substations { background: var(--indigo-dye); }
+.map-legend .map-overlay-legend i.k-corridors { background: var(--peacock-900); }
+.map-legend .map-overlay-legend i.k-gap { background: var(--rani); }
+.map-legend .map-overlay-legend i.k-sites { background: var(--marigold); }
+.map-legend .map-overlay-legend i.k-power { background: var(--ink); }

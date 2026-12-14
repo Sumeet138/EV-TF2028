@@ -26,6 +26,18 @@ export function formatPct(share: number | null | undefined, digits = 0): string 
   return `${(share * 100).toFixed(digits)}%`;
 }
 
+/** Signed percentage error with a true minus sign: +16.7%, −1.0%. Input is already in percent. */
+export function formatErrorPct(e: number | null | undefined): string {
+  if (e == null || !Number.isFinite(e)) return DASH;
+  const sign = e > 0 ? '+' : e < 0 ? '−' : '';
+  return `${sign}${Math.abs(e).toFixed(1)}%`;
+}
+
+/** "18.5204, 73.8567": four decimals, about 10 m. */
+export function formatCoord(lat: number, lon: number): string {
+  return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+}
+
 export function formatKm(km: number | null | undefined, digits = 1): string {
   if (km == null || !Number.isFinite(km)) return DASH;
   return `${formatIN(km, km >= 100 ? 0 : digits)} km`;

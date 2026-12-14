@@ -8,6 +8,7 @@ import { setParams, useRoute, hrefFor } from '../lib/route';
 import { formatCompactIN, formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
 import { bivariateBreaks, bivariateClass, bivariateMeaning, chargersPer1000, describeDistrict, type BivBreaks, type BivClass } from '../lib/bivariate';
 import { googleMapsUrl, streetViewUrl } from '../lib/mapLinks';
+import { effectiveChargers } from '../lib/planning';
 import { Select, Milestone, ModelledTag } from '../ui';
 import type { District, GapBand, Site } from '../types';
 import './MapView.css';
@@ -38,6 +39,8 @@ const ESRI_GRAY = 'Esri, HERE, Garmin, © OpenStreetMap contributors, and the GI
 const BASEMAP_SOURCES = {
   'bm-light': { type: 'raster', tileSize: 256, maxzoom: 16, tiles: [`${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`], attribution: `Tiles © ${ESRI_GRAY}` },
   'bm-satellite': { type: 'raster', tileSize: 256, maxzoom: 18, tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`], attribution: 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community' },
+  // Roads and highways on a transparent layer, drawn above the district colours so they stay readable.
+  'bm-roads': { type: 'raster', tileSize: 256, maxzoom: 16, tiles: [`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`], attribution: `Roads © ${ESRI_GRAY}` },
 } as const;
 
 function bounds(geom: unknown): [number, number, number, number] {
@@ -77,7 +80,7 @@ function MapLinks({ lat, lon }: { lat: number; lon: number }) {
 export default function MapView() {
   const data = useData();
   const route = useRoute();
-  const { districts, districtById, geo, national, states } = data;
+  const { districts, districtById, geo, national, states, stateByName } = data;
   const el = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MLMap | null>(null);
   const [mode, setMode] = useState<Mode>('biv');
@@ -142,7 +145,8 @@ export default function MapView() {
       m.addSource('districts', { type: 'geojson', data: fc as never, promoteId: 'id' });
       m.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', paint: { 'fill-color': css('--gap-none'), 'fill-opacity': 1 } });
       m.addLayer({ id: 'district-hatch', type: 'fill', source: 'districts', filter: ['==', ['get', 'band'], 0], paint: { 'fill-pattern': 'hatch' } });
-      m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': css('--white'), 'line-width': 0.5 } });
+      m.addLayer({ id: 'bm-roads', type: 'raster', source: 'bm-roads', minzoom: 5, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.85 } });
+      m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': css('--white'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 7, 1.2, 10, 2] } });
       m.addLayer({ id: 'district-sel', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': css('--ink'), 'line-width': 2.5 } });
       const pointLayers = () => ['sites', 'ch-pt', 'ch-cluster', 'ctx', 'pp'].filter((l) => m.getLayer(l));
       m.on('click', 'district-fill', (e: MapLayerMouseEvent) => {
@@ -170,6 +174,7 @@ export default function MapView() {
     if (!map) return;
     map.setLayoutProperty('bm-light', 'visibility', basemap === 'light' ? 'visible' : 'none');
     map.setLayoutProperty('bm-satellite', 'visibility', basemap === 'satellite' ? 'visible' : 'none');
+    map.setLayoutProperty('bm-roads', 'visibility', basemap === 'none' ? 'none' : 'visible');
   }, [map, basemap]);
 
   // fill colour by mode, state dim, opacity over the basemap
@@ -224,6 +229,7 @@ export default function MapView() {
   const stateOpts = [{ value: '', label: 'All states' }, ...states.map((s) => ({ value: s.name, label: s.name }))];
   const distOpts = [{ value: '', label: 'Choose a district' }, ...inState.map((d) => ({ value: d.id, label: stateF ? d.name : label(d) }))];
   const selClass = selected ? bivOf(selected) : null;
+  const selUptime = selected ? stateByName.get(selected.state)?.uptime : null;
 
   return (
     <div className="mapview">
@@ -329,6 +335,11 @@ export default function MapView() {
             <dl>
               <div><dt>EVs</dt><dd>{formatIN(selected.evs)} <ModelledTag /></dd></div>
               <div><dt>Chargers found</dt><dd>{formatIN(selected.chargers)}</dd></div>
+              {selUptime && (
+                <div><dt>Effective, oil-company stations only</dt>
+                  <dd title={`Chargers found x ${formatPct(selUptime.share)}, the share of ${selected.state}'s oil-company stations that were working`}>
+                    {formatIN(effectiveChargers(selected.chargers, selUptime))}</dd></div>
+              )}
               <div><dt>Adjusted for coverage</dt><dd>{formatIN(selected.chargersAdjusted, 1)}</dd></div>
               <div><dt>To add by 2030</dt><dd>{formatIN(selected.forecast['2030'].chargersToAdd)} <ModelledTag /></dd></div>
               {selected.population2025 != null && <div><dt>Population 2025 (WorldPop)</dt><dd>{formatCompactIN(selected.population2025)} <ModelledTag note="Modelled. WorldPop 2025 spreads people by a model; dense cores such as Mumbai come out far below Census 2011, which inflates their per-person figures." /></dd></div>}
@@ -358,10 +369,10 @@ function BivLegend({ breaks }: { breaks: BivBreaks }) {
         <p className="biv-axes"><span>↑ Chargers per 1,000 EVs</span><span>→ EVs (modelled)</span></p>
       </div>
       <ul className="biv-names">
-        <li><i style={{ background: 'var(--biv-2-0)' }} /><b>Under-served</b>: many EVs, few chargers for them</li>
-        <li><i style={{ background: 'var(--biv-0-2)' }} /><b>Ahead of demand</b>: few EVs, many chargers for them</li>
-        <li><i style={{ background: 'var(--biv-2-2)' }} /><b>Busy</b>: many EVs, chargers keeping up</li>
-        <li><i style={{ background: 'var(--biv-0-0)' }} /><b>Early</b>: few EVs, few chargers</li>
+        <li><i className="biv-2-0" /><b>Under-served</b>: many EVs, few chargers for them</li>
+        <li><i className="biv-0-2" /><b>Ahead of demand</b>: few EVs, many chargers for them</li>
+        <li><i className="biv-2-2" /><b>Busy</b>: many EVs, chargers keeping up</li>
+        <li><i className="biv-0-0" /><b>Early</b>: few EVs, few chargers</li>
       </ul>
       <p className="map-coverage">Thirds of all districts. EVs: up to {formatIN(breaks.evs[0])}, up to {formatIN(breaks.evs[1])}, more. Chargers per 1,000 EVs: up to {r(breaks.chargers[0])}, up to {r(breaks.chargers[1])}, more.</p>
     </>
@@ -376,7 +387,7 @@ function OverlayLegend({ on }: { on: Record<Overlay, boolean> }) {
     <ul className="map-overlay-legend">
       {on.chargers && (
         <li>
-          <span><i className="dot" style={{ background: 'var(--peacock-700)' }} /><b>Chargers</b>, numbered circles are clusters; click to zoom in</span>
+          <span><i className="dot k-chargers" /><b>Chargers</b>, numbered circles are clusters; click to zoom in</span>
           {ch.status === 'ready' && (
             <span className="src-keys">{ch.data.sources.map((s, i) => (
               <span key={s}><i className="dot sm" style={{ background: `var(${SRC_COLORS[i % SRC_COLORS.length]})` }} />{s}</span>
@@ -384,13 +395,13 @@ function OverlayLegend({ on }: { on: Record<Overlay, boolean> }) {
           )}
         </li>
       )}
-      {on.substations && <li><span><i className="dot sm" style={{ background: 'var(--indigo-dye)' }} /><b>Substations</b> (OpenStreetMap)</span></li>}
+      {on.substations && <li><span><i className="dot sm k-substations" /><b>Substations</b> (OpenStreetMap)</span></li>}
       {on.corridors && (
-        <li><span><i className="line" style={{ background: 'var(--peacock-900)' }} /><b>National highway corridors</b></span>
-          <span><i className="line thick" style={{ background: 'var(--rani)' }} />Stretch longer than the 25 km spacing norm</span></li>
+        <li><span><i className="line k-corridors" /><b>National highway corridors</b></span>
+          <span><i className="line thick k-gap" />Stretch longer than the 25 km spacing norm</span></li>
       )}
-      {on.sites && <li><span><i className="dot ring" style={{ background: 'var(--marigold)' }} /><b>Candidate sites</b> ({formatIN(sites.length)}), click for details</span></li>}
-      {on.power && <li><span><i className="dot sq" style={{ background: 'var(--ink)' }} /><b>Power plants</b> (CEA), size by capacity</span></li>}
+      {on.sites && <li><span><i className="dot ring k-sites" /><b>Candidate sites</b> ({formatIN(sites.length)}), click for details</span></li>}
+      {on.power && <li><span><i className="dot sq k-power" /><b>Power plants</b> (CEA), size by capacity</span></li>}
       {on.context && (
         <li><span><b>Demand generators</b> (OpenStreetMap)</span>
           <span className="src-keys">{Object.entries(CONTEXT_LABEL).map(([k, l]) => (
