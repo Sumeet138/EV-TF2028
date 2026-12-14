@@ -84,6 +84,21 @@ export interface State {
   chargersPerLakh?: number;
   chargersPer1000Evs?: number | null;
   uptime?: Uptime | null; // null when the state has no oil-company figure
+  coverageLow?: boolean; // coverageFactor under 0.4: found stations are under 40% of the official count
+}
+
+/** Ticket 9: how much of India the checks cover. Definitions in Meta assumption "national-coverage". */
+export interface NationalCoverage {
+  statesWithRtoData: number; // States and UTs with RTO counts in the Parivahan export
+  statesValidated: number; // Of those, states where the crosswalk places >= validatedMinEvShare of RTO EVs in districts
+  validatedMinEvShare: number; // 0.5
+  citiesCovered: number; // City clips in cities.json
+  cityMinPopulation: number; // 1,000,000: GHSL urban centres at or above this get a clip
+  spotCheckedDistricts: number; // Districts in validation.spotCheckStates
+  spotCheckedStates: number;
+  lowCoverageStates: number; // States with coverageLow
+  lowCoverageStateNames: string[]; // Lowest coverage first
+  lowCoverageThreshold: number; // 0.4
 }
 
 export interface National {
@@ -104,10 +119,15 @@ export interface National {
   omcStations?: Uptime & { source: string; url: string };
   /** MHI count of installed chargers (charge points, not stations). Footnote only. */
   chargersMhi?: { chargers: number; swapping: number; asOf: string; source: string; url: string };
+  /** Counts for the Data page: states and cities covered by the checks. */
+  nationalCoverage?: NationalCoverage;
 }
 
-/** Compact: [lat, lon, sourceIndex, name, districtIndex]. districtIndex is into districts.json. */
-export type ChargerRow = [number, number, number, string, number];
+/**
+ * Compact: [lat, lon, sourceIndex, name, districtIndex]. districtIndex is into districts.json.
+ * name is null unless the source is a company map (Tata Power, Statiq, Operators); phone numbers and 7+ digit runs are removed.
+ */
+export type ChargerRow = [number, number, number, string | null, number];
 export interface Chargers {
   sources: string[];
   rows: ChargerRow[];
@@ -162,9 +182,12 @@ export interface PowerPlants {
   rows: PowerPlantRow[];
 }
 
-/** City clip: GHSL urban centre cut to the city's districts. */
+/**
+ * City clip: GHSL urban centre cut to the city's districts. One per Indian urban centre of 10 lakh or more
+ * (77), sorted by ucdbPopulation2025, largest first. Some are dense rural belts (see Meta assumption "city-clip").
+ */
 export interface City {
-  id: string; // "pune", "mumbai"
+  id: string; // slug of the UCDB name: "pune", "mumbai", "new-delhi"
   name: string;
   districtIds: DistrictId[];
   outline: { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown }; // GeoJSON geometry, [lon, lat]
@@ -175,6 +198,7 @@ export interface City {
   chargersPerLakh: number;
   evsPerCharger: number | null;
   ucdbName: string;
+  ucdbPopulation2025?: number; // GHSL's own 2025 population for the whole urban centre (before the district cut)
 }
 
 /** RTO counts for every state (Parivahan analytics export) against modelled district EVs. */
@@ -292,13 +316,45 @@ export interface Validation {
     matched: number;
     rtoShareMatched: number;
     evShareMatched: number;
-    byMethod: { method: 'exact' | 'alias' | 'contains' | 'fuzzy' | 'none'; rtos: number; evShare: number }[];
+    byMethod: { method: 'exact' | 'alias' | 'manual' | 'office-full' | 'office-spelling' | 'contains' | 'office-part' | 'office-small' | 'fuzzy' | 'none'; rtos: number; evShare: number }[];
     maharashtra: { rtos: number; matched: number; evShareMatched: number };
     review: { rto: string; name: string; districtId: DistrictId; method: string; score: number; evs: number }[];
     unmatchedTop: { rto: string; name: string; evs: number }[];
     failureModes: string[];
     source: string;
   };
+  /** Ticket 9: the highest- and lowest-gap district of every state with stations. */
+  spotCheckStates?: {
+    states: {
+      state: string;
+      official: number; // Official state station count
+      officialMetric: 'bhel_2026_07_29' | 'total_2025_12_16';
+      officialAsOf: string;
+      stateStations: number;
+      stateCoverage: number; // stateStations / official (unscaled)
+      coverageFactor: number; // The model's scaled factor (states.json)
+      districts: SpotCheckStateDistrict[]; // [high-gap, low-gap]; one row when the state has one scored district
+    }[];
+    operatorRowsTotal: { tataPower: number; statiq: number }; // Raw rows in the scraped files
+    note: string;
+  };
+}
+
+export interface SpotCheckStateDistrict {
+  id: DistrictId;
+  name: string;
+  role: 'high-gap' | 'low-gap';
+  gapScore: number;
+  gapBand: GapBand;
+  stations: number;
+  listings: number;
+  bySource: Record<string, number>;
+  multiSource: number;
+  shareOfState: number; // District stations / state stations found
+  shareOfOfficial: number; // District stations / official state count
+  adjusted: number; // Modelled: stations / state coverage factor
+  operatorMap: { tataPower: number; statiq: number }; // Raw operator-map rows inside the district polygon
+  confirmedByEye: string; // 'pending'
 }
 
 /** One charger as served by GET /api/chargers and the Data page download. No names or contacts. */

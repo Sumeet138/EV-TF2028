@@ -274,7 +274,7 @@ function BriefScene({ scene, d }: { scene: Extract<Scene, { kind: 'brief' }>; d:
 
 function EndCard() {
   const limits = [
-    'We see 59% of official stations: a gap is a prompt to check, not proof of absence.',
+    'We see 86% of official stations: a gap is a prompt to check, not proof of absence.',
     'District EVs are modelled; RTO counts check the split but do not feed it yet.',
     'WorldPop puts Mumbai near 40 lakh, so its per-capita figures run high.',
     'Station spot-checks by eye are still pending.',

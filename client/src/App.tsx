@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BarChart3, BookOpen, Database, Map as MapIcon, Route as RouteIcon, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react';
 import { DataProvider, useData } from './lib/data';
 import { formatPct } from './lib/format';
@@ -27,12 +27,14 @@ function Shell() {
   const route = useRoute();
   const { national } = useData();
   const View = views[route.view];
+  // A new view starts at its top, not at the scroll position the last view left behind.
+  useEffect(() => { document.getElementById('main')?.scrollTo({ top: 0 }); }, [route.view]);
   return (
     <div className="shell">
       <aside className="rail on-dark">
-        <a className="brand" href={hrefFor('map')}>
+        <a className="brand" href={hrefFor('map')} aria-label="EV Infra Map India, home">
           <Zap aria-hidden="true" />
-          <span>EV Infra Map India</span>
+          <span aria-hidden="true">EV Infra Map India</span>
         </a>
         <nav aria-label="Views">
           {NAV.map(({ view, label, Icon }) => (
@@ -46,8 +48,9 @@ function Shell() {
             </a>
           ))}
         </nav>
-        <p className="coverage">
-          Inventory covers <strong>{formatPct(national.coverageShare)}</strong> of official stations. A gap may be missing data, not a missing charger.
+        <p className="coverage" title="A gap may be missing data, not a missing charger.">
+          <strong>{formatPct(national.coverageShare)}</strong> <span>of official stations mapped</span>
+          <span className="sr-only">. A gap may be missing data, not a missing charger.</span>
         </p>
       </aside>
       <main id="main">

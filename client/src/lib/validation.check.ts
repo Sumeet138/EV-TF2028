@@ -33,7 +33,7 @@ assert.equal(vahanHeadline({
   ...pending, status: 'ok', file: 'maharashtra_rto.csv', rtos: 58, rtosMatched: 36, evShareMatched: 0.8,
   stateActual: 800000, stateModelled: 720000, stateErrorPct: -10, wapePct: 23.4, medianAbsErrorPct: 18,
   districts: [{ id: 'maharashtra-pune', name: 'Pune', modelled: 1, actual: 1, errorPct: 0 }], unmatched: [],
-}), 'Maharashtra, across 1 district: modelled EVs are off by 23.4% of the RTO count (weighted); the state total is −10.0%.');
+}), 'Maharashtra, across 1 district: modelled district EVs are off by 23.4% of the RTO count (weighted). The districts add up to the measured VAHAN state total of 7.2 lakh; the RTO export counts 8 lakh, so the two measured totals differ by −10.0%.');
 const nat = [{ year: 2025, measure: 'stock', predicted: 1, actual: 1, errorPct: 47 }] as const;
 const mh = [{ year: 2024, measure: 'share', predicted: 1, actual: 1, errorPct: -1 }, { year: 2025, measure: 'share', predicted: 1, actual: 1, errorPct: 1.5 }] as const;
 assert.equal(backtestReading([...nat], [...mh]),

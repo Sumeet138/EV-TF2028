@@ -41,22 +41,22 @@ const members = (c: City) => dists.filter((d) => c.districtIds.includes(d.id)).m
 
 const pune = cities.find((c) => c.id === 'pune')!;
 const p = cityScope(pune, members(pune));
-assert.equal(p.share.toFixed(4), '0.3134'); // 95,533 of 3,04,876 district EVs
-assert.equal(p.forecast.chargersToAdd, 4283);
-assert.equal(p.forecast.chargersRequired, 5978);
-assert.equal(p.forecast.evs, 290548);
-assert.equal(p.forecast.byType.ac, 4592);
-assert.equal(p.chargers, 1388);
-assert.equal(p.evsNow, 95533);
+assert.equal(p.share.toFixed(4), '0.3133'); // 89,896 of 2,86,888 district EVs
+assert.equal(p.forecast.chargersToAdd, 4036);
+assert.equal(p.forecast.chargersRequired, 5661);
+assert.equal(p.forecast.evs, 275129);
+assert.equal(p.forecast.byType.ac, 4349);
+assert.equal(p.chargers, 1723);
+assert.equal(p.evsNow, 89896);
 assert.equal(p.population2025, 4715517);
-assert.equal(p.evsPerCharger, 68.8);
+assert.equal(p.evsPerCharger, 52.2);
 
 const mumbai = cities.find((c) => c.id === 'mumbai')!;
 const m = cityScope(mumbai, members(mumbai)); // two districts: Mumbai and Mumbai Suburban
-assert.equal(m.share.toFixed(4), '0.9907');
-assert.equal(m.forecast.chargersToAdd, 5317);
-assert.equal(m.forecast.chargersRequired, 7419);
-assert.equal(m.forecast.evs, 388009);
-assert.equal(m.forecast.byType.ac, 5559);
+assert.equal(m.share.toFixed(4), '0.9904');
+assert.equal(m.forecast.chargersToAdd, 5071);
+assert.equal(m.forecast.chargersRequired, 6947);
+assert.equal(m.forecast.evs, 363282);
+assert.equal(m.forecast.byType.ac, 5204);
 
 console.log('planning ok');

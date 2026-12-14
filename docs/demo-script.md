@@ -2,7 +2,7 @@
 
 Deck: [claude.ai slide artifact](https://claude.ai/artifact/1zhXe9VTo2PvNTaJz6iUdW) (private until shared; exports to PPTX or PDF).
 
-Geography: Maharashtra, with Pune (best-served large district) against Amravati (worst-ranked district in India), and NH 27 for corridors. The deck walks the same flow, one slide per step; its speaker notes match this script. Figures are from `client/public/data/`. If a number on screen differs after a data refresh, say the on-screen number.
+Geography: Maharashtra, with Pune (best-served large district) against Amravati (worst-ranked district in India), and NH 53 (through Jalgaon, Akola and Amravati) for corridors. The deck walks the same flow, one slide per step; its speaker notes match this script. Figures are from `client/public/data/`. If a number on screen differs after a data refresh, say the on-screen number.
 
 Say "modelled" every time you read an EV count, a gap score or a forecast. Say "measured" for stations, VAHAN state totals, RTO counts and Census counts.
 
@@ -18,7 +18,7 @@ Screen: `#/map`, Amravati selected (`?d=maharashtra-amravati`).
 
 Screen: `#/data`.
 
-"Six public sources, 38,824 listings, 38,812 inside India, merged into 31,259 stations: within 30 metres, or 100 metres with similar names. The official count is 52,718 (Lok Sabha, 21 July 2026), so we see 59.3%. That share stays on screen everywhere, because a gap can be missing data, not a missing charger."
+"Seven public sources, 69,392 listings, 69,380 inside India, merged into 45,361 stations: within 30 metres, or 100 metres with similar names. The newest source, the EV Charge India open dataset, brings ChargeZone, Ather Grid, Bolt.Earth, Jio-bp and Kerala's KSEB. The official count is 52,718 (Lok Sabha, 21 July 2026), so we see 86.0%. That share stays on screen everywhere, because a gap can be missing data, not a missing charger."
 
 Click the CSV download, then `/api/chargers`. "Same rows in both. No station names, phone numbers or contacts: the BEE snapshot holds them, so we drop them. Zeon is listed as pending, not counted."
 
@@ -26,31 +26,31 @@ Click the CSV download, then `/api/chargers`. "Same rows in both. No station nam
 
 Screen: `#/map`, colour by "EVs and chargers". Hover Pune, then Amravati.
 
-"VAHAN gives EVs per state. Maharashtra has 12,18,821, measured. We split that across districts using RTO registrations where an RTO matches a district, so district EVs are modelled, and labelled that way. The map sets EVs against chargers per 1,000 EVs. Pune: 3,04,876 modelled EVs, 1,802 stations, 118 per charger. Amravati: 37,744 modelled EVs, 35 stations, 755 per charger, Under-served."
+"VAHAN gives EVs per state. Maharashtra has 12,18,821, measured; the district split adds back up to exactly that total. We split that across districts using registrations at each district's RTOs: we place 99.8% of RTO EVs, by district name or by the RTO's office town. District EVs are still modelled, and labelled that way. The map sets EVs against chargers per 1,000 EVs. Pune: 2,86,888 modelled EVs, 2,299 stations, 116 per charger. Amravati: 32,029 modelled EVs, 52 stations, 574 per charger, Under-served."
 
 Screen: `#/method`, validation section.
 
-"Round 1 promised a check against real RTO counts. Across 30 Maharashtra districts the weighted error is 15.5%, and the state total is −4.7%. All India: 610 districts, 19.4%. Pune comes out +7.8% and Amravati +14.7%, so read both as upper estimates."
+"Round 1 promised a check against real RTO counts. We now place 99.8% of RTO EVs in a district, up from 79%, by finding each RTO's office town. Across 36 Maharashtra districts the weighted error is 4.7%, and the state total is −4.7%. All India: 712 districts, 5.6%. The model uses the same RTO placement, so this shows the split is consistent; the placement itself agrees with known districts 98.9% of the time."
 
 ## 1:40 to 2:20, O3: gaps
 
 Screen: `#/map`, colour by "Gap score", Amravati panel.
 
-"Gap score 89.4 out of 100, the worst in India. On average 15.4 km to the nearest charger; 3% of the district is within 3 km, the urban norm in the Ministry of Power guidelines (2022, amended 2023). Pune scores 50.6, band 3." Read the drivers, then the confidence label: high, because the census match is exact and the EV count rests on matched RTOs.
+"Gap score 89.8 out of 100, the worst in India. On average 13.6 km to the nearest charger; 5% of the district is within 3 km, the urban norm in the Ministry of Power guidelines (2022, amended 2023). Pune scores 52.3, band 3." Read the drivers, then the confidence label: high, because the census match is exact and the EV count rests on matched RTOs.
 
 Click "Open in Google Maps" or "Street View" on the panel to show the ground. Toggle Satellite, then back to Streets: roads and highways are drawn above the district colours.
 
-Screen: `#/corridors`, pick NH 27.
+Screen: `#/corridors`, pick NH 53.
 
-"Highways are measured against the 25 km spacing norm on MoRTH and GatiShakti geometry from June 2022; lengths are lower bounds. NH 27 needs 30 more stations, the most of 18 corridors, which need 219 in total. Its longest stretch without a charger is 170 km."
+"Highways are measured against the 25 km spacing norm on MoRTH and GatiShakti geometry from June 2022; lengths are lower bounds. NH 53 is Maharashtra's east-west spine through Jalgaon, Akola and Amravati into Chhattisgarh and Odisha: 1,722 km, 8 more stations needed, and its longest stretch without a charger is 75 km. Across all 18 corridors India needs 166 more; the worst is NH 27 in the north, with 19 to add and a 129 km gap."
 
-Back to `#/map`, turn on Candidate sites. "256 candidate sites: 161 urban, 95 on corridors at 60 or 120 kW, each within 5 km of its highway. Amravati's corridor site sits on NH 53, next to a substation. Every site carries a grid tag: near, medium or far."
+Back to `#/map`, turn on Candidate sites. "2,028 candidate sites in 447 districts: 1,426 urban, 602 on corridors at 60 or 120 kW, each within 5 km of its highway. Urban sites are not hand-picked: for every Stretched, Severe and Critical district we solve a covering problem to proven optimality, choosing the sites that put the most unserved EVs within 1.5 km, with EVs spread over the WorldPop population grid. The number of sites scales with the 2030 need: Pune gets 12, Amravati 5. All 439 districts solve in 9 seconds, so it scales to every district. Amravati's second site sits by NH 53, next to a substation. Every site carries a grid tag: near, medium or far."
 
 ## 2:20 to 2:50, O4: the 2030 need
 
 Screen: `#/planner`, district Amravati, year 2030.
 
-"Amravati needs 2,759 chargers added by 2030, modelled, with a range of 2,156 to 3,173. Pune needs 13,669, range 9,646 to 16,419." Never quote the base without the range.
+"Amravati needs 2,409 chargers added by 2030, modelled, with a range of 1,876 to 2,771. Pune needs 12,881, range 9,072 to 15,485." Never quote the base without the range.
 
 Move one slider (public charging share) and point at the update. "Utilisation of 15% is a 2035 target, ramping from 4.5%. The backtest on the Method page fits the curve to 2023: it ran 16.7% high on 2024 national stock and 47.0% on 2025, while Maharashtra's share held within 1.5%. So we read the forecast as an upper-leaning path."
 
@@ -58,13 +58,13 @@ Move one slider (public charging share) and point at the update. "Utilisation of
 
 Screen: `#/planner`, "Fund these first".
 
-"Ranked by chargers to add times gap band, the top 15 districts hold 17% of the national 2030 shortfall of 7,31,524. Pune is third, Nagpur sixth, Kolhapur fifteenth. Amravati ranks 36th: worst gap, smaller absolute need."
+"Ranked by chargers to add times gap band, the top 15 districts hold 16% of the national 2030 shortfall of 7,30,214. Pune is fourth, Nagpur fifth, Kolhapur ninth. Amravati ranks 48th: worst gap, smaller absolute need."
 
 Screen: `#/scorecard`, headline.
 
-"Installed is not working: on 1 March 2026, 82% of oil-company stations were operational, 79.6% in Maharashtra. At that share Amravati's 35 stations are 28 effective chargers, oil-company stations only, never used in the planner maths. PM E-DRIVE: 6,562 public chargers sanctioned, 0 installed, as reported in August 2026."
+"Installed is not working: on 1 March 2026, 82% of oil-company stations were operational, 79.6% in Maharashtra. At that share Amravati's 52 stations are 41 effective chargers, oil-company stations only, never used in the planner maths. PM E-DRIVE: 6,562 public chargers sanctioned, 0 installed, as reported in August 2026."
 
-Screen: `#/planner`, pick "Pune city (urban area)" in the state selector. "Inside Pune's GHSL urban centre: 1,388 stations, 69 modelled EVs per charger, against 118 for the district."
+Screen: `#/planner`, pick "Pune city (urban area)" in the state selector. "Inside Pune's GHSL urban centre: 1,723 stations, 52 modelled EVs per charger, against 116 for the district."
 
 Click "Print district brief" for Amravati. "One A4 page: numbers, drivers, 2030 range and type split, top sites with map links, every assumption we changed, and sources."
 

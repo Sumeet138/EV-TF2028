@@ -26,7 +26,7 @@ const districtById = new Map(districts.map((d) => [d.id, d]));
 // Privacy-safe charger rows: same fields and order as the Data page download (client/src/lib/chargerRecords.ts).
 // Station names are not served: some hold phone numbers or a person's name.
 const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
-const chargersFile = load<{ sources: string[]; rows: [number, number, number, string, number][] }>('chargers.json');
+const chargersFile = load<{ sources: string[]; rows: [number, number, number, string | null, number][] }>('chargers.json');
 const chargerRecords = chargersFile.rows.map(([lat, lon, si, , di], i) => {
   const source = chargersFile.sources[si];
   const d = districts[di];

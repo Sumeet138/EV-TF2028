@@ -47,6 +47,16 @@ export default function PlannerView() {
   const [m3, setM3] = useState(def.fleetMix['3W']);
   const m4 = Math.max(0, 1 - m2 - m3);
 
+  const [cityQuery, setCityQuery] = useState('');
+  // Urban centres grouped under their state, alphabetical, for the picker; "Pune, Maharashtra" for the search.
+  const cityState = (c: { districtIds: string[] }) => districtById.get(c.districtIds[0])?.state ?? 'Other';
+  const citiesByState = useMemo(() => {
+    const m = new Map<string, typeof cities>();
+    for (const c of cities) m.set(cityState(c), [...(m.get(cityState(c)) ?? []), c]);
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([s, cs]) => [s, [...cs].sort((a, b) => a.name.localeCompare(b.name))] as const);
+  }, [cities]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cityOptions = useMemo(() => cities.map((c) => ({ id: c.id, label: `${c.name}, ${cityState(c)}` })), [cities]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const overrides = useMemo(
     () => ({ publicShare: share, utilisation: util, fleetMix: { '2W': m2, '3W': m3, '4W': m4 } }),
     [share, util, m2, m3, m4],
@@ -132,8 +142,32 @@ export default function PlannerView() {
       <div className="plan-grid">
         <Panel title="Inputs" className="plan-in" actions={<Button variant="ghost" onClick={reset} disabled={!changed.length}><RotateCcw aria-hidden="true" /> Reset to defaults</Button>}>
           <div className="plan-fields">
-            <Select label="State or city" value={area} onChange={pickState}
-              options={[...states.map((s) => ({ value: s.name, label: s.name })), ...cities.map((c) => ({ value: CITY + c.id, label: `${c.name} city (urban area)` }))]} />
+            <div className="field">
+              <label htmlFor="plan-area">State or urban centre</label>
+              <select id="plan-area" className="select" value={area} onChange={(e) => pickState(e.target.value)}>
+                <optgroup label="States and union territories">
+                  {states.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
+                </optgroup>
+                {citiesByState.map(([st, cs]) => (
+                  <optgroup key={st} label={`Urban centres in ${st}`}>
+                    {cs.map((c) => <option key={c.id} value={CITY + c.id}>{c.name}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            {cities.length > 0 && (
+              <div className="field">
+                <label htmlFor="plan-city">Find an urban centre ({cities.length})</label>
+                <input id="plan-city" className="select" list="plan-cities" value={cityQuery} placeholder="Type a city, e.g. Nagpur" autoComplete="off"
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setCityQuery(v);
+                    const c = cityOptions.find((o) => o.label.toLowerCase() === v.trim().toLowerCase());
+                    if (c) { pickState(CITY + c.id); setCityQuery(''); }
+                  }} />
+                <datalist id="plan-cities">{cityOptions.map((o) => <option key={o.id} value={o.label} />)}</datalist>
+              </div>
+            )}
             {!city && <Select label="District (optional)" value={dist}
               options={[{ value: ALL, label: 'All districts' }, ...inState.map((d) => ({ value: d.id, label: d.name }))]} onChange={pickDist} />}
             <Select label="Year" value={year} options={YEARS.map((y) => ({ value: y, label: y }))} onChange={setYear} />
@@ -212,7 +246,7 @@ export default function PlannerView() {
       <Panel title="Site recommendations" actions={<Button variant="primary" onClick={exportCsv} disabled={!picks.length}><Download aria-hidden="true" /> Export plan CSV</Button>}>
         {picks.length ? (
           <Table caption="Recommended sites" columns={siteCols} rows={picks} rowKey={(s) => s.id} />
-        ) : <p className="plan-sub">No candidate sites for this selection. Sites are placed only in the 60 districts with the worst gap score and on highway gaps.</p>}
+        ) : <p className="plan-sub">No candidate sites for this selection. Sites are placed only in Stretched, Severe and Critical districts and on highway gaps.</p>}
         <p className="plan-sub">
           Candidates for survey. Land and grid capacity are not checked.
           {city && ` Sites cover the whole of ${city.districtIds.map((id) => districtById.get(id)?.name ?? id).join(' and ')}, not only the urban area.`}

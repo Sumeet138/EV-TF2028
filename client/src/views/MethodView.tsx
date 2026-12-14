@@ -2,7 +2,7 @@ import { Check, X } from 'lucide-react';
 import { useData, useValidation } from '../lib/data';
 import { formatCompactIN, formatErrorPct, formatIN, formatPct } from '../lib/format';
 import { backtestReading, backtestRows, sourceCells, vahanHeadline, vahanNationalHeadline } from '../lib/validation';
-import type { BacktestRow } from '../types';
+import type { BacktestRow, Validation } from '../types';
 import { ModelledTag } from '../ui';
 import './MethodView.css';
 
@@ -11,11 +11,15 @@ const STEPS = [
   ['Integrate', 'Remove duplicate stations, assign every charger to a district, and attach population, area and grid points to each district.'],
   ['Find gaps', 'Score each district from 0 to 100 on EVs per charger, distance to the nearest charger and share of area inside the urban spacing norm. Divide charger counts by the state coverage factor, because our inventory is partial.'],
   ['Forecast', 'Allocate state EV registrations to districts, project 2027, 2030 and 2035 under low, base and high scenarios, then convert to chargers and energy demand.'],
-  ['Corridors and sites', 'Trace each highway from MoRTH geometry, find stretches longer than the spacing norm, and rank candidate sites near demand and substations.'],
+  ['Corridors and sites', 'Trace each highway from MoRTH geometry, find stretches longer than the spacing norm, and choose the sites that cover the most unserved EVs (an exact covering model on the population grid).'],
 ] as const;
 
-const SPOT_SOURCES = ['Tata Power', 'Statiq', 'BEE', 'OCM', 'Operators', 'OSM'];
-const METHOD_LABEL = { exact: 'Exact name', alias: 'Alias', contains: 'Name contains', fuzzy: 'Fuzzy (0.8+)', none: 'No match' } as const;
+const SPOT_SOURCES = ['Tata Power', 'Statiq', 'BEE', 'OCM', 'Operators', 'EV Charge India', 'OSM'];
+const METHOD_LABEL = {
+  exact: 'District name', alias: 'District alias', manual: 'Placed by hand', 'office-full': 'Office town', 'office-spelling': 'Office town, spelling variant',
+  contains: 'District name inside RTO name', 'office-part': 'Office town, part of name', 'office-small': 'Office town, small place',
+  fuzzy: 'Fuzzy district name (0.8+)', none: 'Not placed',
+} as const;
 
 function BacktestTable({ caption, rows }: { caption: string; rows: BacktestRow[] }) {
   return (
@@ -85,10 +89,12 @@ function ValidationRecord() {
         ))}</tbody>
       </table></div>
 
+      {v.data.spotCheckStates && <SpotCheckStates data={v.data.spotCheckStates} />}
+
       <h3>RTO to district crosswalk</h3>
       <p>
-        {formatIN(cw.matched)} of {formatIN(cw.rtos)} RTOs ({formatPct(cw.rtoShareMatched)}) match a 2021 district, carrying {formatPct(cw.evShareMatched, 1)} of RTO EVs.
-        In Maharashtra, {cw.maharashtra.matched} of {cw.maharashtra.rtos} RTOs match, carrying {formatPct(cw.maharashtra.evShareMatched, 1)} of its RTO EVs.
+        {formatIN(cw.matched)} of {formatIN(cw.rtos)} RTOs ({formatPct(cw.rtoShareMatched)}) are placed in a 2021 district, by district name or by the office town in the GeoNames gazetteer, carrying {formatPct(cw.evShareMatched, 1)} of RTO EVs.
+        In Maharashtra, {cw.maharashtra.matched} of {cw.maharashtra.rtos} RTOs are placed, carrying {formatPct(cw.maharashtra.evShareMatched, 1)} of its RTO EVs.
       </p>
       <div className="table-wrap"><table className="table">
         <caption>Matches by method, all India</caption>
@@ -99,6 +105,37 @@ function ValidationRecord() {
       </table></div>
       <p>Known failure modes:</p>
       <ul className="limits">{cw.failureModes.map((f) => <li key={f}>{f}</li>)}</ul>
+    </>
+  );
+}
+
+/** Every state with stations: its highest- and lowest-gap district, counted against the operators' own maps. */
+function SpotCheckStates({ data }: { data: NonNullable<Validation['spotCheckStates']> }) {
+  const n = data.states.reduce((a, s) => a + s.districts.length, 0);
+  return (
+    <>
+      <h3>Spot-check, every state</h3>
+      <p>
+        {formatIN(n)} districts in {formatIN(data.states.length)} states: the highest- and lowest-gap district of each, with stations found against the
+        rows inside the district on the Tata Power and Statiq maps. {data.note}
+      </p>
+      <div className="table-wrap method-scroll"><table className="table">
+        <caption>States, coverage and the two districts checked</caption>
+        <thead><tr><th>State</th><th className="num">Official</th><th className="num">Found</th><th className="num">Coverage</th>
+          <th>High-gap district</th><th className="num">Stations</th><th className="num">Operator map rows</th>
+          <th>Low-gap district</th><th className="num">Stations</th><th className="num">Operator map rows</th></tr></thead>
+        <tbody>{data.states.map((s) => {
+          const [hi, lo] = [s.districts.find((d) => d.role === 'high-gap'), s.districts.find((d) => d.role === 'low-gap')];
+          const cells = (d?: (typeof s.districts)[number]) => d
+            ? <><td>{d.name}</td><td className="num">{formatIN(d.stations)}</td><td className="num">{formatIN(d.operatorMap.tataPower + d.operatorMap.statiq)}</td></>
+            : <><td>–</td><td className="num">–</td><td className="num">–</td></>;
+          return (
+            <tr key={s.state}><td>{s.state}</td><td className="num">{formatIN(s.official)}</td><td className="num">{formatIN(s.stateStations)}</td>
+              <td className="num">{formatPct(s.stateCoverage)}</td>{cells(hi)}{cells(lo)}</tr>
+          );
+        })}</tbody>
+      </table></div>
+      <p>Operator rows in the scraped files: Tata Power {formatIN(data.operatorRowsTotal.tataPower)}, Statiq {formatIN(data.operatorRowsTotal.statiq)}. Coverage above 100% means we found more stations than the official count, which is older.</p>
     </>
   );
 }
@@ -154,7 +191,7 @@ export default function MethodView() {
 
       <section aria-labelledby="m-val">
         <h2 id="m-val">Validation</h2>
-        <p>Every check of the model against something it was not built from, in one place. The pipeline checks come first, then the backtest, the RTO check, the station spot-check and the crosswalk note.</p>
+        <p>Every check of the model in one place. The RTO check shares its RTO placement with the model, so it tests the district split, not the placement. The pipeline checks come first, then the backtest, the RTO check, the station spot-check and the crosswalk note.</p>
         <h3>Pipeline checks</h3>
         <ul className="checks">
           {meta.validation.map((v) => (
@@ -175,11 +212,11 @@ export default function MethodView() {
             as of {national.chargersOfficialAsOf}, a coverage of {formatPct(national.coverageShare)}. A district with no chargers here may have some we cannot see. Treat a gap as a place to check, not proof of absence.
           </li>
           <li>
-            <strong>District EV counts are modelled.</strong> <ModelledTag /> State VAHAN totals are measured. We allocate them to {formatIN(districts.length)} districts using matched RTO registrations, or household and night-light indicators where no RTO matched, so district figures carry error even where state totals are exact.
+            <strong>District EV counts are modelled.</strong> <ModelledTag /> State VAHAN totals are measured. We allocate them to {formatIN(districts.length)} districts using registrations at the RTOs placed in each district, or household and night-light indicators where a district has no RTO office, so district figures carry error even where state totals are exact.
           </li>
           <li>Coverage factors differ by state; {covered} of {states.length} states have a factor of 0.5 or more, so adjusted counts are least reliable elsewhere.</li>
           <li>Corridor paths use MoRTH highway geometry from June 2022. Holes in that layer are bridged with straight lines.</li>
-          <li>District EVs use RTO registrations where an RTO matched. RTO areas are not district boundaries, and a vehicle may charge away from where it is registered.</li>
+          <li>District EVs use registrations at the RTOs whose office lies in the district. RTO areas are not district boundaries, and a vehicle may charge away from where it is registered.</li>
           <li>Census 2011 population is old. Split districts are apportioned by area.</li>
           <li>Site recommendations are candidates for survey, not approved locations. Land, ownership and grid capacity are not checked.</li>
         </ul>

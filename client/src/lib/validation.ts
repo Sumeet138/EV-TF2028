@@ -52,8 +52,10 @@ export function sourceCells(bySource: Record<string, number>, order: string[]): 
 export function vahanHeadline(v: Validation['vahan']): string {
   if (v.status === 'pending') return 'Pending: the RTO export from the Parivahan dashboard is not in yet.';
   const n = v.districts.length;
-  return `Maharashtra, across ${n} district${n === 1 ? '' : 's'}: modelled EVs are off by ${v.wapePct ?? DASH}% of the RTO count (weighted); `
-    + `the state total is ${formatErrorPct(v.stateErrorPct)}.`;
+  // stateModelled is the sum of the district split, which equals the measured VAHAN state total by construction.
+  return `Maharashtra, across ${n} district${n === 1 ? '' : 's'}: modelled district EVs are off by ${v.wapePct ?? DASH}% of the RTO count (weighted). `
+    + `The districts add up to the measured VAHAN state total of ${formatCompactIN(v.stateModelled)}; the RTO export counts ${formatCompactIN(v.stateActual)}, `
+    + `so the two measured totals differ by ${formatErrorPct(v.stateErrorPct)}.`;
 }
 
 /** One or two sentences for the all-India RTO comparison. */

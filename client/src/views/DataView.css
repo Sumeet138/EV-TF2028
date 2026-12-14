@@ -1,4 +1,27 @@
-.data { padding: var(--sp-6) var(--sp-5); max-width: 880px; margin: 0 auto; display: grid; gap: var(--sp-6); line-height: 1.6; }
+.data {
+  padding: var(--sp-6) var(--sp-5); max-width: 1280px; margin: 0 auto; line-height: 1.6;
+  display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: 'head aside' 'main aside'; grid-template-rows: auto 1fr; gap: var(--sp-6) var(--sp-7); align-items: start;
+}
+.data-head { grid-area: head; }
+.data-main { grid-area: main; display: grid; gap: var(--sp-6); min-width: 0; }
+/* Side column: the reach of the checks stays beside the reading on a wide screen. */
+.data-aside { grid-area: aside; position: sticky; top: var(--sp-5); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--sp-4); }
+.data-aside h2 { font-size: var(--fs-16); font-stretch: 100%; }
+.data-aside h3 { font-size: var(--fs-14); margin: var(--sp-4) 0 var(--sp-1); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.data-aside > p { font-size: var(--fs-13); color: var(--ink-soft); line-height: 1.45; }
+.data-cov { display: grid; gap: var(--sp-3); margin: 0; }
+.data-cov dt { font-size: var(--fs-13); color: var(--ink-soft); }
+.data-cov dd { margin: 0; font: 800 var(--fs-28)/1.1 var(--font-display); }
+.data-cov p { margin: 2px 0 0; font-size: var(--fs-12); color: var(--ink-soft); line-height: 1.4; }
+.data-low { list-style: none; padding: 0; margin: var(--sp-2) 0 0; display: grid; gap: var(--sp-2); font-size: var(--fs-13); }
+.data-low li { display: grid; grid-template-columns: 96px 1fr 40px; gap: var(--sp-2); align-items: center; }
+.data-low b { text-align: right; font-variant-numeric: tabular-nums; }
+.data-bar { height: 8px; background: var(--chalk); border: 1px solid var(--line); border-radius: 2px; }
+.data-bar i { display: block; height: 100%; background: var(--rani); border-radius: 2px; }
+@media (max-width: 1100px) {
+  .data { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'aside' 'main'; }
+  .data-aside { position: static; }
+}
 .data > * { min-width: 0; }
 .data h1 { font-size: var(--fs-40); font-stretch: 112%; line-height: 1.1; }
 .data h2 { font-size: var(--fs-20); margin-bottom: var(--sp-3); }

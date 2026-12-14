@@ -14,11 +14,12 @@
 .plan-split b { text-align: right; font-variant-numeric: tabular-nums; }
 .plan-bar { height: 10px; background: color-mix(in srgb, var(--line) 50%, var(--white)); border-radius: 2px; }
 .plan-bar i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
-.plan-stops { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-3); }
+/* Next stops: four milestones in one row, or two by two when narrow, never three and an orphan. */
+.plan-stops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.plan-stops .plan-stop, .plan-stops .plan-stop .milestone { width: 100%; min-width: 0; }
 @media (max-width: 900px) {
   .plan { padding: var(--sp-4); }
   .plan-grid { grid-template-columns: minmax(0, 1fr); }
-  .plan-stops .milestone { width: calc(50% - var(--sp-2)); }
 }
 
 .plan-adjust { margin-top: var(--sp-4); }
@@ -88,5 +89,5 @@
 .ff-pt { cursor: pointer; }
 .ff-dot { transition: r var(--dur-1) var(--ease-out), fill var(--dur-1) var(--ease-out); }
 .ff-pt:hover .ff-dot { r: 5px; fill: var(--rani); }
-@media (max-width: 900px) { .plan-stops .plan-stop { width: calc(50% - var(--sp-2)); } .plan-stops .plan-stop .milestone { width: 100%; } }
+@media (max-width: 1180px) { .plan-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

@@ -12,12 +12,16 @@ export interface MilestoneProps {
   /** Slide up on mount (240ms). Give the element key={id} to replay on selection change. */
   animate?: boolean;
   className?: string;
+  /** What the cap code is. District caps hold Census district codes, which look like RTO codes but are not. */
+  capLabel?: string;
 }
 /** NH milestone: white stone, marigold rounded cap. Signature component, use only for the selected district and planner next stops. */
-export function Milestone({ cap, reading, unit, sub, animate = true, className = '' }: MilestoneProps) {
+export function Milestone({ cap, reading, unit, sub, animate = true, className = '', capLabel = 'Census district code' }: MilestoneProps) {
   return (
     <figure className={`milestone ${animate ? 'milestone-in' : ''} ${className}`}>
-      <div className="milestone-cap">{cap}</div>
+      <div className="milestone-cap" title={`${capLabel} ${cap}, not a vehicle registration (RTO) code`}>
+        <span className="sr-only">{capLabel} </span>{cap}
+      </div>
       <div className="milestone-body">
         <div className="milestone-reading">{reading}</div>
         <div className="milestone-unit">{unit}</div>

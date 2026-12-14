@@ -3,6 +3,7 @@ import { Check, Copy, Download } from 'lucide-react';
 import { chargerRecords, toCsv } from '../lib/chargerRecords';
 import { useChargers, useData } from '../lib/data';
 import { formatDay, formatIN, formatPct } from '../lib/format';
+import { hrefFor } from '../lib/route';
 import { Button } from '../ui';
 import './DataView.css';
 
@@ -68,13 +69,42 @@ function DownloadButton() {
   );
 }
 
+/** How far the checks reach across India: the counts behind every "validated" claim. */
+function CoverageAside() {
+  const { national, states } = useData();
+  const c = national.nationalCoverage;
+  if (!c) return null;
+  const low = c.lowCoverageStateNames.map((n) => states.find((s) => s.name === n)).filter((s) => s != null);
+  return (
+    <aside className="data-aside" aria-labelledby="d-cov">
+      <h2 id="d-cov">How far the checks reach</h2>
+      <dl className="data-cov">
+        <div><dt>States and UTs with RTO counts</dt><dd>{formatIN(c.statesWithRtoData)}</dd></div>
+        <div><dt>States validated</dt><dd>{formatIN(c.statesValidated)}</dd>
+          <p>{formatPct(c.validatedMinEvShare)} or more of their RTO EVs placed in a district</p></div>
+        <div><dt>Districts spot-checked</dt><dd>{formatIN(c.spotCheckedDistricts)}</dd>
+          <p>The highest- and lowest-gap district in {formatIN(c.spotCheckedStates)} states, against operator maps. <a href={hrefFor('method')}>See the method</a></p></div>
+        <div><dt>Urban centres</dt><dd>{formatIN(c.citiesCovered)}</dd>
+          <p>GHSL urban centres of {formatIN(c.cityMinPopulation / 1e5)} lakh people or more; some are dense rural belts</p></div>
+      </dl>
+      <h3>Low coverage states</h3>
+      <p>We found under {formatPct(c.lowCoverageThreshold)} of the official station count in {formatIN(c.lowCoverageStates)} states, so their charger figures are the least reliable.</p>
+      <ul className="data-low">
+        {low.map((s) => (
+          <li key={s.name}><a href={hrefFor('map', { s: s.name })}>{s.name}</a><span className="data-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, s.coverageFactor) * 100}%` }} /></span><b>{formatPct(s.coverageFactor)}</b></li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 export default function DataView() {
   const { meta, national } = useData();
   const ig = meta.integration;
   const official = national.chargersOfficial;
   return (
     <article className="data">
-      <header>
+      <header className="data-head">
         <h1>Data</h1>
         <p>
           The unified charger list: what it is built from, how duplicates were merged, and how to take it away.
@@ -89,6 +119,9 @@ export default function DataView() {
         )}
       </header>
 
+      <CoverageAside />
+
+      <div className="data-main">
       {ig && (
         <section aria-labelledby="d-src">
           <h2 id="d-src">Charger sources</h2>
@@ -168,6 +201,7 @@ export default function DataView() {
           ))}
         </ul>
       </section>
+      </div>
     </article>
   );
 }

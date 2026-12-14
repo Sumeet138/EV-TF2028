@@ -29,3 +29,6 @@
 .method .table caption { caption-side: top; text-align: left; padding: var(--sp-2) var(--sp-3); font-weight: 600; font-size: var(--fs-14); }
 .method .dir { color: var(--ink-soft); font-size: var(--fs-12); }
 .method .pending { border-left: 3px solid var(--rani); padding-left: var(--sp-3); color: var(--ink-soft); max-width: 68ch; }
+
+.method .method-scroll { max-height: 480px; }
+.method .method-scroll .table th { white-space: normal; }

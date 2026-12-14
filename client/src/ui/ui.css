@@ -57,7 +57,7 @@
 .slider input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--marigold); border: 2px solid var(--peacock-900); }
 
 /* Tabs */
-.tabs { display: flex; gap: var(--sp-1); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs { display: flex; gap: var(--sp-1); border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
 .tabs button {
   background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
   padding: var(--sp-2) var(--sp-4); font-weight: 600; color: var(--ink-soft); cursor: pointer; white-space: nowrap; border-radius: 0;

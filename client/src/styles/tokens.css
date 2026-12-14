@@ -23,16 +23,31 @@
   --gap-4: #d6085e;
   --gap-5: #85033a;
   --gap-none: #e4e7e4;
-  /* Bivariate map, --biv-<EV third>-<charger third>: EVs pale to rani, chargers pale to ink, multiplied */
-  --biv-0-0: #e8e6e5;
-  --biv-1-0: #e794b3;
-  --biv-2-0: #cc0859;
-  --biv-0-1: #a1acab;
-  --biv-1-1: #a06f85;
-  --biv-2-1: #8e0642;
-  --biv-0-2: #415255;
-  --biv-1-2: #413543;
-  --biv-2-2: #390321;
+  /* Bivariate map, --biv-<EV third>-<charger-per-EV third>. EVs run pale to rani, chargers per EV pale to blue,
+     both high runs to deep ink. Joshua Stevens' 3x3 method (2015), hue-shifted to the brand. Lightness falls along
+     the diagonal (OKLab L 0.95, 0.73, 0.27) and the two named corners stay apart under protan, deutan and tritan
+     simulation (OKLab delta E 15.8); the worst neighbouring pair is 5.8, above ColorBrewer's seqseq2 (5.2). */
+  --biv-0-0: #eeeeec;
+  --biv-0-1: #a6cbe9;
+  --biv-0-2: #3a86c8;
+  --biv-1-0: #f6b0c4;
+  --biv-1-1: #b39fbe;
+  --biv-1-2: #4a5e9e;
+  --biv-2-0: #e0306f;
+  --biv-2-1: #9c2f6c;
+  --biv-2-2: #2a1f45;
+
+  /* Map point layers. Three categorical hues validated all-pairs (dataviz reference palette, slots 1-3). */
+  --cat-1: #2a78d6;
+  --cat-2: #eb6834;
+  --cat-3: #1baf7a;
+  /* Chart series, from the bivariate poles so charts and map speak one language: EVs are rani, chargers are blue,
+     the ratio between them is ink. Text never wears these; a mark beside the text carries identity. */
+  --series-evs: var(--rani);
+  --series-chargers: var(--biv-0-2);
+  --series-ratio: var(--ink);
+  /* Highway gap stretches: the NH milestone's marigold, cased in ink, so they never read as a district gap (rani). */
+  --corridor-gap: var(--marigold);
 
   /* shell text */
   --on-peacock: #10201f;
@@ -58,7 +73,7 @@
   --sp-5: 24px;
   --sp-6: 32px;
   --sp-7: 48px;
-  --sp-8: 64px;
+  --sp-8: 64px; /* 8px grid; 4 and 12 are the only half steps, for tight inline gaps */
 
   --radius-control: 4px;
   --radius-panel: 8px;
@@ -69,5 +84,13 @@
   /* Motion only explains state (DESIGN.md): hover and press 120ms, things arriving 180ms. Reduced motion turns both off (index.css). */
   --dur-1: 120ms;
   --dur-2: 180ms;
-  --rail-w: 224px;
+  /* Orchestrated selection (lib/motion.ts mirrors these): camera, then sheet, then numbers. */
+  --dur-3: 240ms;
+  --dur-camera: 800ms;
+  --delay-panel: 360ms;
+  --dur-crossfade: 400ms;
+  --stagger: 70ms; /* page-load entrance and count-up stagger (MOTION.stagger) */
+  --rail-w: 88px;
+  --sheet-w: 380px;
+  --controls-w: 280px;
 }

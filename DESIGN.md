@@ -13,6 +13,8 @@ Light mode only. Three colours: ink, marigold, rani. Tokens live in `client/src/
 - `--ink` for text and outlines, `--marigold` for action, selection and the milestone cap, `--rani` for gaps and critical state.
 - `--chalk` page ground, `--white` surfaces, `--line` hairlines.
 - Gap scale: one hue, pale to deep rani, `--gap-1` to `--gap-5`. No-data is `--gap-none` with a hatch on the map.
+- Bivariate map (`--biv-*`): EVs pale to rani, chargers per EV pale to blue, both high to deep ink. Joshua Stevens' 3x3 method, lightness-separated along the diagonal and checked under colour-blind simulation. Every cell has a plain name (`lib/bivariate.ts`).
+- Map points (`--cat-1` to `--cat-3`): three categorical hues, the most a map can tell apart. Highway gap stretches are marigold cased in ink, never rani.
 - Older token names (peacock, parrot, sindoor, indigo-dye) stay as aliases of these values.
 
 ## Type
@@ -33,7 +35,9 @@ The NH milestone is the one place the world becomes literal: a white stone with 
 
 ## Motion
 
-Motion only explains state: a loading shimmer, progress, a short hover transition. No keyframe flourishes, pulses or slide-ins.
+Motion only explains state: a loading shimmer, progress, a short hover transition. No keyframe flourishes or pulses.
+
+One orchestrated sequence, for selecting a district on the map, from one timing system (`--dur-camera`, `--delay-panel`, `--dur-3`, `--dur-crossfade` in tokens.css, mirrored in `client/src/lib/motion.ts`): the camera flies first (800 ms, ease-out), the docked sheet slides 16 px and fades in as it settles, then its key numbers count up with a 70 ms stagger. Colour-mode and 3D switches crossfade over 400 ms. Under `prefers-reduced-motion` every change is instant, delays included.
 
 ## Refuse
 

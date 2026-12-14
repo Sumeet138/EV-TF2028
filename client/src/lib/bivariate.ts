@@ -26,29 +26,30 @@ export function bivariateClass(evs: number, chargersPerEv: number, b: BivBreaks)
   return { ev: third(evs, b.evs), ch: third(chargersPerEv, b.chargers) };
 }
 
-/** Only the four corners carry a name. */
-export function bivariateName({ ev, ch }: BivClass): string | null {
-  if (ev === 2 && ch === 0) return 'Under-served';
-  if (ev === 0 && ch === 2) return 'Ahead of demand';
-  if (ev === 2 && ch === 2) return 'Busy';
-  if (ev === 0 && ch === 0) return 'Early';
-  return null;
+// Every cell has a plain name, indexed [ev][ch]. Along a row, chargers per EV rise to the right.
+const NAMES: [string, string, string][] = [
+  ['Early', 'Early, some cover', 'Ahead of demand'],
+  ['Falling behind', 'Middle', 'Well supplied'],
+  ['Under-served', 'Strained', 'Busy'],
+];
+const AMOUNT = ['few', 'some', 'many'] as const;
+
+/** Plain name for any of the nine cells. */
+export function bivariateName({ ev, ch }: BivClass): string {
+  return NAMES[ev][ch];
 }
 
-const MEANING: Record<string, string> = {
-  'Under-served': 'many EVs, few chargers for them',
-  'Ahead of demand': 'few EVs, many chargers for them',
-  Busy: 'many EVs, and chargers keeping up',
-  Early: 'few EVs, few chargers for them',
-};
-const LEVEL = ['bottom', 'middle', 'top'] as const;
-
-/** What a class means, in words: "Under-served: many EVs, few chargers." */
+/** What a class means, in words: "Under-served: many EVs, few chargers for them." */
 export function bivariateMeaning(c: BivClass): string {
-  const name = bivariateName(c);
-  if (name) return `${name}: ${MEANING[name]}.`;
-  if (c.ev === c.ch) return `${LEVEL[c.ev][0].toUpperCase()}${LEVEL[c.ev].slice(1)} third for both EVs and chargers per EV.`;
-  return `EVs in the ${LEVEL[c.ev]} third, chargers per EV in the ${LEVEL[c.ch]} third.`;
+  const words = c.ev === 2 && c.ch === 2 ? 'many EVs, and chargers keeping up' : `${AMOUNT[c.ev]} EVs, ${AMOUNT[c.ch]} chargers for them`;
+  return `${bivariateName(c)}: ${words}.`;
+}
+
+/** Legend order: rows from most EVs to fewest, columns from fewest chargers per EV to most. */
+export function bivariateCells(): BivClass[] {
+  const out: BivClass[] = [];
+  for (const ev of [2, 1, 0] as Third[]) for (const ch of [0, 1, 2] as Third[]) out.push({ ev, ch });
+  return out;
 }
 
 /** Plain sentence for the hover tooltip. EVs are always labelled modelled. */

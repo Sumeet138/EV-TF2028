@@ -3,7 +3,7 @@
 // a person's name, and the BEE snapshot behind many of them holds contact details.
 import type { ChargerRecord, Chargers, District } from '../types';
 
-/** Sources that are an operator's own map: the operator is known. BEE, OCM and OSM list many operators. */
+/** Sources that are an operator's own map: the operator is known. BEE, OCM, EV Charge India and OSM list many operators. */
 const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
 
 type DistrictRef = Pick<District, 'id' | 'name' | 'state'>;

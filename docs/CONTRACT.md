@@ -13,13 +13,13 @@ data/raw + data/data.csv + data/india_districts.geojson
   -> scripts/pipeline/05_context.py    -> data/processed/districts_context.csv, states_context.csv, sites_context.json,
                                           context_points.json, powerplants.json, cities.json, context_national.json,
                                           assumptions_context.json (adds fields and files only)
-  -> scripts/pipeline/06_validation.py -> data/processed/validation.json (backtest, VAHAN RTO check, spot-check, crosswalk note)
+  -> scripts/pipeline/06_validation.py -> data/processed/validation.json (backtest, VAHAN RTO check, spot-checks, crosswalk note)
   -> scripts/pipeline/07_export.py     -> client/public/data/*.json
 ```
 
 Run everything: `PYTHONUTF8=1 uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy --with rasterio python scripts/pipeline/run_all.py` (`run_all.py` runs every `[0-9][0-9]_*.py` in order). Step 05 needs the WorldPop and GHSL downloads listed in `data/README.md`; set `RAW_DIR` to read them from another checkout.
 
-Step 05 never changes existing fields. Step 07's validation list compares every existing district, state and site field with the committed `client/public/data/` files (a site `reason` may only gain appended context words) and fails the export on any difference.
+Step 05 never changes existing fields. Step 07's validation list compares every existing district, state and site field with the committed `client/public/data/` files (a site `reason` may only gain appended context words, and the corridor sentence step 04 adds to urban sites within 5 km of a corridor) and fails the export on any difference.
 
 `data/processed/` is committed, small, and regenerable. Keep `client/public/data/` under 12 MB in total.
 
@@ -31,7 +31,7 @@ Step 05 never changes existing fields. Step 07's validation list compares every 
 | `districts.json` | `District[]` |
 | `states.json` | `State[]` |
 | `national.json` | `National` |
-| `chargers.json` | `Chargers` |
+| `chargers.json` | `Chargers`. `ChargerRow[3]` (name) is `null` unless the station's source is a company map (Tata Power, Statiq, Operators); phone numbers and 7+ digit runs are stripped |
 | `substations.json` | `SubstationRow[]` |
 | `corridors.json` | `Corridor[]` |
 | `sites.json` | `Site[]` |
@@ -39,16 +39,20 @@ Step 05 never changes existing fields. Step 07's validation list compares every 
 | `meta.json` | `Meta` (`integration` holds charger listings, merged stations and snapshot dates per source, for the Data page) |
 | `context.json` | `ContextPoints`, lazy-loaded: tourism sites, industrial areas, airports |
 | `powerplants.json` | `PowerPlants`, lazy-loaded |
-| `cities.json` | `City[]`: Pune and Mumbai clips (GHSL urban centre cut to the city's districts) with their aggregates |
-| `validation.json` | `Validation`, lazy-loaded by the Method page (`useValidation()`). `vahan.status` is `pending` until the RTO export is in `data/raw/vahan_rto/` |
+| `cities.json` | `City[]`: one clip per GHSL urban centre in India of 10 lakh or more (77; Pune and Mumbai district sets fixed by hand), cut to its districts, with aggregates; `id` = slug of the UCDB name; sorted by `ucdbPopulation2025` |
+| `validation.json` | `Validation`, lazy-loaded by the Method page (`useValidation()`). `vahan.status` is `pending` until the RTO export is in `data/raw/vahan_rto/`. `spotCheckStates` holds the highest- and lowest-gap district of every state with stations |
 
-Context fields (step 05, all additive): `District.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `urbanExtentShare`, `context`; `State.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `uptime`; `Site.gridReadiness`; `National.pmEdrive`, `National.omcStations`. Every figure, threshold and source behind them is in `Meta.assumptions` and `Meta.sources`.
+Context fields (step 05, all additive): `District.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `urbanExtentShare`, `context`; `State.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `uptime`; `Site.gridReadiness`; `National.pmEdrive`, `National.omcStations`.
+
+National coverage fields (ticket 9, all additive): `State.coverageLow` (coverage factor under 0.4); `National.nationalCoverage` (`NationalCoverage`: statesWithRtoData, statesValidated, citiesCovered, spotCheckedDistricts, lowCoverageStates and their definitions); `City.ucdbPopulation2025`; `Validation.spotCheckStates`. Every figure, threshold and source behind them is in `Meta.assumptions` and `Meta.sources` (ticket 9: `coverage-low`, `national-coverage`, `validation-spot-check-states`, `charger-names`, `city-clip`).
 
 ## API
 
 `server/src/index.ts` serves read-only JSON under `/api`: `health`, `national`, `states`, `states/:name`, `districts` (`?state=`, `?band=`), `districts/:id`, `chargers` (`?state=`, `?districtId=`), `corridors`, `sites` (`?districtId=`), `meta`.
 
 `/api/chargers` and the Data page CSV serve the same `ChargerRecord` rows (built in `client/src/lib/chargerRecords.ts` and mirrored in the server). They never carry station names, phone numbers or contacts.
+
+`scripts/check_official_updates.py` (stdlib) prints PIB releases about charging newer than the official dates in `national.json`. It reads only; it never changes data.
 
 ## Honesty rules
 
