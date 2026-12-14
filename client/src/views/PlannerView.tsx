@@ -196,10 +196,13 @@ export default function PlannerView() {
 
           <Panel title={`Next stops in ${state}`}>
             {unscored > 0 && <p className="plan-sub">{unscored} {unscored === 1 ? 'district has' : 'districts have'} no census data and {unscored === 1 ? 'is' : 'are'} left out.</p>}
-            <p className="plan-sub">Districts needing the most new chargers. <ModelledTag /></p>
+            <p className="plan-sub">Districts needing the most new chargers; pick one to plan it. <ModelledTag /></p>
             <div className="plan-stops">
               {next.map(({ d, f }) => (
-                <Milestone key={`${d.id}-${year}-${scen}`} cap={d.code} reading={formatIN(f.chargersToAdd)} unit="chargers to add" sub={d.name} animate={false} />
+                <button key={`${d.id}-${year}-${scen}`} type="button" className="plan-stop" onClick={() => openDistrict(d.id)}
+                  aria-label={`${d.name}: ${formatIN(f.chargersToAdd)} chargers to add, modelled. Plan this district`}>
+                  <Milestone cap={d.code} reading={formatIN(f.chargersToAdd)} unit="chargers to add" sub={d.name} />
+                </button>
               ))}
             </div>
           </Panel>

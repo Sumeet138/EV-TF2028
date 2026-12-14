@@ -21,3 +21,17 @@
   .data .api li { grid-template-columns: 1fr; gap: 0; }
 }
 .data header p.data-foot { font-size: var(--fs-13); }
+
+/* Interaction states */
+.data .api-route { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.copy-url {
+  display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 24px; padding: 0 var(--sp-1);
+  background: none; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--ink-soft); cursor: pointer;
+  font-size: var(--fs-12); font-weight: 600;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.copy-url:hover { color: var(--ink); border-color: var(--line); background: var(--white); }
+.copy-url:active { transform: translateY(1px); }
+.copy-url[data-done] { color: var(--peacock-700); }
+.dl-loading { display: grid; gap: var(--sp-2); max-width: 240px; }
+

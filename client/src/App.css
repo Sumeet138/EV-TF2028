@@ -14,16 +14,19 @@ main { min-width: 0; min-height: 0; overflow: auto; }
 .rail nav a {
   display: flex; align-items: center; gap: var(--sp-3); min-height: 40px; padding: 0 var(--sp-3);
   border-radius: var(--radius-control); color: var(--on-peacock); text-decoration: none; font-weight: 500;
-  transition: background-color 120ms var(--ease-out);
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
+.rail nav a:active { transform: translateY(1px); }
 .rail nav a svg { width: 18px; height: 18px; flex: none; }
-.rail nav a:hover { background: var(--chalk); }
+.rail nav a:hover { background: var(--chalk); color: var(--ink); }
+.rail nav a[aria-current='page']:hover { background: color-mix(in srgb, var(--marigold) 88%, var(--ink)); }
 .rail nav a[aria-current='page'] { background: var(--marigold); color: var(--ink); font-weight: 600; }
 .coverage { margin-top: auto; padding: var(--sp-3); font-size: var(--fs-12); line-height: 1.45; color: var(--on-peacock-soft); border: 1px solid var(--line); border-radius: var(--radius-control); }
 .coverage strong { color: var(--ink); font-weight: 600; }
 
 .boot { display: grid; align-content: center; justify-items: start; gap: var(--sp-3); min-height: 50vh; max-width: 480px; margin: 0 auto; padding: var(--sp-6) var(--sp-4); color: var(--ink-soft); }
 .boot h1 { color: var(--ink); }
+.boot .skeleton { width: 240px; }
 .boot-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--marigold); display: inline-block; margin-right: var(--sp-2); }
 
 @media (max-width: 719px) {

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Copy, Download } from 'lucide-react';
 import { chargerRecords, toCsv } from '../lib/chargerRecords';
 import { useChargers, useData } from '../lib/data';
 import { formatDay, formatIN, formatPct } from '../lib/format';
@@ -28,6 +28,23 @@ const API: { path: string; what: string }[] = [
   { path: '/api/meta', what: 'Sources, assumptions, norms and validation checks' },
 ];
 
+/** Copies the full URL of an API route; says "Copied" for a moment so the click visibly worked. */
+function CopyUrl({ path }: { path: string }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(false), 1500);
+    return () => clearTimeout(t);
+  }, [done]);
+  const copy = () => navigator.clipboard?.writeText(new URL(path, window.location.origin).href).then(() => setDone(true), () => {});
+  return (
+    <button type="button" className="copy-url" onClick={copy} data-done={done || undefined} aria-label={done ? `Copied ${path}` : `Copy the URL of ${path}`}>
+      {done ? <Check aria-hidden="true" size={14} /> : <Copy aria-hidden="true" size={14} />}
+      <span aria-live="polite">{done ? 'Copied' : ''}</span>
+    </button>
+  );
+}
+
 function DownloadButton() {
   const { districts } = useData();
   const chargers = useChargers();
@@ -35,7 +52,7 @@ function DownloadButton() {
   if (!armed) {
     return <Button variant="primary" onClick={() => setArmed(true)}><Download aria-hidden="true" size={16} /> Prepare CSV download</Button>;
   }
-  if (chargers.status === 'loading') return <p role="status">Loading charger file</p>;
+  if (chargers.status === 'loading') return <p role="status" className="dl-loading">Loading charger file<span className="skeleton" aria-hidden="true" /></p>;
   if (chargers.status === 'error') return <p role="alert">Charger file did not load: {chargers.error.message}</p>;
   const save = () => {
     const blob = new Blob([toCsv(chargerRecords(chargers.data, districts))], { type: 'text/csv;charset=utf-8' });
@@ -144,7 +161,10 @@ export default function DataView() {
         <p>The same data as JSON, no key needed. Every route answers GET only.</p>
         <ul className="api">
           {API.map((r) => (
-            <li key={r.path}><a href={r.path} target="_blank" rel="noreferrer"><code>{r.path}</code></a> <span>{r.what}</span></li>
+            <li key={r.path}>
+              <span className="api-route"><a href={r.path} target="_blank" rel="noreferrer"><code>{r.path}</code></a><CopyUrl path={r.path} /></span>
+              <span>{r.what}</span>
+            </li>
           ))}
         </ul>
       </section>

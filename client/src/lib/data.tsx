@@ -104,7 +104,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => (state.status === 'ready' ? state.data : null), [state]);
 
   if (state.status === 'loading') {
-    return <div className="boot" role="status" aria-live="polite"><span className="boot-dot" />Loading district data</div>;
+    return <div className="boot" role="status" aria-live="polite"><span><span className="boot-dot" />Loading district data</span><span className="skeleton" aria-hidden="true" /></div>;
   }
   if (state.status === 'error') {
     return (

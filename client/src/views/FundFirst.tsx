@@ -5,7 +5,7 @@ import { fundFirst, type FundRow } from '../lib/planning';
 import { ModelledTag, Panel, Table, type Column } from '../ui';
 
 /** Cumulative share of the national 2030 shortfall against rank, plain SVG. */
-function CumulativeLine({ rows }: { rows: FundRow[] }) {
+function CumulativeLine({ rows, name, onOpen }: { rows: FundRow[]; name: (id: string) => string; onOpen: (id: string) => void }) {
   const W = 360, H = 170, L = 40, R = 14, T = 14, B = 26;
   const n = rows.length;
   const yMax = Math.max(0.05, Math.ceil((rows.at(-1)?.cumShare ?? 0) * 20) / 20);
@@ -27,7 +27,13 @@ function CumulativeLine({ rows }: { rows: FundRow[] }) {
         <text x={L} y={H - 6} className="ff-tick">1st</text>
         <text x={W - R} y={H - 6} textAnchor="end" className="ff-tick">{n}th district</text>
         <path d={d} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
-        {rows.map((r, i) => <circle key={r.id} cx={sx(i)} cy={sy(r.cumShare)} r="2.5" fill="var(--ink)" />)}
+        {rows.map((r, i) => (
+          <g key={r.id} className="ff-pt" onClick={() => onOpen(r.id)}>
+            <title>{`${i + 1}. ${name(r.id)}: ${formatIN(r.toAdd)} to add (modelled), ${formatPct(r.cumShare, 1)} of the shortfall so far`}</title>
+            <circle cx={sx(i)} cy={sy(r.cumShare)} r="9" fill="transparent" />
+            <circle className="ff-dot" cx={sx(i)} cy={sy(r.cumShare)} r="2.5" fill="var(--ink)" />
+          </g>
+        ))}
         {last && <>
           <circle cx={sx(n - 1)} cy={sy(last.cumShare)} r="4" fill="var(--marigold)" stroke="var(--ink)" strokeWidth="1.5" />
           <text x={sx(n - 1) - 8} y={sy(last.cumShare) - 8} textAnchor="end" className="ff-label">{formatPct(last.cumShare)}</text>
@@ -63,7 +69,7 @@ export function FundFirst({ onOpen }: { onOpen: (districtId: string) => void }) 
       </p>
       <div className="ff-grid">
         <Table caption="Districts to fund first" columns={cols} rows={rows} rowKey={(r) => r.id} className="ff-table" />
-        {rows.length > 1 && <CumulativeLine rows={rows} />}
+        {rows.length > 1 && <CumulativeLine rows={rows} name={(id) => districtById.get(id)?.name ?? id} onOpen={onOpen} />}
       </div>
     </Panel>
   );

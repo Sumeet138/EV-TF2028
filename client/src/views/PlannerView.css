@@ -75,3 +75,18 @@
   .brief-small { font-size: 9pt; color: var(--ink-soft); margin: 4pt 0 0; }
   .brief section, .brief-table tr { break-inside: avoid; }
 }
+
+/* Interaction states */
+.plan-bar i { transition: width var(--dur-2) var(--ease-out); } /* bars follow the sliders */
+.plan-stop { all: unset; cursor: pointer; border-radius: 92px 92px 6px 6px; }
+.plan-stop .milestone { transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
+.plan-stop:hover .milestone { border-color: var(--marigold); box-shadow: 0 0 0 1px var(--marigold); }
+.plan-stop:active .milestone { transform: translateY(1px); }
+.plan-stop:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.plan-adjust summary:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--marigold); text-underline-offset: 3px; }
+.ff-open { transition: text-decoration-color var(--dur-1) var(--ease-out); }
+.ff-pt { cursor: pointer; }
+.ff-dot { transition: r var(--dur-1) var(--ease-out), fill var(--dur-1) var(--ease-out); }
+.ff-pt:hover .ff-dot { r: 5px; fill: var(--rani); }
+@media (max-width: 900px) { .plan-stops .plan-stop { width: calc(50% - var(--sp-2)); } .plan-stops .plan-stop .milestone { width: 100%; } }
+

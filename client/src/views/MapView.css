@@ -114,3 +114,18 @@
 .map-legend .map-overlay-legend i.k-gap { background: var(--rani); }
 .map-legend .map-overlay-legend i.k-sites { background: var(--marigold); }
 .map-legend .map-overlay-legend i.k-power { background: var(--ink); }
+
+/* Interaction states */
+.map-layers label { padding: 2px var(--sp-1); margin: 0 calc(-1 * var(--sp-1)); border-radius: var(--radius-control); transition: background-color var(--dur-1) var(--ease-out); }
+.map-layers label:hover { background: var(--chalk); }
+.layer-state { margin-left: auto; font-size: var(--fs-12); }
+.layer-state .skeleton { width: 40px; height: 6px; }
+.map-sheet-x { transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out); }
+.map-sheet-x:hover { background: var(--chalk); }
+.map-links a { text-decoration-color: var(--line); }
+.map-links a:hover { text-decoration-color: var(--marigold); }
+/* Panels and the tooltip fade in where the browser supports @starting-style; no slide-ins (DESIGN.md). */
+.map-tip, .map-sheet, .map-point { transition: opacity var(--dur-2) var(--ease-out); }
+@starting-style { .map-tip, .map-sheet, .map-point { opacity: 0; } }
+.map-tip { transition-duration: var(--dur-1); }
+

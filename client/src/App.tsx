@@ -51,7 +51,7 @@ function Shell() {
         </p>
       </aside>
       <main id="main">
-        <Suspense fallback={<div className="boot" role="status">Loading view</div>}>
+        <Suspense fallback={<div className="boot" role="status">Loading view<span className="skeleton" aria-hidden="true" /></div>}>
           <View />
         </Suspense>
       </main>

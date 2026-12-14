@@ -43,6 +43,15 @@ const BASEMAP_SOURCES = {
   'bm-roads': { type: 'raster', tileSize: 256, maxzoom: 16, tiles: [`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`], attribution: `Roads © ${ESRI_GRAY}` },
 } as const;
 
+// Overlays whose file loads on first use: show progress beside the toggle until it arrives.
+const LAZY_LAYER = { chargers: useChargers, substations: useSubstations, context: useContextPoints, power: usePowerPlants, cities: useCities };
+function LayerLoading({ layer }: { layer: keyof typeof LAZY_LAYER }) {
+  const status = LAZY_LAYER[layer]().status; // same hook for the life of this keyed instance; files are cached
+  if (status === 'ready') return null;
+  if (status === 'error') return <span className="layer-state map-warn">could not load</span>;
+  return <span className="layer-state" role="status" aria-label="Loading layer"><span className="skeleton" /></span>;
+}
+
 function bounds(geom: unknown): [number, number, number, number] {
   const b: [number, number, number, number] = [180, 90, -180, -90];
   const walk = (c: unknown) => {
@@ -147,7 +156,10 @@ export default function MapView() {
       m.addLayer({ id: 'district-hatch', type: 'fill', source: 'districts', filter: ['==', ['get', 'band'], 0], paint: { 'fill-pattern': 'hatch' } });
       m.addLayer({ id: 'bm-roads', type: 'raster', source: 'bm-roads', minzoom: 5, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.85 } });
       m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': css('--white'), 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 7, 1.2, 10, 2] } });
+      m.addLayer({ id: 'district-hover', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': css('--ink'), 'line-width': 1.5, 'line-opacity': 0.75 } });
       m.addLayer({ id: 'district-sel', type: 'line', source: 'districts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': css('--ink'), 'line-width': 2.5 } });
+      let hovered = '';
+      const hover = (id: string) => { if (id !== hovered) { hovered = id; m.setFilter('district-hover', ['==', ['get', 'id'], id]); } };
       const pointLayers = () => ['sites', 'ch-pt', 'ch-cluster', 'ctx', 'pp'].filter((l) => m.getLayer(l));
       m.on('click', 'district-fill', (e: MapLayerMouseEvent) => {
         if (pointLayers().length && m.queryRenderedFeatures(e.point, { layers: pointLayers() }).length) return; // a point was clicked
@@ -158,9 +170,10 @@ export default function MapView() {
         m.getCanvas().style.cursor = 'pointer';
         const id = e.features?.[0]?.properties?.id as string | undefined;
         const d = id ? districtById.get(id) : undefined;
+        hover(id ?? '');
         setTip(d ? { x: e.point.x, y: e.point.y, d } : null);
       });
-      m.on('mouseleave', 'district-fill', () => { m.getCanvas().style.cursor = ''; setTip(null); });
+      m.on('mouseleave', 'district-fill', () => { m.getCanvas().style.cursor = ''; hover(''); setTip(null); });
       m.on('movestart', () => setTip(null)); // wheel zoom moves the map under a still cursor
       setMap(m);
       m.once('idle', () => setPainted(true));
@@ -262,7 +275,8 @@ export default function MapView() {
         <fieldset className="map-layers">
           <legend>Layers</legend>
           {OVERLAYS.map(([k, l]) => (
-            <label key={k}><input type="checkbox" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />{l}</label>
+            <label key={k}><input type="checkbox" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />{l}
+              {on[k] && k in LAZY_LAYER && <LayerLoading key={k} layer={k as keyof typeof LAZY_LAYER} />}</label>
           ))}
         </fieldset>
       </div>

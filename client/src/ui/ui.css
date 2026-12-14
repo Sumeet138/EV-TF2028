@@ -6,11 +6,13 @@
   min-height: 36px; padding: 0 var(--sp-4);
   border: 1px solid transparent; border-radius: var(--radius-control);
   font-weight: 600; font-size: var(--fs-14); cursor: pointer;
-  transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
+.btn:active:not(:disabled) { transform: translateY(1px); }
 .btn svg { width: 16px; height: 16px; }
 .btn-primary { background: var(--marigold); color: var(--peacock-900); }
 .btn-primary:hover { background: color-mix(in srgb, var(--marigold) 85%, var(--ink)); }
+.btn-primary:active:not(:disabled) { background: color-mix(in srgb, var(--marigold) 75%, var(--ink)); }
 .btn-secondary { background: var(--white); border-color: var(--line); color: var(--ink); }
 .btn-secondary:hover { border-color: var(--peacock-700); }
 .btn-ghost { background: transparent; color: var(--indigo-dye); }
@@ -23,7 +25,9 @@
 .select {
   min-height: 36px; padding: 0 var(--sp-3); width: 100%;
   background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out);
 }
+.select:focus-visible { border-color: var(--focus); }
 .select:hover { border-color: var(--peacock-700); }
 .select:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -42,7 +46,14 @@
 .slider input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%;
   background: var(--marigold); border: 2px solid var(--peacock-900);
+  transition: transform var(--dur-1) var(--ease-out);
 }
+.slider input[type='range']:hover::-webkit-slider-thumb { transform: scale(1.15); }
+.slider input[type='range']:active { cursor: grabbing; }
+.slider input[type='range']:active::-webkit-slider-thumb { transform: scale(1.25); }
+.slider input[type='range']:focus-visible { outline: none; }
+.slider input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--focus); }
+.slider input[type='range']:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--focus); }
 .slider input[type='range']::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--marigold); border: 2px solid var(--peacock-900); }
 
 /* Tabs */
@@ -50,7 +61,9 @@
 .tabs button {
   background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
   padding: var(--sp-2) var(--sp-4); font-weight: 600; color: var(--ink-soft); cursor: pointer; white-space: nowrap; border-radius: 0;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
+.tabs button:hover:not([aria-selected='true']) { border-bottom-color: var(--line); }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--marigold); }
 
@@ -65,14 +78,16 @@
 .table th:not(:has(button)) { padding: var(--sp-2) var(--sp-3); }
 .table th button {
   all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--sp-1); width: 100%;
-  padding: var(--sp-2) var(--sp-3); cursor: pointer;
+  padding: var(--sp-2) var(--sp-3); cursor: pointer; transition: background-color var(--dur-1) var(--ease-out);
 }
 .table th button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .table th.num button { justify-content: flex-end; }
 .table th:hover button { background: color-mix(in srgb, var(--peacock-700) 8%, transparent); }
 .sort-mark { font-size: 9px; width: 10px; color: var(--rani); }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table tbody tr { transition: background-color var(--dur-1) var(--ease-out); }
 .table tbody tr:hover { background: color-mix(in srgb, var(--peacock-700) 6%, var(--white)); }
+.table tbody tr[tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 0; }
 .table tbody tr[tabindex] { cursor: pointer; }
 .table tbody tr[data-selected] { background: color-mix(in srgb, var(--marigold) 22%, var(--white)); }
 
@@ -86,7 +101,9 @@
   display: inline-flex; align-items: center; padding: 0 var(--sp-2); height: 18px; border-radius: var(--radius-chip);
   font: 600 var(--fs-12)/1 var(--font-body); color: var(--indigo-dye); cursor: help;
   background: color-mix(in srgb, var(--indigo-dye) 10%, var(--white)); border: 1px solid color-mix(in srgb, var(--indigo-dye) 35%, var(--white));
+  transition: border-color var(--dur-1) var(--ease-out);
 }
+.tag-modelled:hover { border-color: var(--indigo-dye); }
 
 /* Panel: flat, bordered */
 .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--sp-4); }
@@ -117,3 +134,14 @@
 /* EmptyState */
 .empty { display: grid; justify-items: start; gap: var(--sp-2); padding: var(--sp-6) var(--sp-4); }
 .empty p { color: var(--ink-soft); }
+
+/* Arrivals: a new reading fades in, so a changed selection reads as changed. No movement. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.milestone-in { animation: fade-in var(--dur-2) var(--ease-out) both; }
+
+/* Loading shimmer: a flat bar fading in and out (no gradients, DESIGN.md). The only loop, shown only while data loads. */
+@keyframes shimmer { from { opacity: 0.45; } to { opacity: 1; } }
+.skeleton {
+  display: block; height: 10px; border-radius: var(--radius-chip); width: 100%; background: var(--line);
+  animation: shimmer 0.9s ease-in-out infinite alternate;
+}

@@ -66,5 +66,8 @@
 
   --shadow-float: 0 2px 8px rgba(16, 32, 31, 0.16);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion only explains state (DESIGN.md): hover and press 120ms, things arriving 180ms. Reduced motion turns both off (index.css). */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
   --rail-w: 224px;
 }
