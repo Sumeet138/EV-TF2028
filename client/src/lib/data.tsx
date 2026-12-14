@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type {
-  Chargers, City, ContextPoints, Corridor, PowerPlants, District, DistrictId, Meta, National, Scenarios, Site, State, SubstationRow,
+  Chargers, City, ContextPoints, Corridor, PowerPlants, District, DistrictId, Meta, National, Scenarios, Site, State, SubstationRow, Validation,
 } from '../types';
 
 /** FeatureCollection with properties.id = DistrictId. */
@@ -86,6 +86,7 @@ export const useSubstations = () => useLazy<SubstationRow[]>('substations.json')
 export const useContextPoints = () => useLazy<ContextPoints>('context.json');
 export const usePowerPlants = () => useLazy<PowerPlants>('powerplants.json');
 export const useCities = () => useLazy<City[]>('cities.json');
+export const useValidation = () => useLazy<Validation>('validation.json');
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Lazy<DataShape>>({ status: 'loading' });

@@ -67,6 +67,7 @@ chg = pd.read_csv(need("chargers_clean.csv"))
 scen = json.loads(need("scenarios.json").read_text())
 corr = json.loads(need("corridors.json").read_text())
 sites = json.loads(need("sites.json").read_text())
+valid = json.loads(need("validation.json").read_text(encoding="utf-8"))  # written by 06_validation.py
 assump = []
 for a in ["gap", "forecast", "corridors"]:
     j = json.loads(need(f"assumptions_{a}.json").read_text())
@@ -337,6 +338,11 @@ checks = [
     ("Every site has a grid readiness class", all(s["gridReadiness"] in ("near", "medium", "far") for s in sites), f"{len(sites)} sites"),
     ("Every context point and power plant maps to a district", all(0 <= r[-1] < len(districts) for r in ctx_pts["rows"] + plants["rows"]),
      f"{len(ctx_pts['rows']):,} points, {len(plants['rows'])} power plants"),
+    ("Validation record holds backtest errors (national and Maharashtra, 2024 and 2025)",
+     all({r["year"] for r in valid["backtest"][k] if isinstance(r.get("errorPct"), (int, float)) and math.isfinite(r["errorPct"])} == {2024, 2025}
+         for k in ("national", "maharashtra")),
+     "national stock " + ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in valid["backtest"]["national"] if r["measure"] == "stock")
+     + "; Maharashtra EVs " + ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in valid["backtest"]["maharashtra"] if r["measure"] == "stock")),
     ("Polygon file under 2 MB", (DEST / "districts.geojson").stat().st_size < MAX_GEO, f"{(DEST / 'districts.geojson').stat().st_size / 2**20:.2f} MB, tolerance {tol:.3f} deg"),
 ]
 assump.append({"id": "charger-snapshots", "label": "Charger source snapshot dates",
@@ -344,6 +350,32 @@ assump.append({"id": "charger-snapshots", "label": "Charger source snapshot date
                "source": "Fetch stamps in the raw files (Ola, ChargeMOD, Relux, Zeon), the Overpass timestamp (OSM), the BEE file name (Dec 2024), "
                          "and the date of the commit that added the Tata Power, Statiq and OCM exports (no stamp in those files)",
                "kind": "assumed"})
+# validation record (06_validation.py): its new figures, listed like every other modelled or external number
+bt, vh, sc = valid["backtest"], valid["vahan"], valid["spotCheck"]
+fmt_bt = lambda rows, m: ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in rows if r["measure"] == m)
+assump += [
+    {"id": "validation-backtest", "label": "Forecast backtest (fit 2014-2023, predict 2024-2025)",
+     "value": f"National EV stock error {fmt_bt(bt['national'], 'stock')} (annual registrations {fmt_bt(bt['national'], 'flow')}); "
+              f"Maharashtra EVs {fmt_bt(bt['maharashtra'], 'stock')}, Maharashtra share of national stock {fmt_bt(bt['maharashtra'], 'share')}",
+     "source": bt["method"] + " Error = (predicted - VAHAN) / VAHAN.", "kind": "modelled"},
+    {"id": "validation-vahan-rto", "label": "Modelled district EVs vs RTO counts (Parivahan analytics)",
+     "value": ((f"All India: {vh['national']['rtos']:,} RTOs, {vh['national']['actual']:,} EVs vs {vh['national']['modelled']:,} modelled "
+                f"({vh['national']['errorPct']:+.1f}%); {vh['national']['evShareMatched']:.0%} of RTO EVs placed in {vh['national']['districtsCompared']} districts, "
+                f"WAPE {vh['national']['wapePct']}%, median district error {vh['national']['medianAbsErrorPct']}%. " if vh.get("national") else "")
+               + f"Maharashtra: WAPE {vh['wapePct']}% over {len(vh['districts'])} districts; state total {vh['stateErrorPct']:+.1f}%") if vh["status"] == "ok"
+              else "Pending: RTO export not yet in data/raw/vahan_rto/",
+     "source": "Parivahan analytics 'RTO Wise and Fuel' report, calendar years 2014-2026, ELECTRIC(BOV) + PURE EV, exported by hand in six state groups "
+               "(CAPTCHA; the all-India query times out); RTOs mapped with rto_district_crosswalk.csv. Used for validation only, not in the model.",
+     "kind": "measured"},
+    {"id": "validation-spot-check", "label": "Station spot-check, " + ", ".join(d["name"] for d in sc["districts"]),
+     "value": "; ".join(f"{d['name']} {d['stations']:,} stations" for d in sc["districts"])
+              + f"; {sc['state']} {sc['stateStations']:,} found of {sc['official']:,} official ({sc['stateCoverage']:.1%})",
+     "source": sc["officialSource"] + ". Per-source counts from chargers_clean.csv. Confirmed by eye: "
+               + ", ".join(f"{d['name']} {d['confirmedByEye']}" for d in sc["districts"]) + ".",
+     "kind": "measured"},
+]
+sources.append({"name": "Parivahan analytics dashboard (RTO export, all states)", "layer": "Validation: EV registrations by RTO, 2014-2026",
+                "rows": int(vh.get("rtos", 0)), "licence": "Govt open data (manual export, git-ignored)", "url": "https://analytics.parivahan.gov.in"})
 meta = {"generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sources": sources, "assumptions": assump, "norms": norms,
         "integration": integration, "validation": [{"check": c, "result": r, "pass": bool(p)} for c, p, r in checks]}
 
@@ -351,7 +383,7 @@ meta = {"generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
 sizes = {n: write(n, o) for n, o in [("districts.json", districts), ("states.json", states), ("national.json", national),
                                       ("chargers.json", chargers), ("substations.json", subs), ("corridors.json", corr),
                                       ("sites.json", sites), ("scenarios.json", scen), ("meta.json", meta),
-                                      ("context.json", ctx_pts), ("powerplants.json", plants), ("cities.json", cities)]}
+                                      ("context.json", ctx_pts), ("powerplants.json", plants), ("cities.json", cities), ("validation.json", valid)]}
 sizes["districts.geojson"] = (DEST / "districts.geojson").stat().st_size
 total = sum(sizes.values())
 for n, s in sizes.items():

@@ -175,6 +175,20 @@ export interface City {
   ucdbName: string;
 }
 
+/** RTO counts for every state (Parivahan analytics export) against modelled district EVs. */
+export interface VahanNational {
+  rtos: number;
+  rtosMatched: number; // RTOs the crosswalk places in a district
+  evShareMatched: number; // 0-1, share of RTO EVs placed in a district
+  actual: number; // All RTO EVs, 2014-2026
+  modelled: number; // Sum of modelled district EVs
+  errorPct: number | null; // (modelled - actual) / actual
+  districtsCompared: number;
+  wapePct: number | null; // Over matched districts
+  medianAbsErrorPct: number | null;
+  byState: { state: string; actual: number; modelled: number; errorPct: number | null; evShareMatched: number }[];
+}
+
 export interface Assumption {
   id: string;
   label: string;
@@ -207,6 +221,82 @@ export interface Integration {
     url: string;
   }[];
   pending: { name: string; rows: number; snapshot: string; reason: string }[];
+}
+
+/** validation.json, written by scripts/pipeline/06_validation.py. Lazy-loaded on the Method page. */
+export interface BacktestRow {
+  year: number;
+  measure: 'flow' | 'stock' | 'share'; // flow = annual registrations, stock = cumulative EVs, share = state share of national stock
+  predicted: number;
+  actual: number; // VAHAN
+  errorPct: number | null; // (predicted - actual) / actual * 100
+}
+
+export interface VahanDistrictRow {
+  id: DistrictId;
+  name: string;
+  modelled: number; // Modelled district EVs (districts.json evs)
+  actual: number; // Sum of the RTOs mapped to the district
+  errorPct: number | null;
+}
+
+export interface Validation {
+  generatedAt: string;
+  backtest: {
+    fitYears: [number, number];
+    testYears: number[];
+    scenario: 'base';
+    K: number;
+    params: Record<'low' | 'base' | 'high', { r: number; t0: number }>;
+    national: BacktestRow[];
+    maharashtra: BacktestRow[];
+    byScenario: Record<'low' | 'base' | 'high', BacktestRow[]>;
+    method: string;
+  };
+  vahan:
+    | { status: 'pending'; file: null; expected: string; note: string }
+    | {
+        status: 'ok'; file: string; expected: string; note: string;
+        rtos: number; rtosMatched: number; evShareMatched: number;
+        stateActual: number; stateModelled: number; stateErrorPct: number | null;
+        wapePct: number | null; medianAbsErrorPct: number | null;
+        districts: VahanDistrictRow[];
+        unmatched: { rto: string; evs: number }[];
+        /** All-India comparison, present when the national RTO export is used. */
+        national?: VahanNational;
+      };
+  spotCheck: {
+    state: string;
+    official: number; // Official state station count
+    officialAsOf: string;
+    officialSource: string;
+    stateStations: number; // Our merged stations in the state
+    stateCoverage: number; // 0-1
+    districts: {
+      id: DistrictId;
+      name: string;
+      stations: number;
+      listings: number;
+      bySource: Record<string, number>; // Merged stations each source appears in
+      multiSource: number;
+      shareOfState: number;
+      adjusted: number; // Modelled: stations / state coverage factor
+      confirmedByEye: string; // 'pending' until a team member checks it against the operator maps
+    }[];
+    note: string;
+  };
+  crosswalk: {
+    rtos: number;
+    matched: number;
+    rtoShareMatched: number;
+    evShareMatched: number;
+    byMethod: { method: 'exact' | 'alias' | 'contains' | 'fuzzy' | 'none'; rtos: number; evShare: number }[];
+    maharashtra: { rtos: number; matched: number; evShareMatched: number };
+    review: { rto: string; name: string; districtId: DistrictId; method: string; score: number; evs: number }[];
+    unmatchedTop: { rto: string; name: string; evs: number }[];
+    failureModes: string[];
+    source: string;
+  };
 }
 
 /** One charger as served by GET /api/chargers and the Data page download. No names or contacts. */

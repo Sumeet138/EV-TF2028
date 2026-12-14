@@ -1,6 +1,8 @@
 import { Check, X } from 'lucide-react';
-import { useData } from '../lib/data';
-import { formatIN, formatPct } from '../lib/format';
+import { useData, useValidation } from '../lib/data';
+import { formatCompactIN, formatIN, formatPct } from '../lib/format';
+import { backtestReading, backtestRows, formatErrorPct, sourceCells, vahanHeadline, vahanNationalHeadline } from '../lib/validation';
+import type { BacktestRow } from '../types';
 import { ModelledTag } from '../ui';
 import './MethodView.css';
 
@@ -12,7 +14,96 @@ const STEPS = [
   ['Corridors and sites', 'Trace each highway from MoRTH geometry, find stretches longer than the spacing norm, and rank candidate sites near demand and substations.'],
 ] as const;
 
-const KIND_LABEL = { measured: 'Measured', norm: 'Norm', modelled: 'Modelled', assumed: 'Assumed' } as const;
+const SPOT_SOURCES = ['Tata Power', 'Statiq', 'BEE', 'OCM', 'Operators', 'OSM'];
+const METHOD_LABEL = { exact: 'Exact name', alias: 'Alias', contains: 'Name contains', fuzzy: 'Fuzzy (0.8+)', none: 'No match' } as const;
+
+function BacktestTable({ caption, rows }: { caption: string; rows: BacktestRow[] }) {
+  return (
+    <div className="table-wrap"><table className="table">
+      <caption>{caption}</caption>
+      <thead><tr><th>Measure</th><th className="num">Predicted</th><th className="num">VAHAN</th><th className="num">Error</th></tr></thead>
+      <tbody>{backtestRows(rows).map((r) => (
+        <tr key={r.key}><td>{r.label}</td><td className="num">{r.predicted}</td><td className="num">{r.actual}</td>
+          <td className="num"><strong>{r.error}</strong> <span className="dir">{r.over ? 'over' : 'under'}</span></td></tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
+function ValidationRecord() {
+  const v = useValidation();
+  if (v.status === 'loading') return <p role="status">Loading validation record</p>;
+  if (v.status === 'error') return <p role="alert">Validation record did not load: {v.error.message}</p>;
+  const { backtest: bt, vahan, spotCheck: sc, crosswalk: cw } = v.data;
+  return (
+    <>
+      <h3>Forecast backtest <ModelledTag /></h3>
+      <p>{bt.method} Base scenario, K = {formatCompactIN(bt.K)} EVs.</p>
+      <BacktestTable caption="India, fitted on 2014-2023" rows={bt.national} />
+      <BacktestTable caption="Maharashtra, same split" rows={bt.maharashtra} />
+      <p>{backtestReading(bt.national, bt.maharashtra)}</p>
+
+      <h3>District EVs against RTO registrations</h3>
+      {vahan.status === 'ok' && vahan.national && (
+        <>
+          <p>{vahanNationalHeadline(vahan.national)}</p>
+          <div className="table-wrap"><table className="table">
+            <caption>States, modelled EVs against RTO counts (largest 12 by registrations)</caption>
+            <thead><tr><th>State</th><th className="num">Modelled <ModelledTag /></th><th className="num">RTO count</th><th className="num">Error</th><th className="num">RTO EVs placed in a district</th></tr></thead>
+            <tbody>{vahan.national.byState.slice(0, 12).map((r) => (
+              <tr key={r.state}><td>{r.state}</td><td className="num">{formatIN(r.modelled)}</td><td className="num">{formatIN(r.actual)}</td>
+                <td className="num">{formatErrorPct(r.errorPct)}</td><td className="num">{formatPct(r.evShareMatched)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        </>
+      )}
+      <p>{vahanHeadline(vahan)}</p>
+      {vahan.status === 'ok' ? (
+        <div className="table-wrap"><table className="table">
+          <caption>Maharashtra districts, modelled against RTO counts</caption>
+          <thead><tr><th>District</th><th className="num">Modelled</th><th className="num">RTO count</th><th className="num">Error</th></tr></thead>
+          <tbody>{vahan.districts.map((d) => (
+            <tr key={d.id}><td>{d.name}</td><td className="num">{formatIN(d.modelled)}</td><td className="num">{formatIN(d.actual)}</td>
+              <td className="num">{formatErrorPct(d.errorPct)}</td></tr>
+          ))}</tbody>
+        </table></div>
+      ) : <p className="pending">{vahan.note} Expected file: {vahan.expected}</p>}
+      {vahan.status === 'ok' && <p>{vahan.note}</p>}
+
+      <h3>Station spot-check</h3>
+      <p>
+        {sc.state}: {formatIN(sc.stateStations)} stations found against {formatIN(sc.official)} official ({sc.officialSource}), a coverage of {formatPct(sc.stateCoverage)}. {sc.note}
+      </p>
+      <div className="table-wrap"><table className="table">
+        <caption>Merged stations by source</caption>
+        <thead><tr><th>District</th><th className="num">Stations</th>{SPOT_SOURCES.map((s) => <th key={s} className="num">{s}</th>)}
+          <th className="num">Estimated <ModelledTag /></th><th>Confirmed by eye</th></tr></thead>
+        <tbody>{sc.districts.map((d) => (
+          <tr key={d.id}><td>{d.name}</td><td className="num">{formatIN(d.stations)}</td>
+            {sourceCells(d.bySource, SPOT_SOURCES).map((c, i) => <td key={SPOT_SOURCES[i]} className="num">{c}</td>)}
+            <td className="num">{formatIN(d.adjusted)}</td><td>{d.confirmedByEye === 'pending' ? 'Pending' : d.confirmedByEye}</td></tr>
+        ))}</tbody>
+      </table></div>
+
+      <h3>RTO to district crosswalk</h3>
+      <p>
+        {formatIN(cw.matched)} of {formatIN(cw.rtos)} RTOs ({formatPct(cw.rtoShareMatched)}) match a 2021 district, carrying {formatPct(cw.evShareMatched, 1)} of RTO EVs.
+        In Maharashtra, {cw.maharashtra.matched} of {cw.maharashtra.rtos} RTOs match, carrying {formatPct(cw.maharashtra.evShareMatched, 1)} of its RTO EVs.
+      </p>
+      <div className="table-wrap"><table className="table">
+        <caption>Matches by method, all India</caption>
+        <thead><tr><th>Method</th><th className="num">RTOs</th><th className="num">Share of RTO EVs</th></tr></thead>
+        <tbody>{cw.byMethod.map((m) => (
+          <tr key={m.method}><td>{METHOD_LABEL[m.method]}</td><td className="num">{formatIN(m.rtos)}</td><td className="num">{formatPct(m.evShare, 1)}</td></tr>
+        ))}</tbody>
+      </table></div>
+      <p>Known failure modes:</p>
+      <ul className="limits">{cw.failureModes.map((f) => <li key={f}>{f}</li>)}</ul>
+    </>
+  );
+}
+
+const KIND_LABEL ={ measured: 'Measured', norm: 'Norm', modelled: 'Modelled', assumed: 'Assumed' } as const;
 
 export default function MethodView() {
   const { meta, national, districts, states } = useData();
@@ -62,7 +153,9 @@ export default function MethodView() {
       </section>
 
       <section aria-labelledby="m-val">
-        <h2 id="m-val">Validation checks</h2>
+        <h2 id="m-val">Validation</h2>
+        <p>Every check of the model against something it was not built from, in one place. The pipeline checks come first, then the backtest, the RTO check, the station spot-check and the crosswalk note.</p>
+        <h3>Pipeline checks</h3>
         <ul className="checks">
           {meta.validation.map((v) => (
             <li key={v.check}>
@@ -71,6 +164,7 @@ export default function MethodView() {
             </li>
           ))}
         </ul>
+        <ValidationRecord />
       </section>
 
       <section aria-labelledby="m-lim">

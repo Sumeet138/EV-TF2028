@@ -13,7 +13,7 @@ data/raw + data/data.csv + data/india_districts.geojson
   -> scripts/pipeline/05_context.py    -> data/processed/districts_context.csv, states_context.csv, sites_context.json,
                                           context_points.json, powerplants.json, cities.json, context_national.json,
                                           assumptions_context.json (adds fields and files only)
-  -> scripts/pipeline/06_validation.py -> validation record
+  -> scripts/pipeline/06_validation.py -> data/processed/validation.json (backtest, VAHAN RTO check, spot-check, crosswalk note)
   -> scripts/pipeline/07_export.py     -> client/public/data/*.json
 ```
 
@@ -42,6 +42,7 @@ Step 05 never changes existing fields. Step 07's validation list compares every 
 | `cities.json` | `City[]`: Pune and Mumbai clips (GHSL urban centre cut to the city's districts) with their aggregates |
 
 Context fields (step 05, all additive): `District.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `urbanExtentShare`, `context`; `State.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `uptime`; `Site.gridReadiness`; `National.pmEdrive`, `National.omcStations`. Every figure, threshold and source behind them is in `Meta.assumptions` and `Meta.sources`.
+| `validation.json` | `Validation`, lazy-loaded by the Method page (`useValidation()`). `vahan.status` is `pending` until the RTO export is in `data/raw/vahan_rto/` |
 
 ## API
 
