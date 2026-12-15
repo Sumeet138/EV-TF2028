@@ -57,7 +57,7 @@ Avoid em dashes in UI copy. Theme selection, focus rings and scrollbars from the
 
 One navbar (`client/src/SiteNav.tsx`) sits on every route: brand, Demo, Data, Method; in the demo, Demo gives way to the four view tabs. It is 64 px tall (`--nav-h`), holds the 1168 px column (`--page-w`) on the landing and reading pages, and runs full width over the working screens. The current page carries a marigold underline. Demo returns to the working screen last open, with its selection.
 
-- **Working screens** (Map, Scorecard, Planner, Corridors): there is no side rail. The four sit as tabs in the navbar, right of the brand, and the coverage share sits at its right edge. Under 720 px the tabs become a bar along the bottom edge. The views fill the window under the nav.
+- **Working screens** (Map, Insights, Planner, Corridors): there is no side rail. The four sit as tabs in the navbar, right of the brand, and the coverage share sits at its right edge. Under 720 px the tabs become a bar along the bottom edge. The views fill the window under the nav.
 - **Reading pages** (Data, Method): `client/src/views/Doc.tsx` gives the title, a lead, one ruled band of four figures, a contents list on the left that follows the scroll, and ruled sections. Long tables stay folded. Under 900 px the contents become one scrolling row under the nav. A section is addressed as `?sec=<id>` because the app is hash-routed.
 - An address that names no view goes to the landing page. Each route sets the tab title, and a change of route starts at the top.
 

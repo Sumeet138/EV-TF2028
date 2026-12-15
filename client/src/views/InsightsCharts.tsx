@@ -1,4 +1,4 @@
-// Scorecard charts and micro-charts. Plain SVG drawn at true pixel width (useWidth), one y-axis each, every chart
+// Insights charts and micro-charts. Plain SVG drawn at true pixel width (useWidth), one y-axis each, every chart
 // backed by a visually hidden table. Series colours: EVs rani, chargers blue, ratios ink (tokens.css --series-*).
 import type { ReactNode } from 'react';
 import { useData } from '../lib/data';
@@ -28,10 +28,10 @@ function HiddenTable({ caption, head, rows }: { caption: string; head: [string, 
 function ChartFrame({ title, sub, children, note, height }: { title: string; sub?: ReactNode; children: (w: number) => ReactNode; note?: ReactNode; height: number }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   return (
-    <figure className="sc-fig">
-      <figcaption><span className="sc-fig-title">{title}</span>{sub && <span className="sc-fig-sub">{sub}</span>}</figcaption>
-      <div ref={ref} className="sc-fig-plot" style={{ height }}>{w > 0 && children(w)}</div>
-      {note && <p className="sc-note">{note}</p>}
+    <figure className="ins-fig">
+      <figcaption><span className="ins-fig-title">{title}</span>{sub && <span className="ins-fig-sub">{sub}</span>}</figcaption>
+      <div ref={ref} className="ins-fig-plot" style={{ height }}>{w > 0 && children(w)}</div>
+      {note && <p className="ins-note">{note}</p>}
     </figure>
   );
 }
@@ -40,11 +40,11 @@ const M = { l: 58, r: 16, t: 40, b: 28 };
 
 function YGrid({ ticks, sy, w, fmt }: { ticks: number[]; sy: (v: number) => number; w: number; fmt: (n: number) => string }) {
   return (
-    <g className="sc-grid">
+    <g className="ins-grid">
       {ticks.map((t) => (
         <g key={t}>
           <line x1={M.l} x2={w - M.r} y1={sy(t)} y2={sy(t)} className={t === 0 ? 'base' : ''} />
-          <text x={M.l - 8} y={sy(t) + 4} textAnchor="end" className="sc-tick">{fmt(t)}</text>
+          <text x={M.l - 8} y={sy(t) + 4} textAnchor="end" className="ins-tick">{fmt(t)}</text>
         </g>
       ))}
     </g>
@@ -55,7 +55,7 @@ function YGrid({ ticks, sy, w, fmt }: { ticks: number[]; sy: (v: number) => numb
 function EventMark({ x, row, label, h, anchor = 'end' }: { x: number; row: number; label: string; h: number; anchor?: 'start' | 'end' }) {
   const y = 14 + row * 16;
   return (
-    <g className="sc-event">
+    <g className="ins-event">
       <line x1={x} x2={x} y1={y + 4} y2={h - M.b} />
       <text x={anchor === 'end' ? x - 5 : x + 5} y={y + 4} textAnchor={anchor}>{label}</text>
     </g>
@@ -90,17 +90,17 @@ export function RegistrationsChart({ series }: { series: { year: number; evs: nu
               const partial = p === last;
               const r = Math.min(4, bw / 2, h);
               return (
-                <g key={p.year} className={partial ? 'sc-bar partial' : 'sc-bar'}>
+                <g key={p.year} className={partial ? 'ins-bar partial' : 'ins-bar'}>
                   <title>{`${p.year}${partial ? ' (to date)' : ''}: ${formatIN(p.evs)} new EVs`}</title>
                   <path d={`M${x},${sy(0)}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${sy(0)}Z`} />
                   {(p.year - y0) % every === 0 || partial ? (
-                    <text x={x + bw / 2} y={H - M.b + 16} textAnchor="middle" className="sc-tick">{every > 1 ? `'${String(p.year).slice(2)}` : p.year}</text>
+                    <text x={x + bw / 2} y={H - M.b + 16} textAnchor="middle" className="ins-tick">{every > 1 ? `'${String(p.year).slice(2)}` : p.year}</text>
                   ) : null}
                 </g>
               );
             })}
             {[prev, last].filter(Boolean).map((p) => (
-              <text key={p.year} x={sx(p.year) + band / 2} y={sy(p.evs) - 6} textAnchor="middle" className="sc-label">{formatCompactIN(p.evs)}</text>
+              <text key={p.year} x={sx(p.year) + band / 2} y={sy(p.evs) - 6} textAnchor="middle" className="ins-label">{formatCompactIN(p.evs)}</text>
             ))}
           </svg>
         );
@@ -128,17 +128,17 @@ function TimeLine({ pts, H, w, cls, fmt, dashedFrom, ticksFmt, labelLast }: {
   return (
     <>
       <YGrid ticks={ticks} sy={sy} w={w} fmt={ticksFmt} />
-      {years.map((y) => <text key={y} x={sx(y)} y={H - M.b + 16} textAnchor="middle" className="sc-tick">{y}</text>)}
+      {years.map((y) => <text key={y} x={sx(y)} y={H - M.b + 16} textAnchor="middle" className="ins-tick">{y}</text>)}
       {EVENTS.map((e, i) => <EventMark key={e.date} x={sx(decimalYear(e.date))} row={i} label={e.short} h={H} anchor={i ? 'start' : 'end'} />)}
-      <g className={`sc-line ${cls}`}>
+      <g className={`ins-line ${cls}`}>
         <path d={path(pts.slice(0, cut))} />
         {cut < pts.length && <path className="dashed" d={path(pts.slice(cut - 1))} />}
         {pts.map((p) => (
           <circle key={p.date} cx={sx(p.t)} cy={sy(p.v)} r="4.5"><title>{`${formatDay(p.date)}: ${fmt(p.v)}`}</title></circle>
         ))}
       </g>
-      <text x={sx(first.t) + 8} y={sy(first.v) - 8} className="sc-label">{fmt(first.v)}</text>
-      <text x={sx(last.t) - 8} y={sy(last.v) - 10} textAnchor="end" className="sc-label">{labelLast}</text>
+      <text x={sx(first.t) + 8} y={sy(first.v) - 8} className="ins-label">{fmt(first.v)}</text>
+      <text x={sx(last.t) - 8} y={sy(last.v) - 10} textAnchor="end" className="ins-label">{labelLast}</text>
     </>
   );
 }
@@ -194,7 +194,7 @@ export function ChartTables({ evSeries, stations, ratio }: { evSeries: { year: n
 export function SparkBars({ values, partialLast }: { values: number[]; partialLast?: boolean }) {
   const max = Math.max(...values, 1);
   return (
-    <span className="sc-spark" aria-hidden="true">
+    <span className="ins-spark" aria-hidden="true">
       {values.map((v, i) => <i key={i} className={partialLast && i === values.length - 1 ? 'partial' : ''} style={{ height: `${Math.max(2, (v / max) * 100)}%` }} />)}
     </span>
   );
@@ -202,14 +202,14 @@ export function SparkBars({ values, partialLast }: { values: number[]; partialLa
 
 /** Part of a whole: filled share on a track. */
 export function Meter({ share, tone }: { share: number; tone: 'chargers' | 'evs' | 'ink' }) {
-  return <span className={`sc-meter ${tone}`} aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }} /></span>;
+  return <span className={`ins-meter ${tone}`} aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }} /></span>;
 }
 
 /** 100% bar of districts by gap band. */
 export function BandBar({ counts }: { counts: { band: number; n: number }[] }) {
   const total = counts.reduce((s, c) => s + c.n, 0) || 1;
   return (
-    <span className="sc-bandbar" aria-hidden="true">
+    <span className="ins-bandbar" aria-hidden="true">
       {counts.filter((c) => c.n).map((c) => <i key={c.band} data-b={c.band} style={{ width: `${(c.n / total) * 100}%` }} />)}
     </span>
   );
@@ -219,7 +219,7 @@ export function BandBar({ counts }: { counts: { band: number; n: number }[] }) {
 export function RangeBar({ low, base, high }: { low: number; base: number; high: number }) {
   const p = (v: number) => `${(v / high) * 100}%`;
   return (
-    <span className="sc-range" aria-hidden="true">
+    <span className="ins-range" aria-hidden="true">
       <i className="span" style={{ left: p(low), width: `calc(${p(high)} - ${p(low)})` }} />
       <i className="base" style={{ left: p(base) }} />
     </span>

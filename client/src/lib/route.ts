@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from 'react';
 
-export type View = 'home' | 'map' | 'scorecard' | 'planner' | 'corridors' | 'data' | 'method';
-export const VIEWS: View[] = ['home', 'map', 'scorecard', 'planner', 'corridors', 'data', 'method'];
+export type View = 'home' | 'map' | 'insights' | 'planner' | 'corridors' | 'data' | 'method';
+export const VIEWS: View[] = ['home', 'map', 'insights', 'planner', 'corridors', 'data', 'method'];
 /** The working screens: they share the navbar tabs and the district and state selection. */
-export const WORKSPACE: View[] = ['map', 'scorecard', 'planner', 'corridors'];
+export const WORKSPACE: View[] = ['map', 'insights', 'planner', 'corridors'];
 export const isWorkspace = (v: View) => WORKSPACE.includes(v);
 /** Tab title for each view. */
 export const TITLES: Record<View, string> = {
-  home: 'EV Infra Map India', map: 'Map', scorecard: 'Scorecard', planner: 'Planner', corridors: 'Corridors', data: 'Data', method: 'Method',
+  home: 'EV Infra Map India', map: 'Map', insights: 'Insights', planner: 'Planner', corridors: 'Corridors', data: 'Data', method: 'Method',
 };
 
 export interface Route {
@@ -31,18 +31,29 @@ function subscribe(cb: () => void) {
 export const here = () => window.location.pathname + window.location.search;
 const snapshot = here;
 
+/** Old view names that still work as links: /scorecard became /insights. */
+const RENAMED: Record<string, View> = { scorecard: 'insights' };
+
 function parse(addr: string): Route {
   const [path, query = ''] = addr.split('?');
   const params = new URLSearchParams(query);
-  const name = path.replace(/^\/+|\/+$/g, '');
+  const bare = path.replace(/^\/+|\/+$/g, '');
+  const name = RENAMED[bare] ?? bare;
   const view = (VIEWS as string[]).includes(name) && name !== 'home' ? (name as View) : 'home'; // a bare or unknown address is the landing page
   return { view, d: params.get('d'), s: params.get('s'), params };
+}
+
+/** The current name for an address under an old view name, query kept; null when it is already current. */
+export function renamed(addr: string): string | null {
+  const [path, query] = addr.split('?');
+  const to = RENAMED[path.replace(/^\/+|\/+$/g, '')];
+  return to ? `/${to}${query ? `?${query}` : ''}` : null;
 }
 
 /** True when the address names no view we have, so the caller can rewrite it to the landing page. */
 export function isUnknown(addr: string): boolean {
   const name = addr.split('?')[0].replace(/^\/+|\/+$/g, '');
-  return name !== '' && (name === 'home' || !(VIEWS as string[]).includes(name));
+  return name !== '' && !(name in RENAMED) && (name === 'home' || !(VIEWS as string[]).includes(name));
 }
 
 /** Build an href for a view. Pass params: { d: 'maharashtra-pune' } to carry a selection. */

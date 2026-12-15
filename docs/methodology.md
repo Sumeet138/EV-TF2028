@@ -241,8 +241,8 @@ Source: `meta.json`; `05_context.py`.
 These are built in the planner (build item 5). They reuse the figures above and add no new model.
 
 - **Fund these first.** Districts ranked by chargers to add by 2030 x gap band. The top 15 are shown with a line for their cumulative share of the national shortfall.
-- **Effective chargers.** Found stations x state uptime. Labelled as oil-company stations only. Shown in the Scorecard, district panel and brief, not used in planner maths.
-- **PM E-DRIVE.** 6,562 sanctioned, 0 installed, shown in the Scorecard headline.
+- **Effective chargers.** Found stations x state uptime. Labelled as oil-company stations only. Shown in Insights, district panel and brief, not used in planner maths.
+- **PM E-DRIVE.** 6,562 sanctioned, 0 installed, shown in the Insights headline.
 - **City scope.** Any of the 77 city clips.
 - **Printable brief.** One A4 page per district: numbers, drivers, 2030 range and type split, top sites with map links, changed assumptions and sources.
 

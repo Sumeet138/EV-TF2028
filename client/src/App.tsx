@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DataProvider, useData } from './lib/data';
 import { formatPct } from './lib/format';
-import { here, hrefFor, interceptLinks, isUnknown, isWorkspace, replaceTo, TITLES, useRoute, type Route, type View } from './lib/route';
+import { here, hrefFor, interceptLinks, isUnknown, isWorkspace, renamed, replaceTo, TITLES, useRoute, type Route, type View } from './lib/route';
 import { NAV_SLOT, SiteNav } from './SiteNav';
 import './ui';
 
@@ -10,7 +10,7 @@ const Landing = lazy(() => import('./landing/Landing'));
 
 const views: Record<Exclude<View, 'home'>, ReturnType<typeof lazy>> = {
   map: lazy(() => import('./views/MapView')),
-  scorecard: lazy(() => import('./views/ScorecardView')),
+  insights: lazy(() => import('./views/InsightsView')),
   planner: lazy(() => import('./views/PlannerView')),
   corridors: lazy(() => import('./views/CorridorsView')),
   data: lazy(() => import('./views/DataView')),
@@ -55,7 +55,9 @@ export default function App() {
 
   // An address that names no view becomes the landing page's address, so the bar never shows a route we do not have.
   useEffect(() => {
-    if (isUnknown(here())) replaceTo(hrefFor('home'));
+    const moved = renamed(here());
+    if (moved) replaceTo(moved);
+    else if (isUnknown(here())) replaceTo(hrefFor('home'));
   }, [route]);
   useEffect(() => {
     document.title = home ? TITLES.home : `${TITLES[view]} · ${TITLES.home}`;

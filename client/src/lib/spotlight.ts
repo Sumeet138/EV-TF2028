@@ -1,4 +1,4 @@
-// Pure ranking and series logic for the Scorecard spotlight, worst list and charts. No React, no DOM.
+// Pure ranking and series logic for the Insights view: rankings, medians and chart series. No React, no DOM.
 import { isUnscored } from './format';
 
 type Scored = { gapScore: number; confidence: string };

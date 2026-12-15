@@ -68,7 +68,7 @@ Every route reads through the `Store` interface in `server/src/store.ts`. The se
 ## App
 
 - React 19, Vite 8, TypeScript. `maplibre-gl` for the map. `lucide-react` for icons. Charts are plain SVG in React, no chart library.
-- Routes are real paths (History API, `client/src/lib/route.ts`): `/map`, `/scorecard`, `/planner`, `/corridors`, `/data`, `/method`; the server answers every non-API path with `index.html`. A `?d=<DistrictId>` or `?s=<State>` param carries the selection between views.
+- Routes are real paths (History API, `client/src/lib/route.ts`): `/map`, `/insights` (old `/scorecard` links redirect), `/planner`, `/corridors`, `/data`, `/method`; the server answers every non-API path with `index.html`. A `?d=<DistrictId>` or `?s=<State>` param carries the selection between views.
 - Data loads through `useData()` in `client/src/lib/data.tsx`. Views never fetch directly.
 - All formatting goes through `client/src/lib/format.ts`.
 - Styling is plain CSS with the tokens in `client/src/styles/tokens.css`. Each view owns one CSS file beside it. See `DESIGN.md`.

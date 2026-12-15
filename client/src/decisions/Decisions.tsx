@@ -63,7 +63,7 @@ function StepRow({ s }: { s: Step }) {
   );
 }
 
-function AnswerView({ a, latest, onAsk }: { a: Answer; latest: boolean; onAsk: (q: string) => void }) {
+function AnswerView({ a, latest, onAsk, where }: { a: Answer; latest: boolean; onAsk: (q: string) => void; where: string }) {
   const bad = [...new Set(a.figures.filter((f) => !f.ok && f.text).map((f) => f.text))];
   const n = a.steps.length;
   return (
@@ -82,7 +82,7 @@ function AnswerView({ a, latest, onAsk }: { a: Answer; latest: boolean; onAsk: (
       )}
       {a.focus && (a.focus.districtId || a.focus.state) && (
         <p className="dec-focus">
-          Showing {a.focus.label} on the map
+          Showing {a.focus.label} {where}
           <a href={hrefFor('planner', a.focus.districtId ? { d: a.focus.districtId } : { s: a.focus.state })}>Plan this area</a>
         </p>
       )}
@@ -103,7 +103,14 @@ function AnswerView({ a, latest, onAsk }: { a: Answer; latest: boolean; onAsk: (
   );
 }
 
-export default function Decisions() {
+type Variant = 'float' | 'panel';
+
+/**
+ * The Decisions chat. `float` is the ask bar over the map; `panel` is a docked card (Insights) that is always open.
+ * Either way an answer's focus becomes the page's selection, so the map or the insights follow the conversation.
+ */
+export default function Decisions({ variant = 'float' }: { variant?: Variant } = {}) {
+  const docked = variant === 'panel';
   const route = useRoute();
   const { districtById } = useData();
   const [question, setQuestion] = useState('');
@@ -120,12 +127,15 @@ export default function Decisions() {
   const inputId = useId();
 
   const place = route.d ? districtById.get(route.d) : undefined;
+  const state = place?.state ?? route.s;
   const suggestions = useMemo(
     () =>
       place
-        ? [`How far apart are chargers in ${place.name}?`, `Is ${place.state} adding EVs faster than chargers?`, `Which districts near ${place.name} are most stretched?`]
-        : ['Which states are most stretched?', 'Is Bihar adding EVs faster than chargers?', 'Where are chargers furthest apart?'],
-    [place],
+        ? [`How far apart are chargers in ${place.name}?`, `Where should ${place.name} add chargers first?`, `Is ${place.state} adding EVs faster than chargers?`, `Which districts near ${place.name} are most stretched?`]
+        : state
+          ? [`Which districts in ${state} have the widest gap?`, `Is ${state} adding EVs faster than chargers?`, `Where should ${state} add chargers first?`, `Which highways in ${state} need chargers?`]
+          : ['Which states are most stretched?', 'Which states are growing EVs fastest?', 'Where are chargers furthest apart?', 'Where should the next 100 chargers go?'],
+    [place, state],
   );
 
   useEffect(() => {
@@ -200,7 +210,7 @@ export default function Decisions() {
               finished = true;
               convRef.current = a.conversationId;
               patch(id, (t) => ({ ...t, answer: a, steps: a.steps }));
-              if (a.focus?.districtId) setParams({ d: a.focus.districtId });
+              if (a.focus?.districtId) setParams({ d: a.focus.districtId, s: null }); // the district names its state
               else if (a.focus?.state) setParams({ s: a.focus.state, d: null });
             } else if (msg.event === 'error') {
               finished = true;
@@ -252,12 +262,13 @@ export default function Decisions() {
 
   const len = question.length;
   const valid = question.trim().length >= LIMITS.minChars;
-  const showSuggest = focused && question === '' && !busy && turns.length === 0;
-  const open = turns.length > 0 && !shut;
+  const showSuggest = !docked && focused && question === '' && !busy && turns.length === 0;
+  const open = docked || (turns.length > 0 && !shut);
+  const where = docked ? 'here' : 'on the map';
   const lastId = turns[turns.length - 1]?.id;
 
   return (
-    <div className="dec">
+    <div className={docked ? 'dec dec-docked' : 'dec'}>
       {showSuggest && (
         <ul className="dec-follow" aria-label="Suggested questions">
           {suggestions.map((s) => (
@@ -272,17 +283,25 @@ export default function Decisions() {
       <section className="dec-card" aria-label="Decisions thread" hidden={!open}>
         <header className="dec-head">
           <span className="dec-title">Decisions</span>
-          <Button variant="ghost" className="dec-new" onClick={reset}>New</Button>
-          <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setShut(true)}><X aria-hidden="true" /></Button>
+          {turns.length > 0 && <Button variant="ghost" className="dec-new" onClick={reset}>New</Button>}
+          {!docked && <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setShut(true)}><X aria-hidden="true" /></Button>}
         </header>
         <div className="dec-thread" ref={threadRef} aria-live="polite">
+          {docked && turns.length === 0 && (
+            <div className="dec-intro">
+              <p>Ask about {place ? `${place.name}, ${place.state}` : state ?? 'India'}. The model answers only from tools that compute over this data, and every figure is checked against them.</p>
+              <ul className="dec-follow" aria-label="Suggested questions">
+                {suggestions.map((q) => <li key={q}><button type="button" className="dec-chip" onClick={() => void ask(q)}>{q}</button></li>)}
+              </ul>
+            </div>
+          )}
           {turns.map((t) => (
             <article key={t.id} className="dec-turn">
               <p className="dec-q">{t.q}</p>
               {t.error ? (
                 <p className="dec-error" role="alert">{t.error}</p>
               ) : t.answer ? (
-                <AnswerView a={t.answer} latest={t.id === lastId} onAsk={(q) => void ask(q)} />
+                <AnswerView a={t.answer} latest={t.id === lastId} onAsk={(q) => void ask(q)} where={where} />
               ) : (
                 <ol className="dec-steps dec-live">
                   {t.steps.map((s, i) => <StepRow key={i} s={s} />)}

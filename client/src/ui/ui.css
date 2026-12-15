@@ -24,8 +24,13 @@
 .field { display: grid; gap: var(--sp-1); min-width: 0; }
 .field label, .slider-head label { font-size: var(--fs-13); font-weight: 600; color: var(--ink-soft); }
 .select {
-  min-height: 36px; padding: 0 var(--sp-3); width: 100%;
-  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer;
+  min-height: 36px; padding: 0 36px 0 var(--sp-3); width: 100%;
+  font: inherit; font-size: var(--fs-14); color: var(--ink); line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* One chevron everywhere: the native arrow sits at a different inset in every browser. */
+  -webkit-appearance: none; appearance: none;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23131a19' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+  border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer;
   transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .select:active:not(:disabled) { border-color: var(--marigold); }

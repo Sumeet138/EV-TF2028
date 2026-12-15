@@ -60,7 +60,7 @@ Screen: `/planner`, "Fund these first".
 
 "Ranked by chargers to add times gap band, the top 15 districts hold 16% of the national 2030 shortfall of 7,30,214. Pune is fourth, Nagpur fifth, Kolhapur ninth. Amravati ranks 48th: worst gap, smaller absolute need."
 
-Screen: `/scorecard`, headline.
+Screen: `/insights`, India figures; then pick a state in the scope bar.
 
 "Installed is not working: on 1 March 2026, 82% of oil-company stations were operational, 79.6% in Maharashtra. At that share Amravati's 52 stations are 41 effective chargers, oil-company stations only, never used in the planner maths. PM E-DRIVE: 6,562 public chargers sanctioned, 0 installed, as reported in August 2026."
 

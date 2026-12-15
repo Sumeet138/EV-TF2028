@@ -152,8 +152,8 @@ await shot('o4-backtest', { focus: await box('h3', 'Forecast backtest').then((h)
 await go('planner?s=Maharashtra', 1800);
 await scrollTo('.ff');
 await shot('o5-fund', { focus: await box('.ff') });
-await go('scorecard', 1800);
-await shot('o5-scorecard', { focus: await box('.sc-metrics') });
+await go('insights', 1800);
+await shot('o5-insights', { focus: await box('.ins-kpis') });
 await shot('o5-uptime', { focus: await box('.sc-note') });
 await go('planner?c=pune', 1800);
 await shot('o5-city', { focus: await box('.plan-out .panel') });

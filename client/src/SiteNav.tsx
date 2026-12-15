@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BarChart3, Map as MapIcon, Route as RouteIcon, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChartNoAxesCombined, Map as MapIcon, Route as RouteIcon, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react';
 import { here, hrefFor, isWorkspace, type Route, type View } from './lib/route';
 
 // The four working screens. They live in this bar, not in a side rail.
 const DEMO: { view: View; label: string; Icon: LucideIcon }[] = [
   { view: 'map', label: 'Map', Icon: MapIcon },
-  { view: 'scorecard', label: 'Scorecard', Icon: BarChart3 },
+  { view: 'insights', label: 'Insights', Icon: ChartNoAxesCombined },
   { view: 'planner', label: 'Planner', Icon: SlidersHorizontal },
   { view: 'corridors', label: 'Corridors', Icon: RouteIcon },
 ];
