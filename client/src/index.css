@@ -2,7 +2,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
 body {
   background: var(--chalk);
   color: var(--ink);
@@ -28,9 +28,7 @@ a {
   color: var(--indigo-dye); text-underline-offset: 3px; text-decoration-thickness: 1px;
   transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
 }
-a:hover { text-decoration-color: var(--marigold); text-decoration-thickness: 2px; }
 summary { cursor: pointer; transition: color var(--dur-1) var(--ease-out); }
-summary:hover { color: var(--ink); }
 input[type='checkbox'], input[type='radio'] { accent-color: var(--peacock-700); cursor: pointer; }
 button, input, select, textarea { font: inherit; color: inherit; }
 img, svg { display: block; max-width: 100%; }
@@ -40,15 +38,12 @@ small { font-size: var(--fs-12); }
 ::selection { background: var(--marigold); color: var(--peacock-900); }
 input, textarea { caret-color: var(--rani); }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-control);
-}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:where(button, [role='button'], .btn, summary):active:not(:disabled) { transform: scale(0.98); }
 
 * { scrollbar-width: thin; scrollbar-color: var(--peacock-700) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: var(--peacock-700); border-radius: var(--radius-chip); border: 2px solid var(--chalk); }
+::-webkit-scrollbar-thumb { background: var(--peacock-700); border-radius: var(--radius-pill); border: 2px solid var(--chalk); }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {

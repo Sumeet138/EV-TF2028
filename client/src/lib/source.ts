@@ -21,7 +21,9 @@ export const DATASETS = {
 } as const;
 export type Dataset = keyof typeof DATASETS;
 
-const FROM_API = import.meta.env.VITE_DATA_SOURCE === 'api';
+// The API (SQLite) is the source by default, so the screen shows exactly what the database holds.
+// VITE_DATA_SOURCE=static reads the exported files instead, for a build hosted without the server.
+const FROM_API = import.meta.env.VITE_DATA_SOURCE !== 'static';
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api';
 
 const urlFor = (name: Dataset) =>

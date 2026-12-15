@@ -6,17 +6,19 @@ import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { isDataset, jsonStore, type Store } from './store.js';
+import { decisions } from './ai/route.js';
+import { openDb, sqliteStore } from './db/sqlite.js';
+import { isDataset, type Store } from './store.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const DATA = path.resolve(here, '../../client/public/data');
 const DIST = path.resolve(here, '../../client/dist');
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = Number(process.env.PORT) || 5050;
 // Basemap tiles: Esri Light Gray (default) and Esri World Imagery (satellite toggle), both keyless.
 const TILES = ['https://server.arcgisonline.com'];
 
-// The one line that picks the store. A SQL-backed store implements the same interface (see store.ts).
-const store: Store = jsonStore(DATA);
+// The store: SQLite, filled by `npm run seed` from the pipeline export. jsonStore (store.ts) reads the files directly
+// and is what the seed checks the database against.
+const store: Store = sqliteStore(openDb());
 
 const app = express();
 app.disable('x-powered-by');
@@ -41,7 +43,9 @@ app.use(
 
 const api = express.Router();
 // Same-origin by default. Set CORS_ORIGIN (comma-separated) when the client is hosted elsewhere.
-if (process.env.CORS_ORIGIN) api.use(cors({ origin: process.env.CORS_ORIGIN.split(','), methods: ['GET'] }));
+if (process.env.CORS_ORIGIN) api.use(cors({ origin: process.env.CORS_ORIGIN.split(','), methods: ['GET', 'POST'] }));
+app.set('trust proxy', 'loopback'); // req.ip for the rate limit, behind a local proxy only
+api.use(decisions(store));
 const notFound = (res: express.Response, what: string) => res.status(404).json({ error: `${what} not found` });
 
 const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
@@ -75,7 +79,7 @@ api.get('/datasets/:name', async (req, res) => {
 api.use((req, res) => notFound(res, `Route ${req.originalUrl}`));
 app.use('/api', api);
 
-// Built client (present after `npm run build`). SPA is hash-routed, so index.html covers every other path.
+// Built client (present after `npm run build`). The SPA uses path routes, so index.html answers every other path.
 if (fs.existsSync(DIST)) {
   app.use(express.static(DIST));
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(DIST, 'index.html')));

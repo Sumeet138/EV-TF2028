@@ -1,6 +1,7 @@
 @import '@fontsource-variable/geist/wght.css';
 
 :root {
+  color-scheme: light;
   --peacock-900: #10201f;
   --peacock-700: #44575a;
   --marigold: #ffb000;
@@ -72,15 +73,19 @@
   --sp-7: 48px;
   --sp-8: 64px; /* 8px grid; 4 and 12 are the only half steps, for tight inline gaps */
 
-  --radius-control: 4px;
-  --radius-panel: 8px;
-  --radius-chip: 999px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
 
   --shadow-float: 0 2px 8px rgba(16, 32, 31, 0.16);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* Motion only explains state (DESIGN.md): hover and press 120ms, things arriving 180ms. Reduced motion turns both off (index.css). */
-  --dur-1: 120ms;
-  --dur-2: 180ms;
+  --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ring: 0 0 0 2px var(--chalk), 0 0 0 4px var(--focus);
+  --marigold-press: color-mix(in srgb, var(--marigold) 82%, var(--ink));
+  --press-inset: inset 0 1px 2px rgba(16, 32, 31, 0.22);
+  /* Motion only explains state (DESIGN.md): press 140ms, things arriving 160ms. Reduced motion turns both off (index.css). */
+  --dur-1: 140ms;
+  --dur-2: 160ms;
   /* Orchestrated selection (lib/motion.ts mirrors these): camera, then sheet, then numbers. */
   --dur-3: 240ms;
   --dur-camera: 800ms;

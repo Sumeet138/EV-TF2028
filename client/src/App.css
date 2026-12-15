@@ -15,13 +15,12 @@
 .site-links { display: flex; gap: var(--sp-1); margin-left: auto; }
 .site-links a {
   padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-control); color: var(--ink-soft); text-decoration: none;
-  font-size: 15px; font-weight: 500; transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  font-size: 15px; font-weight: 500; transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-.site-links a:hover { color: var(--ink); background: var(--white); }
+.site-links a:active { background: color-mix(in srgb, var(--marigold) 22%, var(--chalk)); color: var(--ink); transform: scale(0.97); }
 .site-links a[aria-current='page'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--marigold); border-radius: 0; }
 .site-cta { min-height: 40px; font-weight: 550; text-decoration: none; }
 .site-cta svg { transition: transform var(--dur-2) var(--ease-out); }
-.site-cta:hover svg { transform: translateX(3px); }
 .site-cta-short { display: none; }
 @media (max-width: 640px) {
   .site-nav-in { gap: var(--sp-2); padding: 0 var(--sp-4); }
@@ -36,11 +35,11 @@
 .site-tabs a {
   display: inline-flex; align-items: center; gap: var(--sp-2); height: 36px; padding: 0 var(--sp-3); border-radius: var(--radius-control);
   color: var(--ink-soft); text-decoration: none; font-size: 15px; font-weight: 500; white-space: nowrap;
-  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
+.site-tabs a:active { background: color-mix(in srgb, var(--marigold) 22%, var(--white)); color: var(--ink); transform: scale(0.97); }
 .site-tabs a svg { width: 16px; height: 16px; flex: none; }
-.site-tabs a:hover { color: var(--ink); background: var(--white); }
-.site-tabs a[aria-current='page'] { color: var(--ink); font-weight: 600; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.site-tabs a[aria-current='page'] { color: var(--ink); font-weight: 600; background: var(--white); box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 var(--marigold); }
 .site-slot { margin-left: auto; display: flex; align-items: center; }
 .site-slot:empty { display: none; }
 .site-slot + .site-links { margin-left: var(--sp-2); }

@@ -6,7 +6,7 @@ React 19 + Vite 8 (client) and Express 5 (server), TypeScript, npm workspaces.
 ```sh
 npm install
 cp .env.example .env
-npm run dev   # client :5173, server :5000 (Vite proxies /api)
+npm run dev   # client :5173, server :5050 (Vite proxies /api)
 ```
 
 ## Scripts
@@ -82,7 +82,7 @@ Some raw inputs are not in git and must be fetched into `data/raw/` before the b
 # pipeline: raw data -> data/processed -> client/public/data
 uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy --with rasterio python scripts/pipeline/run_all.py
 # app
-npm install && npm run dev   # client :5173, server :5000
+npm install && npm run dev   # client :5173, server :5050
 ```
 
 ## Project status
@@ -91,3 +91,9 @@ npm install && npm run dev   # client :5173, server :5000
 - Demo script: `docs/demo-script.md`.
 - Limits: district EVs are modelled (RTOs are placed by district name or office town, which is not a jurisdiction, and a vehicle counts where it is registered); BEE data is from Dec 2024 and may include closed stations; corridor geometry is from June 2022 with holes; the forecast depends on assumed utilisation and public charging share, so it is shown as a range.
 - Still open: operator feeds, the live EV Yatra or licensed Dataful list, official RTO jurisdictions and VAHAN by owner PIN code, licences for BEE and scraped sources.
+
+## Decisions (AI) and disclosure
+
+The Map screen has a Decisions bar: ask a question in plain words and get a short answer, a chart and the map moved to the place. The model (Qwen 3.8 27B on Cerebras, through OpenRouter) only phrases the answer; every figure comes from deterministic tools over this repo's data and is checked against them. Set `OPENROUTER_API_KEY` in the root `.env` to enable it; spend is capped at $1. Details: [docs/ai-features.md](docs/ai-features.md).
+
+Checks: `npm run check` (types and build) before a commit or demo. The data ships as a committed SQLite file (`server/db/ev.db`); `npm run seed` rebuilds it from `client/public/data`, and `dev` and `start` do so automatically when it is missing or stale. See `docs/sqlite.md`.

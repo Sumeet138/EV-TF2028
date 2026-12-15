@@ -1,4 +1,4 @@
-// Captures every screen of docs/demo-script.md from the running app (npm start, default http://localhost:5000)
+// Captures every screen of docs/demo-script.md from the running app (npm start, default http://localhost:5050)
 // as 1920x1080 PNGs in public/shots/, plus src/shots.json: for each shot, the boxes the video zooms to,
 // spotlights and clicks. Uses the headless Chrome that Remotion downloaded, so no other browser is needed.
 // Run: node scripts/capture.mjs [baseUrl]
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
-const BASE = process.argv[2] ?? 'http://localhost:5000';
+const BASE = process.argv[2] ?? 'http://localhost:5050';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public', 'shots');
 fs.mkdirSync(OUT, { recursive: true });
@@ -39,9 +39,9 @@ async function box(sel, text) {
 }
 const centre = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
 
-async function go(hash, wait = 1500) {
-  await page.goto('about:blank'); // a hash-only change keeps React state; load each screen fresh
-  await page.goto(`${BASE}/${hash}`, { waitUntil: 'networkidle0' });
+async function go(route, wait = 1500) {
+  await page.goto('about:blank'); // load each screen fresh, so no state carries over
+  await page.goto(`${BASE}/${route}`, { waitUntil: 'networkidle0' });
   await sleep(wait);
 }
 async function click(sel, text) {
@@ -81,11 +81,11 @@ async function hoverSelected() {
 }
 
 // 0:00 the question: Amravati selected, 755 EVs per charger
-await go('#/map?d=maharashtra-amravati', 3500);
+await go('map?d=maharashtra-amravati', 3500);
 await shot('hook', { focus: await box('.map-sheet .milestone') });
 
 // O1 integrated chargers: Data page
-await go('#/data');
+await go('data');
 await shot('o1-data', { focus: await box('.data header') });
 await scrollTo('#d-src');
 await shot('o1-sources', { focus: await box('section[aria-labelledby="d-src"]') });
@@ -103,19 +103,19 @@ await sleep(500);
 await shot('o1-json', { focus: { x: 0, y: 0, w: 1920, h: 360 } });
 
 // O2 EVs against chargers: Pune then Amravati on the bivariate map
-await go('#/map?d=maharashtra-pune', 3500);
+await go('map?d=maharashtra-pune', 3500);
 const puneHover = await hoverSelected();
 await page.screenshot({ path: path.join(OUT, 'o2-pune.png') });
 meta.push({ id: 'o2-pune', focus: await box('.map-tip').catch(() => null), clicks: [puneHover] });
 console.log('shot', 'o2-pune');
-await go('#/map?d=maharashtra-amravati', 3500);
+await go('map?d=maharashtra-amravati', 3500);
 await shot('o2-amravati', { focus: await box('.map-sheet') });
-await go('#/method');
+await go('method');
 await scrollTo('h3', 'District EVs against RTO registrations');
 await shot('o2-rto', { focus: await box('.method h3, h3', 'District EVs against RTO registrations').then(async (h) => ({ x: h.x - 16, y: h.y - 16, w: 1000, h: 520 })) });
 
 // O3 gaps: gap-score map, links, satellite, corridors, sites
-await go('#/map?d=maharashtra-amravati', 3500);
+await go('map?d=maharashtra-amravati', 3500);
 const gapRadio = await click('.map-layers label', 'Gap score');
 await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {});
 await sleep(800);
@@ -126,17 +126,17 @@ await page.waitForNetworkIdle({ idleTime: 800, timeout: 20000 }); // raster tile
 await sleep(500);
 await shot('o3-satellite', { focus: await box('.map-canvas'), clicks: [sat] });
 await click('.map-layers label', 'Streets');
-await go('#/corridors', 1500);
+await go('corridors', 1500);
 const nh27 = await click('tbody tr', 'NH 27');
 await shot('o3-corridors', { focus: await box('.corr-grid > :nth-child(2)'), clicks: [nh27] });
-await go('#/map?d=maharashtra-amravati', 3500);
+await go('map?d=maharashtra-amravati', 3500);
 const sitesToggle = await click('.map-layers label', 'Candidate sites');
 await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {});
 await sleep(1200);
 await shot('o3-sites', { focus: await box('.map-canvas').then((c) => ({ x: c.x + c.w / 2 - 420, y: c.y + 20, w: 840, h: c.h - 320 })), clicks: [sitesToggle] });
 
 // O4 2030 need: planner, Amravati, then a slider moved
-await go('#/planner?d=maharashtra-amravati', 1800);
+await go('planner?d=maharashtra-amravati', 1800);
 await shot('o4-planner', { focus: await box('.plan-out .panel') });
 const adjust = await click('.plan-adjust summary'); // open "Adjust assumptions"
 const sb = await box('.plan-sliders input[type="range"]'); // public charging share, 15% by default
@@ -144,20 +144,20 @@ await page.focus('.plan-sliders input[type="range"]');
 for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowRight'); await sleep(60); } // 15% to 20%, the top of the sourced range
 await sleep(600);
 await shot('o4-slider', { focus: await box('.plan-grid'), clicks: [adjust, centre(sb)] });
-await go('#/method');
+await go('method');
 await scrollTo('h3', 'Forecast backtest');
 await shot('o4-backtest', { focus: await box('h3', 'Forecast backtest').then((h) => ({ x: h.x - 16, y: h.y - 16, w: 1000, h: 460 })) });
 
 // O5 planning output
-await go('#/planner?s=Maharashtra', 1800);
+await go('planner?s=Maharashtra', 1800);
 await scrollTo('.ff');
 await shot('o5-fund', { focus: await box('.ff') });
-await go('#/scorecard', 1800);
+await go('scorecard', 1800);
 await shot('o5-scorecard', { focus: await box('.sc-metrics') });
 await shot('o5-uptime', { focus: await box('.sc-note') });
-await go('#/planner?c=pune', 1800);
+await go('planner?c=pune', 1800);
 await shot('o5-city', { focus: await box('.plan-out .panel') });
-await go('#/planner?d=maharashtra-amravati', 1800);
+await go('planner?d=maharashtra-amravati', 1800);
 const printBtn = await box('button', 'Print district brief');
 await page.emulateMediaType('print');
 await page.setViewport({ width: 1240, height: 1754 }); // A4 at 150 dpi

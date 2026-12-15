@@ -1,9 +1,9 @@
 /* Method page pieces. Layout, header and sections come from Doc.css. Long tables stay folded. */
-.checks { display: grid; gap: var(--sp-3); max-width: 68ch; }
+.checks { display: grid; gap: var(--sp-3); max-width: 68ch; list-style: none; padding: 0; }
 /* Steps: a numbered, ruled list */
-.steps { list-style: none; padding: 0; counter-reset: step; border-top: 2px solid var(--ink); }
+.steps { list-style: none; padding: 0; counter-reset: step; border-top: 1px solid var(--line); }
 .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 176px minmax(0, 1fr); gap: var(--sp-4); align-items: baseline; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
-.steps li::before { content: counter(step); font: 650 var(--fs-20)/1 var(--font-display); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.steps li::before { content: counter(step); font: 600 var(--fs-14)/1.6 var(--font-display); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .steps strong { font-weight: 600; }
 .steps span { color: var(--ink-soft); }
 /* Folds */
@@ -12,20 +12,18 @@
 .fold summary { display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: var(--sp-2) 0; cursor: pointer; list-style: none; }
 .fold summary::-webkit-details-marker { display: none; }
 .fold-title { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
-.fold-note { margin-left: auto; font-size: var(--fs-14); color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
-.fold summary svg { flex: none; color: var(--ink-soft); transition: transform var(--dur-2) var(--ease-out); }
+.fold-note { margin-left: auto; font-size: var(--fs-13); color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+.fold summary svg { flex: none; color: var(--ink-soft); transition: transform 160ms var(--ease-out); }
 .fold-title + svg { margin-left: auto; }
 .fold[open] summary svg { transform: rotate(180deg); }
-.fold summary:hover .fold-title { text-decoration: underline; text-underline-offset: 3px; }
 .fold-body { padding: var(--sp-2) 0 var(--sp-5); }
 .fold-body > p { margin-bottom: var(--sp-3); max-width: 68ch; }
-.checks { list-style: none; padding: 0; }
 .checks li { display: flex; gap: var(--sp-2); align-items: flex-start; }
 .checks svg { flex: none; margin-top: 5px; }
 .checks .ok { color: var(--ink); }
 .checks .bad { color: var(--rani); }
-.kind { display: inline-block; padding: 0 var(--sp-2); border-radius: var(--radius-chip); font-size: var(--fs-12); font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
-.kind-modelled { color: var(--ink); border-color: var(--ink); }
+.kind { display: inline-block; padding: 0 var(--sp-2); border-radius: var(--r-chip); font-size: var(--fs-12); font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
+.kind-modelled { color: var(--ink); border-color: var(--ink-soft); }
 .kind-assumed { color: var(--rani); border-color: var(--rani); }
 .kind-norm { color: var(--ink-soft); border-color: var(--ink-soft); }
 @media (max-width: 719px) {
@@ -40,7 +38,7 @@
 /* Validation record */
 .method h3 + p, .method .table-wrap + p { margin-bottom: var(--sp-3); max-width: 68ch; }
 .method .table-wrap { margin-bottom: var(--sp-3); }
-.method .table caption { caption-side: top; text-align: left; padding: var(--sp-2) var(--sp-3); font-weight: 600; font-size: var(--fs-14); }
+.method .table caption { caption-side: top; text-align: left; padding: var(--sp-2) var(--sp-3); font-weight: 600; font-size: var(--fs-13); }
 .method .dir { color: var(--ink-soft); font-size: var(--fs-12); }
 .method .pending { border-left: 3px solid var(--rani); padding-left: var(--sp-3); color: var(--ink-soft); max-width: 68ch; }
 

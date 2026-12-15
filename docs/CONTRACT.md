@@ -50,7 +50,9 @@ National coverage fields (ticket 9, all additive): `State.coverageLow` (coverage
 
 `server/src/index.ts` serves read-only JSON under `/api`: `health`, `national`, `states`, `states/:name`, `districts` (`?state=`, `?band=`), `districts/:id`, `chargers` (`?state=`, `?districtId=`), `corridors`, `sites` (`?districtId=`), `meta`.
 
-Every route reads through the `Store` interface in `server/src/store.ts`. `jsonStore` implements it over the JSON files; a SQL database is a second implementation (one query per method) and a one-line change in `index.ts`. `/api/datasets/:name` serves any whole dataset by the names in `client/src/lib/source.ts` (station names removed from `chargers`), so the client can read from the API instead of the static files: build it with `VITE_DATA_SOURCE=api`. If the API is on another origin, also set `VITE_API_BASE` for the client and `CORS_ORIGIN` for the server. In development Vite proxies `/api` to port 5000, or to `API_PROXY` when set.
+`POST /api/decisions` is the one write-free POST route: it answers a question with the AI tools in `server/src/ai` and streams server-sent events. It needs `OPENROUTER_API_KEY` in the root `.env`; without it the route returns 503 and the rest of the app is unaffected. See [ai-features.md](ai-features.md).
+
+Every route reads through the `Store` interface in `server/src/store.ts`. The server uses `sqliteStore` over the committed `server/db/ev.db` (see `docs/sqlite.md`); `jsonStore` over the JSON files is the reference the seed proves it against. `/api/datasets/:name` serves any whole dataset by the names in `client/src/lib/source.ts` (station names removed from `chargers`), and the client reads from the API by default; build with `VITE_DATA_SOURCE=static` to read the static files instead. If the API is on another origin, also set `VITE_API_BASE` for the client and `CORS_ORIGIN` for the server. In development Vite proxies `/api` to port 5050, or to `API_PROXY` when set.
 
 `/api/chargers` and the Data page CSV serve the same `ChargerRecord` rows (built in `client/src/lib/chargerRecords.ts` and mirrored in the server). They never carry station names, phone numbers or contacts.
 
@@ -66,7 +68,7 @@ Every route reads through the `Store` interface in `server/src/store.ts`. `jsonS
 ## App
 
 - React 19, Vite 8, TypeScript. `maplibre-gl` for the map. `lucide-react` for icons. Charts are plain SVG in React, no chart library.
-- Routes are hash based, handled in `client/src/App.tsx`: `#/map`, `#/scorecard`, `#/planner`, `#/corridors`, `#/data`, `#/method`. A `?d=<DistrictId>` or `?s=<State>` param carries the selection between views.
+- Routes are real paths (History API, `client/src/lib/route.ts`): `/map`, `/scorecard`, `/planner`, `/corridors`, `/data`, `/method`; the server answers every non-API path with `index.html`. A `?d=<DistrictId>` or `?s=<State>` param carries the selection between views.
 - Data loads through `useData()` in `client/src/lib/data.tsx`. Views never fetch directly.
 - All formatting goes through `client/src/lib/format.ts`.
 - Styling is plain CSS with the tokens in `client/src/styles/tokens.css`. Each view owns one CSS file beside it. See `DESIGN.md`.

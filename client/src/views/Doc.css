@@ -1,54 +1,56 @@
 /* Reading pages (Data, Method): header and figure band, a contents list that follows the scroll, ruled sections. */
-.doc { font-size: var(--fs-16); line-height: 1.6; }
+.doc { --r-panel: 14px; --r-ctl: 8px; --r-chip: 6px; font-size: var(--fs-13); line-height: 1.6; }
 .doc-wrap { width: 100%; max-width: var(--page-w); margin: 0 auto; padding-inline: var(--sp-6); }
 .doc p { max-width: 68ch; }
 .doc a { color: var(--ink); }
 
-.doc-head { padding-top: var(--sp-8); padding-bottom: var(--sp-7); }
-.doc-head h1 { font-size: clamp(40px, 1.5rem + 2.6vw, 64px); font-weight: 650; line-height: 1; letter-spacing: -0.045em; }
-.doc-lead { margin-top: var(--sp-4); max-width: 56ch; font-size: var(--fs-20); line-height: 1.45; color: var(--ink-soft); letter-spacing: -0.01em; }
-/* One ruled band of figures, not a row of cards */
-.doc-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--sp-7) 0 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
-.doc-facts > div { padding: var(--sp-4) var(--sp-4) var(--sp-4) 0; min-width: 0; }
-.doc-facts > div + div { padding-left: var(--sp-4); border-left: 1px solid var(--line); }
-.doc-facts dd { margin: 0; font: 650 var(--fs-28)/1.1 var(--font-display); letter-spacing: -0.04em; white-space: nowrap; }
-.doc-facts dt { margin-top: var(--sp-1); font-size: var(--fs-14); font-weight: 600; line-height: 1.35; }
-.doc-facts p { margin-top: 2px; font-size: var(--fs-13); line-height: 1.45; color: var(--ink-soft); }
+.doc-head { padding-top: var(--sp-7); padding-bottom: var(--sp-6); }
+.doc-head h1 { font-size: var(--fs-28); font-stretch: 100%; font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+.doc-lead { margin-top: var(--sp-3); max-width: 60ch; font-size: var(--fs-16); line-height: 1.5; color: var(--ink-soft); }
+/* One bordered band of figures */
+.doc-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--sp-6) 0 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+.doc-facts > div { padding: var(--sp-4) var(--sp-5); min-width: 0; }
+.doc-facts > div + div { border-left: 1px solid var(--line); }
+.doc-facts dd { margin: 0; font: 600 var(--fs-20)/1.2 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; }
+.doc-facts dt { margin-top: var(--sp-1); font-size: var(--fs-13); font-weight: 600; line-height: 1.35; }
+.doc-facts p { margin-top: 2px; font-size: var(--fs-12); line-height: 1.45; color: var(--ink-soft); }
 
-.doc-body { display: grid; grid-template-columns: 192px minmax(0, 1fr); gap: var(--sp-8); align-items: start; padding-bottom: var(--sp-8); }
-.doc-toc { position: sticky; top: calc(var(--nav-h) + var(--sp-5)); display: grid; gap: var(--sp-5); font-size: var(--fs-14); max-height: calc(100dvh - var(--nav-h) - var(--sp-6)); overflow-y: auto; }
-.doc-toc p { margin-bottom: var(--sp-2); font-size: var(--fs-13); font-weight: 600; color: var(--ink); }
+.doc-body { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-bottom: var(--sp-8); }
+.doc-toc { position: sticky; top: calc(var(--nav-h) + var(--sp-5)); display: grid; gap: var(--sp-5); font-size: var(--fs-13); max-height: calc(100dvh - var(--nav-h) - var(--sp-6)); overflow-y: auto; }
+.doc-toc p { margin-bottom: var(--sp-2); font-size: var(--fs-12); font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
 .doc-toc ul { list-style: none; padding: 0; display: grid; border-left: 1px solid var(--line); }
 .doc-toc a {
-  display: block; margin-left: -1px; padding: 6px 0 6px var(--sp-3); border-left: 2px solid transparent; color: var(--ink-soft); text-decoration: none; line-height: 1.35;
-  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  display: block; margin-left: -1px; padding: var(--sp-1) 0 var(--sp-1) var(--sp-3); border-left: 2px solid transparent; color: var(--ink-soft); text-decoration: none; line-height: 1.35;
+  transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out);
 }
-.doc-toc a:hover { color: var(--ink); }
 .doc-toc a[aria-current] { color: var(--ink); font-weight: 600; border-left-color: var(--marigold); }
 
-.doc-content { display: grid; gap: var(--sp-7); min-width: 0; }
+.doc-content { display: grid; gap: var(--sp-6); min-width: 0; }
 .doc-content > * { min-width: 0; }
-.doc-sec { padding-top: var(--sp-5); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + var(--sp-4)); }
+.doc-sec { padding-top: var(--sp-6); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav-h) + var(--sp-4)); }
 .doc-sec:first-child { padding-top: 0; border-top: 0; }
-.doc-sec > h2 { font-size: var(--fs-28); font-weight: 650; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: var(--sp-3); }
-.doc-sec h3 { font-size: var(--fs-16); font-weight: 600; margin: var(--sp-5) 0 var(--sp-1); }
+.doc-sec > h2 { font-size: var(--fs-20); font-stretch: 100%; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: var(--sp-3); }
+.doc-sec h3 { font-size: var(--fs-14); font-stretch: 100%; font-weight: 600; letter-spacing: 0; margin: var(--sp-5) 0 var(--sp-1); }
 .doc-sec > p { margin-bottom: var(--sp-3); }
 .doc-sec > p:last-child { margin-bottom: 0; }
-.doc .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--white); overflow-x: auto; font-size: var(--fs-14); }
+.doc .table-wrap { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--white); overflow-x: auto; font-size: var(--fs-13); }
+.doc .table { font-size: var(--fs-13); }
+.doc .table tbody tr:last-child td { border-bottom: 0; }
 .doc .table td, .doc .table th { vertical-align: top; }
 .doc .limits { display: grid; gap: var(--sp-3); max-width: 68ch; padding-left: var(--sp-5); list-style: disc; }
 
 .doc-next {
-  display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line);
-  text-decoration: none; font-size: var(--fs-20); letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); background: var(--white); border: 1px solid var(--line); border-radius: var(--r-panel);
+  text-decoration: none; font-size: var(--fs-14);
+  transition: border-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
 }
-.doc-next span { font-size: var(--fs-14); color: var(--ink-soft); letter-spacing: 0; }
+.doc-next:focus-visible { border-color: var(--marigold); box-shadow: 0 0 0 2px var(--marigold); }
+.doc-next span { font-size: var(--fs-13); color: var(--ink-soft); }
 .doc-next strong { font-weight: 600; }
-.doc-next svg { margin-left: auto; transition: transform var(--dur-2) var(--ease-out); }
-.doc-next:hover svg { transform: translateX(4px); }
+.doc-next svg { margin-left: auto; color: var(--ink-soft); }
 
 @media (max-width: 900px) {
-  .doc-head { padding-top: var(--sp-7); padding-bottom: var(--sp-5); }
+  .doc-head { padding-top: var(--sp-6); padding-bottom: var(--sp-4); }
   .doc-body { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
   /* Contents become one scrolling row that stays under the nav */
   .doc-toc {
@@ -67,14 +69,11 @@
 @media (max-width: 640px) {
   .doc-wrap { padding-inline: var(--sp-4); }
   .doc-toc { margin-inline: calc(var(--sp-4) * -1); padding-inline: var(--sp-4); }
-  .doc-lead { font-size: var(--fs-16); }
   .doc-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--sp-5); }
-  .doc-facts > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .doc-facts > div { padding: var(--sp-3) var(--sp-4); }
+  .doc-facts > div:nth-child(odd) { border-left: 0; }
   .doc-facts > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
-  .doc-facts dd { font-size: var(--fs-20); }
-  .doc-sec > h2 { font-size: var(--fs-20); }
-  .doc-content { gap: var(--sp-6); }
-  .doc-next { font-size: var(--fs-16); }
+  .doc-facts dd { font-size: var(--fs-16); }
 }
 .doc .nowrap { white-space: nowrap; }
 .doc code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: var(--fs-13); }

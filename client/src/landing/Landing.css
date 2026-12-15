@@ -27,7 +27,6 @@
 .lp-btn { min-height: 48px; padding: 0 var(--sp-5); font-size: var(--fs-16); font-weight: 550; }
 .lp-btn { text-decoration: none; }
 .lp-btn svg, .lp-more svg { transition: transform var(--dur-2) var(--ease-out); }
-.lp-btn:hover svg:last-child, .lp-more:hover svg { transform: translateX(3px); }
 
 /* Figures: one ruled band, not four cards */
 .lp-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }

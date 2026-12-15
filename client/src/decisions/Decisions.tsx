@@ -1,0 +1,319 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowUp, X } from 'lucide-react';
+import { Button } from '../ui';
+import { hrefFor, useRoute, setParams } from '../lib/route';
+import { useData } from '../lib/data';
+import { formatIN } from '../lib/format';
+import { parseSSE } from './stream';
+import { Visuals } from './Visuals';
+import type { ASK_LIMITS, Answer, AskEvent, AskRejection, AskRequest, Step } from '../../../server/src/ai/contract';
+import './Decisions.css';
+
+const API_BASE = import.meta.env.VITE_API_BASE ?? '/api';
+// Mirrors ASK_LIMITS in the contract; `satisfies` makes the build fail if the server changes them.
+const LIMITS = { minChars: 3, maxChars: 300, turnsRemembered: 4, maxTurns: 12 } as const satisfies typeof ASK_LIMITS;
+const COUNT_FROM = LIMITS.maxChars - 50;
+const MAX_FOLLOW_UPS = 4;
+
+type Turn = { id: number; q: string; steps: Step[]; answer?: Answer; error?: string };
+
+const ERRORS: Record<AskRejection['code'], string> = {
+  invalid: 'That question could not be used. Ask it in 3 to 300 characters.',
+  budget: 'The AI budget for this demo is used up.',
+  rate: 'Too many questions at once; try again in a minute.',
+  offline: 'Decisions needs the server; it is not running.',
+  expired: 'That conversation expired. Ask again to start a new one.',
+};
+
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** One line of the body with every figure that could not be traced marked. */
+function markLine(line: string, bad: string[]): ReactNode {
+  if (!bad.length) return line;
+  const re = new RegExp(`(${bad.map(escapeRe).join('|')})`);
+  return line.split(re).map((part, i) =>
+    i % 2 === 1 ? <mark key={i} className="dec-unverified" title="Not found in the tool results">{part}</mark> : part,
+  );
+}
+
+/** The body as the model was told to write it: bullet lines, then an optional "Next:" line. */
+function Body({ body, bad }: { body: string; bad: string[] }) {
+  const lines = body.split('\n').map((l) => l.trim()).filter(Boolean);
+  const bullets = lines.filter((l) => /^[-*•]\s/.test(l)).map((l) => l.replace(/^[-*•]\s+/, ''));
+  const rest = lines.filter((l) => !/^[-*•]\s/.test(l));
+  return (
+    <div className="dec-body">
+      {bullets.length > 0 && <ul className="dec-points">{bullets.map((l, i) => <li key={i}>{markLine(l, bad)}</li>)}</ul>}
+      {rest.map((l, i) => {
+        const next = /^next:/i.test(l);
+        return <p key={i} className={next ? 'dec-next' : undefined}>{next ? <><b>Next:</b> {markLine(l.replace(/^next:\s*/i, ''), bad)}</> : markLine(l, bad)}</p>;
+      })}
+    </div>
+  );
+}
+
+function StepRow({ s }: { s: Step }) {
+  return (
+    <li>
+      <span className="dec-step-label">{s.label}</span>
+      <code className="dec-chip-code">{s.tool}</code>
+      <span className="dec-ms">{formatIN(s.ms)} ms</span>
+    </li>
+  );
+}
+
+function AnswerView({ a, latest, onAsk }: { a: Answer; latest: boolean; onAsk: (q: string) => void }) {
+  const bad = [...new Set(a.figures.filter((f) => !f.ok && f.text).map((f) => f.text))];
+  const n = a.steps.length;
+  return (
+    <>
+      {n > 0 && (
+        <details className="dec-details">
+          <summary>{n} tool call{n === 1 ? '' : 's'} · {seconds(a.ms)}{a.cached ? ' · replayed' : ''}</summary>
+          <ol className="dec-steps">{a.steps.map((s, i) => <StepRow key={i} s={s} />)}</ol>
+        </details>
+      )}
+      <h2 className="dec-headline">{a.headline}</h2>
+      <Body body={a.body} bad={bad} />
+      {a.visuals.length > 0 && <Visuals visuals={a.visuals} />}
+      {bad.length > 0 && (
+        <p className="dec-verify">{formatIN(bad.length)} of {formatIN(a.figures.length)} figures could not be traced to the data (underlined).</p>
+      )}
+      {a.focus && (a.focus.districtId || a.focus.state) && (
+        <p className="dec-focus">
+          Showing {a.focus.label} on the map
+          <a href={hrefFor('planner', a.focus.districtId ? { d: a.focus.districtId } : { s: a.focus.state })}>Plan this area</a>
+        </p>
+      )}
+      {a.notes && (
+        <details className="dec-details">
+          <summary>Model&apos;s notes (unchecked)</summary>
+          <p className="dec-notes">{a.notes}</p>
+        </details>
+      )}
+      {latest && a.followUps.length > 0 && (
+        <ul className="dec-follow" aria-label="Follow-up questions">
+          {a.followUps.slice(0, MAX_FOLLOW_UPS).map((f) => (
+            <li key={f}><button type="button" className="dec-chip" onClick={() => onAsk(f)}>{f}</button></li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export default function Decisions() {
+  const route = useRoute();
+  const { districtById } = useData();
+  const [question, setQuestion] = useState('');
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [shut, setShut] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [tick, setTick] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const convRef = useRef<string | undefined>(undefined);
+  const nextId = useRef(1);
+  const inputId = useId();
+
+  const place = route.d ? districtById.get(route.d) : undefined;
+  const suggestions = useMemo(
+    () =>
+      place
+        ? [`How far apart are chargers in ${place.name}?`, `Is ${place.state} adding EVs faster than chargers?`, `Which districts near ${place.name} are most stretched?`]
+        : ['Which states are most stretched?', 'Is Bihar adding EVs faster than chargers?', 'Where are chargers furthest apart?'],
+    [place],
+  );
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((t) => t + 1), 4000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = threadRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [turns, shut]);
+
+  const patch = useCallback((id: number, f: (t: Turn) => Turn) => setTurns((ts) => ts.map((t) => (t.id === id ? f(t) : t))), []);
+
+  const reset = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    convRef.current = undefined;
+    setTurns([]);
+    setBusy(false);
+    setShut(false);
+  }, []);
+
+  /** Runs one request. Resolves 'expired' when the server no longer knows the conversation, so the caller can retry once. */
+  const run = useCallback(
+    async (id: number, q: string, ctl: AbortController): Promise<'done' | 'expired'> => {
+      const live = () => abortRef.current === ctl;
+      const fail = (message: string) => { if (live()) patch(id, (t) => ({ ...t, error: message })); return 'done' as const; };
+      const body: AskRequest = { question: q, context: { d: route.d ?? undefined, s: route.s ?? undefined }, conversationId: convRef.current };
+      try {
+        const res = await fetch(`${API_BASE}/decisions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctl.signal,
+        });
+        if (!res.ok || !res.body) {
+          const j = (await res.json().catch(() => null)) as Partial<AskRejection> | null;
+          if (res.status === 404 && j?.code === 'expired') return 'expired';
+          return fail((j?.code && ERRORS[j.code]) || j?.error || 'Decisions could not answer that.');
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        let finished = false;
+        for (;;) {
+          const { done, value } = await reader.read();
+          buf += decoder.decode(value, { stream: !done });
+          const parsed = parseSSE(done ? `${buf}\n\n` : buf);
+          buf = parsed.rest;
+          for (const ev of parsed.events) {
+            if (!live()) return 'done';
+            let msg: AskEvent;
+            try { msg = { event: ev.event, data: JSON.parse(ev.data) } as AskEvent; } catch { continue; }
+            if (msg.event === 'step') {
+              const step = msg.data;
+              patch(id, (t) => ({ ...t, steps: [...t.steps, step] }));
+            } else if (msg.event === 'answer') {
+              const a = msg.data;
+              finished = true;
+              convRef.current = a.conversationId;
+              patch(id, (t) => ({ ...t, answer: a, steps: a.steps }));
+              if (a.focus?.districtId) setParams({ d: a.focus.districtId });
+              else if (a.focus?.state) setParams({ s: a.focus.state, d: null });
+            } else if (msg.event === 'error') {
+              finished = true;
+              fail(msg.data.code === 'budget' ? ERRORS.budget : msg.data.message || 'Decisions could not answer that.');
+            }
+          }
+          if (done) break;
+        }
+        if (!finished) fail('The connection closed before an answer arrived.');
+        return 'done';
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return 'done';
+        return fail(ERRORS.offline);
+      }
+    },
+    [route.d, route.s, patch],
+  );
+
+  const ask = useCallback(
+    async (raw: string) => {
+      const q = raw.trim();
+      if (q.length < LIMITS.minChars || q.length > LIMITS.maxChars) return;
+      abortRef.current?.abort();
+      const id = nextId.current++;
+      setTurns((ts) => [...ts.map((t) => (t.answer || t.error ? t : { ...t, error: 'Cancelled.' })), { id, q, steps: [] }]);
+      setQuestion('');
+      setShut(false);
+      setBusy(true);
+      let ctl = new AbortController();
+      abortRef.current = ctl;
+      let out = await run(id, q, ctl);
+      if (out === 'expired' && abortRef.current === ctl) {
+        convRef.current = undefined; // the server forgot it: start fresh, once
+        patch(id, (t) => ({ ...t, steps: [] }));
+        ctl = new AbortController();
+        abortRef.current = ctl;
+        out = await run(id, q, ctl);
+        if (out === 'expired' && abortRef.current === ctl) patch(id, (t) => ({ ...t, error: ERRORS.expired }));
+      }
+      if (abortRef.current === ctl) { abortRef.current = null; setBusy(false); }
+    },
+    [run, patch],
+  );
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!busy) void ask(question);
+  };
+
+  const len = question.length;
+  const valid = question.trim().length >= LIMITS.minChars;
+  const showSuggest = focused && question === '' && !busy && turns.length === 0;
+  const open = turns.length > 0 && !shut;
+  const lastId = turns[turns.length - 1]?.id;
+
+  return (
+    <div className="dec">
+      {showSuggest && (
+        <ul className="dec-follow" aria-label="Suggested questions">
+          {suggestions.map((s) => (
+            <li key={s}>
+              {/* onMouseDown keeps the input focused so the chips do not vanish before the click lands */}
+              <button type="button" className="dec-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => void ask(s)}>{s}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <section className="dec-card" aria-label="Decisions thread" hidden={!open}>
+        <header className="dec-head">
+          <span className="dec-title">Decisions</span>
+          <Button variant="ghost" className="dec-new" onClick={reset}>New</Button>
+          <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setShut(true)}><X aria-hidden="true" /></Button>
+        </header>
+        <div className="dec-thread" ref={threadRef} aria-live="polite">
+          {turns.map((t) => (
+            <article key={t.id} className="dec-turn">
+              <p className="dec-q">{t.q}</p>
+              {t.error ? (
+                <p className="dec-error" role="alert">{t.error}</p>
+              ) : t.answer ? (
+                <AnswerView a={t.answer} latest={t.id === lastId} onAsk={(q) => void ask(q)} />
+              ) : (
+                <ol className="dec-steps dec-live">
+                  {t.steps.map((s, i) => <StepRow key={i} s={s} />)}
+                  <li className="dec-working">Working it out</li>
+                </ol>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <form className="dec-bar" onSubmit={onSubmit}>
+        <label className="sr-only" htmlFor={inputId}>Ask Decisions</label>
+        <input
+          id={inputId}
+          ref={inputRef}
+          className="dec-input"
+          type="text"
+          value={question}
+          maxLength={LIMITS.maxChars}
+          placeholder={suggestions[tick % suggestions.length]}
+          autoComplete="off"
+          onChange={(e) => setQuestion(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        />
+        {len >= COUNT_FROM && <span className="dec-count" aria-label={`${LIMITS.maxChars - len} characters left`}>{LIMITS.maxChars - len}</span>}
+        <Button variant="primary" type="submit" className="dec-send" aria-label="Ask" disabled={!valid || busy}>
+          <ArrowUp aria-hidden="true" />
+        </Button>
+      </form>
+    </div>
+  );
+}

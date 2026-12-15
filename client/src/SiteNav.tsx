@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BarChart3, Map as MapIcon, Route as RouteIcon, SlidersHorizontal, Zap, type LucideIcon } from 'lucide-react';
-import { hrefFor, isWorkspace, type Route, type View } from './lib/route';
+import { here, hrefFor, isWorkspace, type Route, type View } from './lib/route';
 
 // The four working screens. They live in this bar, not in a side rail.
 const DEMO: { view: View; label: string; Icon: LucideIcon }[] = [
@@ -25,7 +25,7 @@ export function SiteNav({ route }: { route: Route }) {
 
   const inDemo = isWorkspace(route.view);
   const last = useRef<string | null>(null);
-  if (inDemo) last.current = window.location.hash;
+  if (inDemo) last.current = here();
   const demo = last.current ?? hrefFor('map');
   const current = (on: boolean) => (on ? 'page' as const : undefined);
   const keep = { d: route.d, s: route.s };

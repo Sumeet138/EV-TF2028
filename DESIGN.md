@@ -34,7 +34,7 @@ The NH milestone is the one place the world becomes literal: a white stone with 
 
 ## Motion
 
-Motion only explains state: a loading shimmer, progress, a short hover transition. No keyframe flourishes or pulses.
+Motion only explains state: a loading shimmer, progress, and a press response. No hover rules, no keyframe flourishes or pulses. Light mode only (`color-scheme: light`). Buttons (`.btn`) are marigold and press in on `:active`: scale 0.97, a small inset shadow and a darker tint, 140ms `cubic-bezier(0.4, 0, 0.2, 1)` on colour, background, border, shadow and transform only. Focus is one ring (`--ring`). Radii: controls 8px, chips 6px, panels 14px.
 
 One orchestrated sequence, for selecting a district on the map, from one timing system (`--dur-camera`, `--delay-panel`, `--dur-3`, `--dur-crossfade` in tokens.css, mirrored in `client/src/lib/motion.ts`): the camera flies first (800 ms, ease-out), the docked sheet slides 16 px and fades in as it settles, then its key numbers count up with a 70 ms stagger. Colour-mode and 3D switches crossfade over 400 ms. Under `prefers-reduced-motion` every change is instant, delays included.
 
@@ -64,3 +64,7 @@ One navbar (`client/src/SiteNav.tsx`) sits on every route: brand, Demo, Data, Me
 ## Data in the interface
 
 No figure, year, label of a source or example id is written into a component. Counts and dates come from the datasets; forecast years from `forecastYears()`; the planning year from `PLAN_YEAR` in `client/src/lib/horizon.ts`; dataset vintages from `sourceVintage()` in `client/src/lib/sources.ts`; chart events from `meta.events`. Every read goes through `loadDataset()` in `client/src/lib/source.ts`.
+
+## Decisions bar
+
+A floating ask bar at the foot of the Map screen, 640 px wide at most (`--ask-h` on `.mapview` keeps the legend, sheet and attribution clear of it). The answer card opens above it: question, headline, bullet points, an optional "Next" line in a marigold-ruled box, up to two visuals, the figure check, and folds for the steps and the model's notes. Figures that do not match a tool result carry a wavy rani underline. Charts use ink; values are always printed. The district sheet opens compact, with "More details" to expand.

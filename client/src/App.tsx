@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DataProvider, useData } from './lib/data';
 import { formatPct } from './lib/format';
-import { hrefFor, isUnknown, isWorkspace, TITLES, useRoute, type Route, type View } from './lib/route';
+import { here, hrefFor, interceptLinks, isUnknown, isWorkspace, replaceTo, TITLES, useRoute, type Route, type View } from './lib/route';
 import { NAV_SLOT, SiteNav } from './SiteNav';
 import './ui';
 
@@ -48,13 +48,14 @@ function Workspace({ route }: { route: Route }) {
 
 export default function App() {
   const route = useRoute();
+  useEffect(interceptLinks, []);
   const { view } = route;
   const home = view === 'home';
   const deep = route.params.has('sec'); // a link to a section of a reading page scrolls itself
 
   // An address that names no view becomes the landing page's address, so the bar never shows a route we do not have.
   useEffect(() => {
-    if (isUnknown(window.location.hash)) history.replaceState(null, '', hrefFor('home'));
+    if (isUnknown(here())) replaceTo(hrefFor('home'));
   }, [route]);
   useEffect(() => {
     document.title = home ? TITLES.home : `${TITLES[view]} · ${TITLES.home}`;

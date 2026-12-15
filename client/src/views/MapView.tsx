@@ -14,6 +14,7 @@ import { effectiveChargers } from '../lib/planning';
 import { Select, Milestone, ModelledTag } from '../ui';
 import type { District, GapBand, Site } from '../types';
 import './MapView.css';
+import Decisions from '../decisions/Decisions';
 import { PLAN_YEAR } from '../lib/horizon';
 import { sourceVintage } from '../lib/sources';
 
@@ -111,7 +112,7 @@ export default function MapView() {
   const [tilesFailed, setTilesFailed] = useState(false);
   const [on, setOn] = useState<Record<Overlay, boolean>>({ chargers: false, substations: false, corridors: false, sites: false, context: false, power: false, cities: false });
   const [threeD, setThreeD] = useState(false);
-  const [controlsOpen, setControlsOpen] = useState(true);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [painted, setPainted] = useState(false);
   const [tip, setTip] = useState<{ x: number; y: number; d: District } | null>(null);
@@ -119,7 +120,6 @@ export default function MapView() {
   const selected = route.d ? districtById.get(route.d) ?? null : null;
   // ?s= is the focused state; an unknown name is ignored.
   const stateF = route.s && stateByName.has(route.s) ? route.s : '';
-  const autoPicked = useRef<string | null>(null); // the seeded worst district keeps the wider view
   const fitState = useRef(false); // set when the user picks a state, so the camera frames it even with a district open
   const threeDRef = useRef(false);
   const heightT = useRef(0);
@@ -144,17 +144,11 @@ export default function MapView() {
   const headline = useMemo(() => mapHeadline({ districts, national, states }, stateF || null), [districts, national, states, stateF]);
 
   const padding = (sheet = Boolean(route.d)) => cameraPadding({
-    width: el.current?.clientWidth ?? window.innerWidth, sheet, sheetW: px('--sheet-w'), controls: controlsOpen, controlsW: px('--controls-w'),
+    width: el.current?.clientWidth ?? window.innerWidth, sheet, sheetW: px('--sheet-w'), controls: true, controlsW: px('--controls-w'),
   });
   const duration = (ms: number) => (reducedMotion() ? 0 : ms);
 
-  useEffect(() => {
-    if (route.d) return;
-    const pool = districts.filter((d) => !isUnscored(d) && (!stateF || d.state === stateF));
-    const worst = pool.sort((a, b) => b.gapScore - a.gapScore)[0];
-    if (worst) { autoPicked.current = worst.id; setParams({ d: worst.id }); }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const pick = (id: string | null) => { autoPicked.current = null; setParams({ d: id }); };
+  const pick = (id: string | null) => setParams({ d: id });
 
   // init map once
   useEffect(() => {
@@ -215,7 +209,7 @@ export default function MapView() {
       m.on('click', (e) => {
         if (pointLayers().length && m.queryRenderedFeatures(e.point, { layers: pointLayers() }).length) return; // a point was clicked
         const id = districtAt(e);
-        if (id) { autoPicked.current = null; setParams({ d: id }); }
+        if (id) setParams({ d: id });
       });
       m.on('mousemove', (e) => {
         const id = districtAt(e);
@@ -274,7 +268,7 @@ export default function MapView() {
     // A district picked by hand (or in the link) keeps the camera; the selection effect frames it.
     const chosen = fitState.current;
     fitState.current = false;
-    if (!chosen && selected && autoPicked.current !== selected.id) return;
+    if (!chosen && selected) return;
     const b = stateF ? geoms.reduce<BBox>((acc, g) => bounds(g, acc), [180, 90, -180, -90]) : INDIA;
     map.fitBounds(lngLatBounds(b), { padding: padding(), duration: duration(MOTION.camera), easing: easeOut, maxZoom: 8, pitch: threeDRef.current ? 48 : 0, bearing: threeDRef.current ? -12 : 0 });
   }, [map, stateF]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -286,7 +280,7 @@ export default function MapView() {
     map.setFilter('district-sel', f);
     map.setFilter('district-sel-case', f);
     const g = selected && geomById.get(selected.id);
-    if (g && autoPicked.current !== selected?.id) {
+    if (g) {
       // Frame the district with its neighbours around it: focus, but keep context.
       const [x0, y0, x1, y1] = bounds(g), mx = (x1 - x0) * 0.6, my = (y1 - y0) * 0.6;
       map.fitBounds(lngLatBounds([x0 - mx, y0 - my, x1 + mx, y1 + my]), { padding: padding(true), maxZoom: 8, duration: duration(MOTION.camera), easing: easeOut, pitch: threeDRef.current ? 48 : 0, bearing: threeDRef.current ? -12 : 0 });
@@ -346,7 +340,6 @@ export default function MapView() {
   const chooseState = (s: string) => {
     // Picking a state starts fresh inside it: keep a selection only if it is in that state.
     const keep = selected && (!s || selected.state === s) ? selected.id : null;
-    if (!keep) autoPicked.current = null;
     fitState.current = true;
     setParams({ s: s || null, d: keep });
   };
@@ -370,22 +363,15 @@ export default function MapView() {
       {map && <DistrictLabels map={map} districts={districts} state={stateF} />}
       {map && <Overlays map={map} on={on} onPoint={setPoint} />}
 
-      <header className="map-headline" aria-live="polite">
-        <h1>{headline.lead}</h1>
-        <p>
-          {headline.coverage}
-          {headline.low && <span className="map-lowcov"><TriangleAlert aria-hidden="true" size={14} />Low coverage: under 40% of official stations found</span>}
-        </p>
-      </header>
-
       <div className="map-side">
       <section className="map-controls" aria-label="Map controls">
         <button type="button" className="map-controls-head" aria-expanded={controlsOpen} aria-controls="map-controls-body" onClick={() => setControlsOpen((v) => !v)}>
           <span>Filter and layers</span>
           <ChevronDown aria-hidden="true" size={16} />
         </button>
-        {controlsOpen && (
-          <div id="map-controls-body" className="map-controls-body">
+        {headline.low && <p className="map-lowcov map-lowcov-chip" role="status"><TriangleAlert aria-hidden="true" size={14} />Low coverage: under 40% of official stations found</p>}
+        <div className="map-controls-collapse" data-open={controlsOpen || undefined}>
+          <div id="map-controls-body" className="map-controls-body" inert={!controlsOpen}>
             <Select label="Focus state" value={stateF} options={stateOpts} onChange={chooseState} />
             <div className="field">
               <label htmlFor="map-search">Find a district</label>
@@ -422,7 +408,7 @@ export default function MapView() {
               </fieldset>
             </details>
           </div>
-        )}
+        </div>
       </section>
       <MapLegend mode={mode} breaks={breaks} on={on} threeD={threeD} tilesFailed={tilesFailed} />
       </div>
@@ -456,6 +442,8 @@ export default function MapView() {
         </aside>
       )}
 
+      <Decisions />
+
       {selected && <DistrictSheet d={selected} cls={bivOf(selected)} onClose={() => pick(null)} />}
     </div>
   );
@@ -477,6 +465,8 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
   const found = fresh(useCountUp(d.chargers, d.id, delay + 2 * MOTION.stagger));
   const add = fresh(useCountUp(d.forecast[PLAN_YEAR].chargersToAdd, d.id, delay + 3 * MOTION.stagger));
   const ctx = d.context;
+  const [more, setMore] = useState(false);
+  useEffect(() => setMore(false), [d.id]);
   return (
     <aside className="map-sheet" aria-label={`${d.name} detail`}>
       <button className="map-sheet-x" onClick={onClose} aria-label="Close district panel"><X size={18} /></button>
@@ -491,15 +481,23 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
             <ModelledTag note={d.evsSource === 'rto' ? 'Modelled. State VAHAN total split using registrations at the RTOs matched to this district.' : 'Modelled. No RTO matched this district, so the state VAHAN total is split using district indicators.'} />
           </div>
         </div>
-        <p className="map-band"><i className={`biv-${cls.ev}-${cls.ch}`} />{bivariateMeaning(cls)}</p>
         <p className="map-band"><i className={`sw-${unscored ? 0 : d.gapBand}`} />
           {unscored ? 'No data, not scored' : `${gapBandLabel(d.gapBand)}, gap score ${formatIN(d.gapScore)} of 100`}</p>
-        {d.gapDrivers.length > 0 && <ul className="map-drivers">{d.gapDrivers.map((x) => <li key={x}>{x}</li>)}</ul>}
         <dl className="map-keys">
           <div><dt>EVs <ModelledTag /></dt><dd>{formatIN(evs)}</dd></div>
           <div><dt>Chargers found</dt><dd>{formatIN(found)}</dd></div>
           <div className="map-key-lead"><dt>To add by {PLAN_YEAR} <ModelledTag /></dt><dd>{formatIN(add)}</dd></div>
         </dl>
+        <div className="map-actions">
+          <a className="btn btn-primary" href={hrefFor('planner', { d: d.id })}>Plan this district</a>
+          <button type="button" className="map-more-toggle" aria-expanded={more} aria-controls="map-sheet-more" onClick={() => setMore((v) => !v)}>
+            {more ? 'Fewer details' : 'More details'}<ChevronDown aria-hidden="true" size={14} />
+          </button>
+        </div>
+        {more && (
+          <div id="map-sheet-more" className="map-sheet-more">
+        <p className="map-band"><i className={`biv-${cls.ev}-${cls.ch}`} />{bivariateMeaning(cls)}</p>
+        {d.gapDrivers.length > 0 && <ul className="map-drivers">{d.gapDrivers.map((x) => <li key={x}>{x}</li>)}</ul>}
         {st?.coverageLow && (
           <p className="map-lowcov map-lowcov-block"><TriangleAlert aria-hidden="true" size={14} />
             Low coverage: we found {formatPct(st.coverageFactor)} of {d.state}'s official stations, so chargers here are undercounted.</p>
@@ -530,7 +528,8 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
         )}
         {d.evsPerCharger == null && <p className="map-note">We found no chargers here. The inventory is partial, so this may be a data gap, not an absence.</p>}
         <MapLinks lat={d.lat} lon={d.lon} />
-        <a className="btn btn-primary" href={hrefFor('planner', { d: d.id })}>Plan this district</a>
+          </div>
+        )}
       </div>
     </aside>
   );

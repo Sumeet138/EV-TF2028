@@ -22,3 +22,9 @@ research_notes/
 # Local working specs, not published
 docs/specs/
 data/raw/geonames/
+# Old file caches from before SQLite (seed.ts moves them into state.db)
+server/.cache/
+
+# SQLite: ev.db (the data) is committed; state.db (AI spend, cache, conversations) is local to each machine
+server/db/state.db
+server/db/*.db-*

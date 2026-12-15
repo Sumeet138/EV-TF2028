@@ -1,0 +1,92 @@
+// POST /api/decisions: guarded, streamed as server-sent events (step..., answer | error).
+import crypto from 'node:crypto';
+import express from 'express';
+import { z } from 'zod';
+import { answerCache, conversations } from '../db/sqlite.js';
+import type { Store } from '../store.js';
+import { ask, type Memory, type Result } from './agent.js';
+import { ASK_LIMITS, type Answer, type AskRejection } from './contract.js';
+import { BudgetError } from './llm.js';
+import { index } from './tools.js';
+
+const Body = z.object({
+  question: z.string().trim().min(ASK_LIMITS.minChars, 'Ask a question of at least 3 characters.').max(ASK_LIMITS.maxChars, 'Keep the question under 300 characters.'),
+  context: z.object({ d: z.string().max(80).optional(), s: z.string().max(60).optional() }).strict().optional(),
+  conversationId: z.string().uuid('Unknown conversation.').optional(),
+}).strict();
+
+// Per-IP limits and one global concurrency cap: the budget is small and a public link could be hammered.
+const PER_MIN = Number(process.env.AI_PER_MIN ?? 6), PER_DAY = Number(process.env.AI_PER_DAY ?? 60), CONCURRENT = 3;
+const hits = new Map<string, number[]>();
+let running = 0;
+function limited(ip: string) {
+  const now = Date.now(), day = (hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+  hits.set(ip, day);
+  if (day.filter((t) => now - t < 60_000).length >= PER_MIN || day.length >= PER_DAY) return true;
+  day.push(now);
+  return false;
+}
+
+// First questions are kept by question + screen: a repeat is replayed free, and the scripted demo works offline.
+// Follow-ups are never cached: they depend on the conversation before them.
+const keyOf = (q: string, ctx: string) => crypto.createHash('sha256').update(`${q.toLowerCase().replace(/\s+/g, ' ')}|${ctx}`).digest('hex').slice(0, 24);
+type Cached = { answer: Omit<Result, 'memory'>; memory: Memory };
+const reject = (res: express.Response, status: number, error: string, code: AskRejection['code']) => res.status(status).json({ error, code } satisfies AskRejection);
+
+export function decisions(store: Store) {
+  void index(store); // build the station index at start, not on the first question
+  const r = express.Router();
+  r.post('/decisions', express.json({ limit: '2kb' }), async (req, res) => {
+    const parsed = Body.safeParse(req.body);
+    if (!parsed.success) return reject(res, 400, parsed.error.issues[0]?.message ?? 'Bad request.', 'invalid');
+    const { question, context = {}, conversationId } = parsed.data;
+
+    // The screen context is resolved here, never passed through as free text.
+    const d = context.d ? await store.district(context.d) : null;
+    const s = !d && context.s ? await store.state(context.s) : null;
+    const ctx = d ? `district ${d.name}, ${d.state} is selected` : s ? `state ${s.name} is in focus` : 'all of India';
+
+    const convo = conversationId ? conversations.get(conversationId) : null;
+    if (conversationId && !convo) return reject(res, 404, 'That conversation has ended. Ask again to start a new one.', 'expired');
+    const done = convo ? conversations.count(convo.id) : 0;
+    if (done >= ASK_LIMITS.maxTurns) return reject(res, 409, 'This conversation is full. Start a new one.', 'expired');
+
+    const send = (event: string, data: unknown) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    const open = () => { res.status(200).set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' }).flushHeaders(); };
+    // Every answer belongs to a conversation, so its follow-ups can continue it.
+    const finish = (r: Omit<Result, 'memory'>, memory: Memory, cached: boolean): Answer => {
+      const id = convo?.id ?? crypto.randomUUID();
+      if (!convo) conversations.create(id, ctx);
+      const turn = conversations.addTurn(id, { question, memory: JSON.stringify(memory), answer: r, costUsd: cached ? 0 : r.costUsd, ms: r.ms });
+      return { ...r, costUsd: cached ? 0 : r.costUsd, conversationId: id, turn, cached };
+    };
+
+    const k = convo ? null : keyOf(question, ctx);
+    const hit = k ? answerCache.get(k) as Cached | null : null;
+    if (hit) { open(); send('answer', finish(hit.answer, hit.memory, true)); return res.end(); }
+    if (!process.env.OPENROUTER_API_KEY) return reject(res, 503, 'Decisions is not configured on this server.', 'offline');
+    if (limited(req.ip ?? 'unknown')) return reject(res, 429, 'Too many questions; try again in a minute.', 'rate');
+    if (running >= CONCURRENT) return reject(res, 429, 'Busy answering others; try again in a moment.', 'rate');
+
+    running++;
+    open();
+    const ping = setInterval(() => res.write(': ping\n\n'), 10_000);
+    try {
+      const history = convo ? conversations.recent(convo.id, ASK_LIMITS.turnsRemembered).map((t) => ({ question: t.question, memory: JSON.parse(t.memory) as Memory })) : [];
+      const { memory, ...answer } = await ask(store, question, ctx, history, (step) => send('step', step));
+      if (k) answerCache.set(k, { answer, memory } satisfies Cached);
+      send('answer', finish(answer, memory, false));
+    } catch (e) {
+      if (e instanceof BudgetError) send('error', { code: 'budget', message: 'The AI budget for this demo is used up.' });
+      else { console.error('decisions:', (e as Error).message); send('error', { code: 'failed', message: 'The model did not answer. Try again.' }); }
+    } finally {
+      clearInterval(ping); running--; res.end();
+    }
+  });
+  // Malformed or oversize JSON gets the same JSON error shape as every other rejection.
+  r.use('/decisions', ((err, _req, res, next) => {
+    if (!err) return next();
+    reject(res, err.status === 413 ? 413 : 400, err.status === 413 ? 'Request too large.' : 'Send JSON: { "question": "..." }.', 'invalid');
+  }) as express.ErrorRequestHandler);
+  return r;
+}

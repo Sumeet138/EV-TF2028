@@ -1,0 +1,133 @@
+// EV Infra Map India: SQLite schema. Source of truth for the database structure.
+// server/db/schema.sql is generated from this file (npm run db:sql); seed.ts runs that SQL with Node's built-in SQLite.
+//
+// One table per dataset. Columns exist only for what the API and the Decisions tools filter or rank on; every row
+// keeps its full record in `data` (JSON text), so the API returns exactly what the pipeline exported. Documents that
+// are always read whole (national, meta, scenarios, validation, geometry, map layers) share the Dataset table.
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Whole documents: national, meta, scenarios, validation, geo, substations, context, powerplants, chargerSources;
+/// plus `_source`, the hash of the export this file was seeded from.
+model Dataset {
+  name String @id
+  data String /// JSON
+}
+
+model State {
+  name              String     @id
+  key               String     @unique /// lower-case name, for case-insensitive lookups
+  ord               Int        @unique /// file order
+  evs               Float /// measured, VAHAN
+  chargers          Int /// mapped stations
+  evsPerCharger     Float?
+  coverageShare     Float /// mapped / official, 0 to 1
+  gapBand           Int
+  chargersToAdd2030 Float /// modelled
+  data              String /// JSON, the full record
+  districts         District[]
+}
+
+model District {
+  id                String    @id
+  ord               Int       @unique /// file order; charger rows point here by index
+  name              String
+  stateName         String
+  state             State     @relation(fields: [stateName], references: [name])
+  lat               Float
+  lon               Float
+  evs               Float /// modelled
+  chargers          Int
+  evsPerCharger     Float?
+  gapScore          Float?
+  gapBand           Int /// 0 = not scored
+  chargersToAdd2030 Float? /// modelled
+  data              String /// JSON, the full record
+  chargerRows       Charger[]
+  sites             Site[]
+
+  @@index([stateName])
+  @@index([name])
+  @@index([gapBand])
+}
+
+/// Station names are never stored: some hold a person's name or phone number.
+model Charger {
+  ord        Int      @id /// file order; the public id is ch + ord
+  lat        Float
+  lon        Float
+  sourceIdx  Int
+  source     String
+  operator   String /// filled only where the source is the operator's own map
+  districtId String
+  district   District @relation(fields: [districtId], references: [id])
+  stateName  String
+
+  @@index([districtId])
+  @@index([stateName])
+}
+
+model Site {
+  id         String   @id
+  ord        Int      @unique
+  districtId String
+  district   District @relation(fields: [districtId], references: [id])
+  data       String /// JSON, the full record
+
+  @@index([districtId])
+}
+
+model Corridor {
+  id   String @id
+  ord  Int    @unique
+  name String
+  data String /// JSON, the full record, path included
+}
+
+model City {
+  id   String @id
+  ord  Int    @unique
+  name String
+  data String /// JSON, the full record, outline included
+}
+
+/// Decisions: one conversation per thread of questions. Kept across re-seeds.
+model Conversation {
+  id        String @id
+  context   String /// the screen when it started, e.g. "district Amravati, Maharashtra is selected"
+  createdAt String /// ISO time
+  updatedAt String
+  turns     Turn[]
+}
+
+model Turn {
+  id             Int          @id @default(autoincrement())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  ord            Int
+  question       String
+  memory         String /// compact record of this turn sent with later questions: answer text and the facts it used
+  answer         String /// JSON, the full answer sent to the client
+  costUsd        Float
+  ms             Int
+  createdAt      String
+
+  @@unique([conversationId, ord])
+}
+
+/// First questions, by question and screen: a repeat is replayed free. Kept across re-seeds.
+model AnswerCache {
+  key       String @id
+  answer    String /// JSON
+  createdAt String
+}
+
+/// Lifetime AI spend, one row. Kept across re-seeds.
+model AiLedger {
+  id       Int   @id @default(1)
+  spentUsd Float
+  calls    Int
+}

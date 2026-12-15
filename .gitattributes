@@ -1,0 +1,2 @@
+# The committed SQLite data file: never diff or merge it as text; rebuild it with npm run seed.
+*.db binary

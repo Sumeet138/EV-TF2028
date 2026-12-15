@@ -1,6 +1,7 @@
 {
   "name": "ev-tf2028",
   "private": true,
+  "type": "module",
   "workspaces": [
     "client",
     "server"
@@ -9,7 +10,12 @@
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client && npm run build -w server",
     "start": "npm run start -w server",
-    "typecheck": "npm run typecheck -w client && npm run typecheck -w server"
+    "typecheck": "npm run typecheck -w client && npm run typecheck -w server",
+    "check": "npm run typecheck && npm run build",
+    "predev": "tsx seed.ts --if-stale",
+    "prestart": "tsx seed.ts --if-stale",
+    "seed": "tsx seed.ts",
+    "db:sql": "DATABASE_URL=file:x.db npx -y prisma@6 migrate diff --from-empty --to-schema-datamodel server/prisma/schema.prisma --script > server/db/schema.sql"
   },
   "engines": {
     "node": ">=22.12.0"
