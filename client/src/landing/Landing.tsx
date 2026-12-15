@@ -236,7 +236,7 @@ const GLYPHS: Record<string, ReactNode> = {
   </>),
 };
 
-interface Method { glyph: keyof typeof GLYPHS; name: string; how: string; proof: string; of: string; limit: string }
+interface Method { glyph: keyof typeof GLYPHS; name: string; how: string; algos: string[]; proof: string; of: string; limit: string }
 
 function Methods({ data }: { data: DataShape | null }) {
   const still = useReducedMotion();
@@ -251,18 +251,24 @@ function Methods({ data }: { data: DataShape | null }) {
     const urban = data?.meta.norms.urbanSpacingKm ?? 3, highway = data?.meta.norms.highwaySpacingKm ?? 25;
     return [
       { glyph: 'link', name: 'Record linkage', how: 'Two listings are one station when they sit within 30 m, or within 100 m with matching names. Distances are measured on India’s national metric grid, not in degrees.',
+        algos: ['KD-tree radius search', 'Fuzzy name match (sequence ratio)', 'Connected components (graph merge)', 'Equal-area projection (EPSG:6933)'],
         proof: merge ? `${formatIN(merge.listingsInIndia)} → ${formatIN(merge.stations)}` : '–', of: 'listings to stations', limit: 'A wrong merge hides a charger. A missed one counts it twice.' },
       { glyph: 'split', name: 'Registration-based allocation', how: 'VAHAN reports EVs by state. Each state total is split across its districts by the registrations at every RTO, placed on the 2021 district map.',
+        algos: ['RTO-code crosswalk', 'GeoNames gazetteer lookup', 'Point-in-polygon spatial join', 'Area-weighted apportioning', 'Proportional allocation'],
         proof: rto ? formatPct(rto.evShareMatched, 1) : data ? formatIN(data.districts.length) : '–', of: rto ? `of RTO EVs placed in a district, ${formatIN(rto.rtosMatched)} RTOs` : 'districts, each summing to its state total',
         limit: 'A vehicle counts where it is registered, not where it charges.' },
       { glyph: 'score', name: 'Gap score', how: `One rank from 0 to 100, built from three things anyone can measure: EVs per charger (40%), distance to the nearest charger (30%), and EVs more than ${urban} km from one (30%).`,
+        algos: ['Monte Carlo point sampling', 'KD-tree nearest neighbour', 'Percentile ranking', 'Weighted composite index', 'Quintile banding'],
         proof: data ? formatIN(data.districts.filter((d) => !isUnscored(d)).length) : '–', of: 'districts ranked, in five bands', limit: 'A relative rank between districts, not an absolute shortfall.' },
       { glyph: 'curve', name: 'Logistic forecast, with a range', how: `A logistic adoption curve fitted to VAHAN registrations${bt ? ` since ${bt.fitYears[0]}` : ''}, turned into chargers through energy use, charger power and utilisation. Every input can be changed in the planner.`,
+        algos: ['Logistic (S-curve) diffusion', 'Non-linear least squares (trust region)', 'Energy-to-charger sizing', 'Low / base / high scenarios', 'Hold-out backtest'],
         proof: range ? `${formatCompactIN(range.low[PLAN_YEAR])} to ${formatCompactIN(range.high[PLAN_YEAR])}` : '–', of: `chargers to add by ${PLAN_YEAR}, low to high`,
         limit: bt && miss != null ? `Fitted to ${bt.fitYears[1]} and tested on ${bt.testYears[0]}, the curve ran ${formatErrorPct(miss)}. Plan with the range.` : 'The backtest ran high. Plan with the range, not the base case alone.' },
       { glyph: 'cover', name: 'Maximal covering site selection', how: 'Sites come from the maximal covering location problem: the set of candidates that puts the most unserved EVs within 1.5 km. Solved to proven optimality with the open HiGHS solver, one problem per district.',
+        algos: ['Maximal Covering Location Problem', 'Mixed-integer linear programming (HiGHS)', 'Greedy covering baseline', 'KD-tree ball query'],
         proof: data ? formatIN(data.sites.length) : '–', of: data ? `sites in ${formatIN(new Set(data.sites.map((s) => s.districtId)).size)} districts` : 'recommended sites', limit: 'These are the first sites to build, not the whole need.' },
       { glyph: 'road', name: 'Corridor spacing audit', how: `Each highway corridor is walked point by point and checked against the Ministry of Power norm of one station every ${highway} km.`,
+        algos: ['Line merging', 'Minimum spanning tree', 'Dijkstra longest path', '0.5 km resampling', 'KD-tree buffer match'],
         proof: km != null ? `${formatIN(Math.round(km))} km` : '–', of: data ? `on ${data.corridors.length} corridors, ${formatIN(add)} stations short of the norm` : 'of national highway checked', limit: 'A charger within 5 km of the road counts as on it.' },
     ];
   }, [data, checks]);
@@ -275,6 +281,7 @@ function Methods({ data }: { data: DataShape | null }) {
             <div>
               <h3>{m.name}</h3>
               <p>{m.how}</p>
+              <ul className="lp-algos" aria-label={`Algorithms used in ${m.name}`}>{m.algos.map((a) => <li key={a}>{a}</li>)}</ul>
             </div>
             <div className="lp-proof">
               <p className="lp-proof-num">{m.proof}</p>

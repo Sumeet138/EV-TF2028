@@ -115,6 +115,8 @@
 .lp-glyph .gap { fill: none; stroke: var(--marigold); stroke-width: 5; }
 .lp-methods h3 { font-size: var(--fs-20); font-weight: 650; letter-spacing: -0.03em; line-height: 1.2; }
 .lp-methods h3 + p { margin-top: var(--sp-2); max-width: 54ch !important; font-size: var(--fs-16); line-height: 1.5; color: var(--ink-soft); }
+.lp-algos { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.lp-algos li { padding: 3px 10px; border: 1px solid var(--line); border-radius: var(--radius-chip); font-size: var(--fs-13); font-weight: 500; line-height: 1.5; color: var(--ink); background: var(--white); }
 .lp-proof-num { font: 650 var(--fs-28)/1.1 var(--font-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .lp-proof-of { margin-top: var(--sp-1); font-size: var(--fs-14); font-weight: 500; line-height: 1.4; }
 .lp-limit { margin-top: var(--sp-3); font-size: var(--fs-13); line-height: 1.45; color: var(--ink-soft); }
