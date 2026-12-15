@@ -14,7 +14,7 @@ Secondary: the Techfest 2026-27 judges (IIT Bombay, MHI, ICAT), who see the prod
 
 ## Product Purpose
 
-EV Infra Map India puts public chargers, VAHAN registrations, roads, grid and demographics on one map. It shows where charging lags EV adoption and estimates how many chargers each district and corridor needs next.
+Chetak puts public chargers, VAHAN registrations, roads, grid and demographics on one map. It shows where charging lags EV adoption and estimates how many chargers each district and corridor needs next.
 
 Success: a planner picks a state, sees its worst gaps, and leaves with a defensible charger count, a type mix and candidate sites, plus the assumptions behind them.
 

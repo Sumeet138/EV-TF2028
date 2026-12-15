@@ -4,7 +4,7 @@ import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame, useVideoC
 import { formatCompactIN, formatIN } from '../lib/format';
 import { PLAN_YEAR } from '../lib/horizon';
 
-// The case in twenty seconds, as a Remotion composition played in the page. Every figure is passed in from the
+// The guided tour in under a minute, as a Remotion composition played in the page. Every figure is passed in from the
 // loaded data, so the film cannot drift from the app. 1280 x 720 at 30 fps; the Player scales it to its box.
 
 export interface FilmProps {
@@ -18,11 +18,15 @@ export interface FilmProps {
   peer: { name: string; code: string; epc: number };
   sites: number;
   toAdd: number;
+  corridors: number; // national highway corridors
+  gapsOver: number; // stretches longer than the spacing norm
+  norm: number; // highway spacing norm, km
+  sanctioned?: number; // PM E-DRIVE public chargers sanctioned, when known
   [key: string]: unknown;
 }
 
 const FPS = 30;
-const SCENES = [90, 120, 135, 135, 120]; // frames per scene
+const SCENES = [90, 120, 135, 135, 135, 135, 150, 135, 150, 120]; // frames per scene: Title, Scale, Districts, Compare, Map, Insights, Planner, Corridors, Ask, End
 export const FILM_FRAMES = SCENES.reduce((a, b) => a + b, 0);
 const EASE = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
@@ -52,7 +56,7 @@ function Title({ length }: { length: number }) {
   const bar = useIn(26);
   return (
     <AbsoluteFill className="film-scene" style={{ opacity: useOut(length) }}>
-      <Rise className="film-kicker">EV Infra Map India</Rise>
+      <Rise className="film-kicker">Chetak</Rise>
       <Rise at={6} className="film-h1">Where should India&rsquo;s</Rise>
       <Rise at={12} className="film-h1">next chargers go?</Rise>
       <div className="film-bar" style={{ transform: `scaleX(${bar})` }} />
@@ -112,6 +116,75 @@ function Compare({ p, length }: { p: FilmProps; length: number }) {
   );
 }
 
+function Tab({ name }: { name: string }) {
+  return <Rise className="film-kicker">{name}</Rise>;
+}
+
+function MapTab({ p, length }: { p: FilmProps; length: number }) {
+  return (
+    <AbsoluteFill className="film-scene" style={{ opacity: useOut(length) }}>
+      <Tab name="Map" />
+      <Rise at={6} className="film-h2">Every station we found, on one map.</Rise>
+      <div className="film-pair" style={{ marginTop: 44 }}>
+        <Rise at={16}><div className="film-num"><Count to={p.found} at={16} /></div><div className="film-cap">stations mapped</div></Rise>
+        <Rise at={34}><div className="film-num"><Count to={Math.round(p.coverage * 100)} at={34} />%</div><div className="film-cap">of the official count</div></Rise>
+      </div>
+      <Rise at={70} className="film-line">Zoom to a district and see where coverage thins out.</Rise>
+    </AbsoluteFill>
+  );
+}
+
+function InsightsTab({ p, length }: { p: FilmProps; length: number }) {
+  return (
+    <AbsoluteFill className="film-scene" style={{ opacity: useOut(length) }}>
+      <Tab name="Insights" />
+      <Rise at={6} className="film-h2">Every district ranked, worst first.</Rise>
+      <Rise at={26} className="film-line">{p.worst.name} comes first, at <b><Count to={p.worst.epc} at={26} over={30} /></b> EVs per charger.</Rise>
+      <Rise at={60} className="film-line">Compare it with <b>{p.peer.name}</b>, at <b><Count to={p.peer.epc} at={60} over={30} /></b>.</Rise>
+    </AbsoluteFill>
+  );
+}
+
+function PlannerTab({ p, length }: { p: FilmProps; length: number }) {
+  return (
+    <AbsoluteFill className="film-scene" style={{ opacity: useOut(length) }}>
+      <Tab name="Planner" />
+      <Rise at={6} className="film-h2">Plan to 2030 and 2035, Low, Base or High.</Rise>
+      <Rise at={30} className="film-line">Base case: <b><Count to={p.toAdd} at={30} fmt={formatCompactIN} /></b> chargers to add by {PLAN_YEAR}.</Rise>
+      {p.sanctioned ? <Rise at={64} className="film-line">Adapts to the latest schemes: PM E-DRIVE has sanctioned <b><Count to={p.sanctioned} at={64} over={30} /></b> public chargers.</Rise> : null}
+    </AbsoluteFill>
+  );
+}
+
+function CorridorsTab({ p, length }: { p: FilmProps; length: number }) {
+  return (
+    <AbsoluteFill className="film-scene" style={{ opacity: useOut(length) }}>
+      <Tab name="Corridors" />
+      <Rise at={6} className="film-h2">Every national highway, gap by gap.</Rise>
+      <div className="film-pair" style={{ marginTop: 44 }}>
+        <Rise at={18}><div className="film-num"><Count to={p.corridors} at={18} /></div><div className="film-cap">highway corridors</div></Rise>
+        <Rise at={36}><div className="film-num"><Count to={p.gapsOver} at={36} /></div><div className="film-cap">stretches over the {p.norm} km norm</div></Rise>
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+function AskTab({ p, length }: { p: FilmProps; length: number }) {
+  const row = (label: string, a: React.ReactNode, b: React.ReactNode, at: number) => (
+    <Rise at={at} className="film-tr"><span>{label}</span><span>{a}</span><span>{b}</span></Rise>
+  );
+  return (
+    <AbsoluteFill className="film-scene" style={{ opacity: useOut(length) }}>
+      <Tab name="Ask" />
+      <Rise at={6} className="film-h2">Ask in plain words. Compare two places side by side.</Rise>
+      <div className="film-table">
+        {row('', <b>{p.peer.name.split(',')[0]}</b>, <b>{p.worst.name.split(',')[0]}</b>, 30)}
+        {row('EVs per charger', <Count to={p.peer.epc} at={40} over={30} />, <Count to={p.worst.epc} at={40} over={30} />, 38)}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
 function End({ p, length }: { p: FilmProps; length: number }) {
   const bar = useIn(40);
   return (
@@ -127,7 +200,7 @@ function End({ p, length }: { p: FilmProps; length: number }) {
 }
 
 function Composition(p: FilmProps) {
-  const parts = [Title, Scale, Districts, Compare, End] as const;
+  const parts = [Title, Scale, Districts, Compare, MapTab, InsightsTab, PlannerTab, CorridorsTab, AskTab, End] as const;
   let from = 0;
   return (
     <AbsoluteFill className="film">

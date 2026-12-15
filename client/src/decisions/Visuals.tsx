@@ -78,15 +78,17 @@ function Stats({ v }: { v: Extract<Visual, { kind: 'stats' }> }) {
 }
 
 function Tbl({ v }: { v: Extract<Visual, { kind: 'table' }> }) {
+  // Align by column: a column with any number is right-aligned throughout, so a text cell (a band name) lines up too.
+  const num = v.columns.map((_, i) => (v.rows.some((r) => typeof r[i] === 'number') ? 'dec-num' : undefined));
   return (
     <div className="dec-table-wrap">
       <table className="dec-table">
         <thead>
-          <tr>{v.columns.map((c, i) => <th key={i} scope="col" className={typeof v.rows[0]?.[i] === 'number' ? 'dec-num' : undefined}>{c}</th>)}</tr>
+          <tr>{v.columns.map((c, i) => <th key={i} scope="col" className={num[i]}>{c}</th>)}</tr>
         </thead>
         <tbody>
           {v.rows.map((r, i) => (
-            <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === 'number' ? 'dec-num' : undefined}>{cell(c)}</td>)}</tr>
+            <tr key={i}>{r.map((c, j) => <td key={j} className={num[j]}>{cell(c)}</td>)}</tr>
           ))}
         </tbody>
       </table>

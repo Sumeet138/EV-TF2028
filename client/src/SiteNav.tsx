@@ -23,7 +23,7 @@ export function SiteNav({ route }: { route: Route }) {
   return (
     <header className="site-nav">
       <div className="site-nav-in">
-        <a className="site-brand" href={hrefFor('home')} aria-current={current('home')}><Zap aria-hidden="true" />EV Infra Map India</a>
+        <a className="site-brand" href={hrefFor('home')} aria-current={current('home')}><Zap aria-hidden="true" />Chetak</a>
         <nav className="site-tabs" aria-label="Views">
           {TABS.map(({ view, label }) => <a key={view} href={hrefFor(view, keep)} aria-current={current(view)}>{label}</a>)}
         </nav>

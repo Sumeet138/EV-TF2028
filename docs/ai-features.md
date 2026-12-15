@@ -30,6 +30,7 @@ Guards: 6 questions a minute and 60 a day per IP, 3 at once, 30 s model timeout,
 |---|---|
 | `area_profile` | Headline figures and gap reasons for a district, state or India |
 | `station_spacing` | Nearest-neighbour distance between stations in an area |
+| `compare_places` | Two places side by side, drawn as a table |
 | `distance_between` | Distance between two places |
 | `stations_near` | Station count around a place |
 | `rank_districts`, `rank_states` | Rankings by gap score, EVs per charger, EVs, chargers, 2030 need, growth |

@@ -7,7 +7,7 @@ export const WORKSPACE: View[] = ['map', 'insights', 'planner', 'corridors'];
 export const isWorkspace = (v: View) => WORKSPACE.includes(v);
 /** Tab title for each view. */
 export const TITLES: Record<View, string> = {
-  home: 'EV Infra Map India', map: 'Map', insights: 'Insights', planner: 'Planner', corridors: 'Corridors', data: 'Data', method: 'Method',
+  home: 'Chetak', map: 'Map', insights: 'Insights', planner: 'Planner', corridors: 'Corridors', data: 'Data', method: 'Method',
 };
 
 export interface Route {

@@ -196,7 +196,7 @@ export default function CorridorsView() {
   ];
 
   function onExport() {
-    csvDownload(`ev-infra-corridors${stateName ? `-${stateName.toLowerCase().replace(/\W+/g, '-')}` : ''}.csv`, [
+    csvDownload(`chetak-corridors${stateName ? `-${stateName.toLowerCase().replace(/\W+/g, '-')}` : ''}.csv`, [
       ['Corridor', 'Length km', 'Stations within 5 km', 'Mean spacing km', 'Longest gap km', `Stations needed (one per ${norm} km)`, 'Stations to add', 'States'],
       ...ranked.map((c) => [c.name, c.lengthKm, c.chargersNear, c.meanSpacingKm, c.maxGapKm, c.stationsRequired, c.stationsToAdd, c.states.join('; ')]),
     ]);

@@ -188,13 +188,17 @@ function filmProps(data: DataShape): FilmProps | null {
     critical: data.districts.filter((d) => !isUnscored(d) && d.gapBand >= 4).length,
     worst: stone(worst), peer: stone(peer), sites: data.sites.length,
     toAdd: n.chargersToAddRange?.base[PLAN_YEAR] ?? n.chargersToAdd[PLAN_YEAR],
+    corridors: data.corridors.length,
+    norm: data.meta.norms.highwaySpacingKm,
+    gapsOver: data.corridors.reduce((t, c) => t + c.gapSegments.filter((g) => g.km > data.meta.norms.highwaySpacingKm).length, 0),
+    sanctioned: n.pmEdrive?.sanctioned,
   };
 }
 
 function FilmSection({ data }: { data: DataShape | null }) {
   const props = useMemo(() => (data ? filmProps(data) : null), [data]);
   return (
-    <Section id="film" title="The whole case in twenty seconds." lede="Every figure in the film is read from the same files as the demo.">
+    <Section id="film" title="The guided tour in under a minute." lede="Map, Insights, Planner, Corridors and Ask in 45 seconds. Every figure is read from the same files as the app.">
       <Reveal className="lp-film">
         {props ? <Suspense fallback={null}><Film data={props} /></Suspense> : null}
       </Reveal>
@@ -330,7 +334,7 @@ export default function Landing() {
       </main>
       <footer className="lp-foot">
         <div className="lp-wrap">
-          <span className="site-brand"><Zap aria-hidden="true" />EV Infra Map India</span>
+          <span className="site-brand"><Zap aria-hidden="true" />Chetak</span>
           <span>Team CtrlAltWin, Techfest 2026-27. A gap may be missing data, not a missing charger.</span>
         </div>
       </footer>

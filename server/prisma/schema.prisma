@@ -1,4 +1,4 @@
-// EV Infra Map India: SQLite schema. Source of truth for the database structure.
+// Chetak: SQLite schema. Source of truth for the database structure.
 // server/db/schema.sql is generated from this file (npm run db:sql); seed.ts runs that SQL with Node's built-in SQLite.
 //
 // One table per dataset. Columns exist only for what the API and the Decisions tools filter or rank on; every row

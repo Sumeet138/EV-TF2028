@@ -13,7 +13,7 @@ export type Scene =
   | { kind: 'end'; id: string; seconds: number };
 
 export const SCENES: Scene[] = [
-  { kind: 'title', id: 'title', title: 'Where India’s next chargers should go', sub: 'EV Infra Map India · Techfest 2026-27 finale · Challenge 1', seconds: 4 },
+  { kind: 'title', id: 'title', title: 'Where India’s next chargers should go', sub: 'Chetak · Techfest 2026-27 finale · Challenge 1', seconds: 4 },
   { kind: 'shot', id: 'hook', shot: 'hook', obj: null, chip: 'The question', captions: [
     '574 modelled EVs share each charger in Amravati. The district median is 156.',
     'Chargers in India are not where the EVs are, and nobody could see that in one place.',

@@ -1,6 +1,6 @@
 # Scalability roadmap
 
-How EV Infra Map India grows from a prototype into a nationwide planning platform. Each step says what it is, why it matters, the data it needs, and a foreign tool that already does something similar.
+How Chetak grows from a prototype into a nationwide planning platform. Each step says what it is, why it matters, the data it needs, and a foreign tool that already does something similar.
 
 Figures are from `client/public/data/meta.json` and `validation.json`. The method behind today's build is in [methodology.md](methodology.md).
 

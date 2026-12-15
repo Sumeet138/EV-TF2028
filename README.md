@@ -1,4 +1,6 @@
-# EV TF2028
+# Chetak
+
+EV charging map and planner for India. Team CtrlAltWin, Techfest IIT Bombay 2026-27, Challenge 1 (EV Infra Map India).
 
 React 19 + Vite 8 (client) and Express 5 (server), TypeScript, npm workspaces.
 

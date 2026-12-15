@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { useData, useValidation, type DataShape } from '../lib/data';
-import { formatCompactIN, formatDay, formatErrorPct, formatIN, formatPct } from '../lib/format';
+import { formatCompactIN, formatDay, formatErrorPct, formatIN, formatPct, isUnscored } from '../lib/format';
+import { GAP_WEIGHTS, gapScores, sensitivity } from '../lib/sensitivity';
 import { forecastYears, listYears, seriesSpan } from '../lib/horizon';
 import { findSource, sourceVintage } from '../lib/sources';
 import { backtestReading, backtestRows, sourceCells, vahanHeadline, vahanNationalHeadline } from '../lib/validation';
@@ -48,6 +49,32 @@ function BacktestTable({ caption, rows }: { caption: string; rows: BacktestRow[]
           <td className="num"><strong>{r.error}</strong> <span className="dir">{r.over ? 'over' : 'under'}</span></td></tr>
       ))}</tbody>
     </table></div>
+  );
+}
+
+/** The gap score under other weights: recomputed here from the published district fields, so it is checked live. */
+function WeightSensitivity() {
+  const { districts } = useData();
+  const r = useMemo(() => {
+    const ds = districts.filter((d) => !isUnscored(d));
+    const base = gapScores(ds);
+    return { s: sensitivity(ds), same: ds.filter((d, i) => d.gapBand === base.band[i]).length, n: ds.length };
+  }, [districts]);
+  const { s } = r;
+  return (
+    <Fold title="Gap score under other weights" note={`at least ${formatPct(s.keptMin)} of districts keep their band`}>
+      <p>
+        The weights (EVs per charger {formatPct(GAP_WEIGHTS.epc)}, distance to a charger {formatPct(GAP_WEIGHTS.cov)}, EVs beyond 3 km{' '}
+        {formatPct(GAP_WEIGHTS.unmet)}) are a judgement, so we moved each one up and down by 20% and rescaled the others: {s.runs} runs.
+        This page recomputes the score from the published district fields and matches the published band for {formatIN(r.same)} of {formatIN(r.n)} districts.
+      </p>
+      <ul>
+        <li>In the worst run {formatPct(s.keptMin)} of districts keep their band; {formatPct(s.keptMean)} on average.</li>
+        <li>{s.movedMoreThanOne ? `At most ${formatIN(s.movedMoreThanOne)} districts move` : 'No district moves'} more than one band.</li>
+        <li>{formatIN(s.criticalKept)} of the {formatIN(s.critical)} Critical districts stay Critical in every run.</li>
+      </ul>
+      <p>So the ranking, and the fund-first list built on it, does not hinge on the exact weights.</p>
+    </Fold>
   );
 }
 
@@ -244,6 +271,7 @@ export default function MethodView() {
           ))}
         </ul>
         </Fold>
+        <WeightSensitivity />
         <ValidationRecord />
       </DocSection>
 

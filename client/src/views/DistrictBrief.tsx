@@ -31,7 +31,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
         <span className="brief-cap">{d.code}</span>
         <div>
           <h1>{d.name}, {d.state}</h1>
-          <p>EV charging brief, {PLAN_YEAR}. Printed {today} from EV Infra Map India. Figures marked (M) are modelled, not measured.</p>
+          <p>EV charging brief, {PLAN_YEAR}. Printed {today} from Chetak. Figures marked (M) are modelled, not measured.</p>
         </div>
       </header>
 

@@ -51,6 +51,19 @@ export function visualOf(tool: string, args: Row, r: Row): Visual | null {
           { label: `Nearest station, ${r.to}`, value: r.nearestStationToToCentreKm, unit: 'km' },
         ],
       };
+    case 'compare_places': {
+      const BAND = ['', 'Well served', 'Adequate', 'Stretched', 'Severe', 'Critical'];
+      const rows: [string, string, (v: any) => string | number][] = [
+        ['EVs', 'evs', (v) => v], ['Chargers mapped', 'chargersMapped', (v) => v], ['EVs per charger', 'evsPerCharger', (v) => v],
+        ['Gap score, of 100', 'gapScore', (v) => v], ['Gap band', 'gapBand', (v) => (typeof v === 'number' ? BAND[v] ?? v : v)],
+        ['To add by 2030', 'chargersToAdd2030', (v) => v], ['Nearest station to centre, km', 'nearestStationKm', (v) => v],
+        ['Stations within 10 km of centre', 'stationsWithin10Km', (v) => v],
+      ];
+      return {
+        kind: 'table', title: `${r.a.area} and ${r.b.area}, side by side`, modelled: true, columns: ['', r.a.area, r.b.area],
+        rows: rows.filter(([, k]) => r.a[k] != null || r.b[k] != null).map(([label, k, f]) => [label, r.a[k] == null ? '–' : f(r.a[k]), r.b[k] == null ? '–' : f(r.b[k])]),
+      };
+    }
     case 'area_profile':
       return {
         kind: 'stats', title: r.area, modelled: typeof r.modelled === 'string', items: [

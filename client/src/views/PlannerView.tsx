@@ -4,7 +4,7 @@ import { useCities, useData } from '../lib/data';
 import { useRoute, setParams } from '../lib/route';
 import { formatIN, formatPct, formatKm, isUnscored } from '../lib/format';
 import { CPS, estimate, scopeMix } from '../lib/estimator';
-import { cityScope, effectiveChargers, phases, urgency, URGENCY } from '../lib/planning';
+import { apportion, cityScope, effectiveChargers, phases, urgency, URGENCY } from '../lib/planning';
 import { Button, Milestone, MixBar, ModelledTag, Panel, Select, Slider, Stat, Table, Tabs, type Column } from '../ui';
 import type { Forecast, ScenarioKey, Site } from '../types';
 import { FundFirst } from './FundFirst';
@@ -111,6 +111,22 @@ export default function PlannerView() {
   const effective = effectiveChargers(found, uptime);
   const briefDistrict = !city && dist !== ALL ? districtById.get(dist) : undefined;
   const next = useMemo(() => per.filter((p) => !isUnscored(p.d)).sort((a, b) => b.f.chargersToAdd - a.f.chargersToAdd).slice(0, 4), [per]);
+  // PM E-DRIVE: the sanctioned public chargers split by need. States by their scored districts' chargers to add in the
+  // chosen year and scenario, then the state's share across its districts the same way. Same assumptions as above.
+  const pm = national.pmEdrive;
+  const pmPlan = useMemo(() => {
+    if (!pm) return null;
+    const need = new Map<string, number>();
+    for (const d of districts) if (!isUnscored(d)) need.set(d.state, (need.get(d.state) ?? 0) + estimate(d, year, scen, overrides, scenarios).chargersToAdd);
+    const names = [...need.keys()], split = apportion(pm.sanctioned, names.map((n) => need.get(n)!));
+    const rank = names.map((n, i) => ({ n, v: split[i] })).sort((a, b) => b.v - a.v);
+    const mine = split[names.indexOf(state)] ?? 0, place = rank.findIndex((r) => r.n === state) + 1;
+    const ds = per.filter((p) => !isUnscored(p.d));
+    const dsplit = apportion(mine, ds.map((p) => p.f.chargersToAdd));
+    const top = ds.map((p, i) => ({ d: p.d, n: dsplit[i], need: p.f.chargersToAdd })).sort((a, b) => b.n - a.n).slice(0, 5);
+    return { mine, place, states: rank.length, top, needAll: [...need.values()].reduce((a, b) => a + b, 0) };
+  }, [pm, districts, year, scen, overrides, scenarios, state, per]);
+  const pmMax = Math.max(...(pmPlan?.top.map((t) => t.n) ?? [1]), 1);
   const scopeIds = useMemo(() => new Set(scope.map((d) => d.id)), [scope]);
   const allSites = useMemo(
     () => sites.filter((s) => scopeIds.has(s.districtId)).sort((a, b) => a.rank - b.rank || b.evsCovered - a.evsCovered),
@@ -171,7 +187,7 @@ export default function PlannerView() {
     <div className="plan">
       <header className="plan-head">
         <h1>Planner</h1>
-        <p>Estimate the chargers a state or district needs, then see where to build first.</p>
+        <p>Estimate the chargers a state or district needs to {years.join(', ')}, then see where to build first. The plan adapts to current government schemes: PM E-DRIVE&rsquo;s sanctioned chargers are allocated below by need.</p>
       </header>
 
       <div className="plan-grid">
@@ -311,6 +327,33 @@ export default function PlannerView() {
           </Panel>
         </div>
       </div>
+
+      {pm && pmPlan && state && (
+        <Panel title="PM E-DRIVE: where the sanctioned chargers would go">
+          <p className="plan-sub">
+            The scheme has sanctioned {formatIN(pm.sanctioned)} public chargers; {formatIN(pm.installed)} were installed as of{' '}
+            {new Date(pm.asOf).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}{' '}
+            (<a href={pm.url} target="_blank" rel="noreferrer">{pm.source}</a>). Split by each state&rsquo;s chargers to add by {year},{' '}
+            {scen} scenario, they cover {formatPct(pm.sanctioned / Math.max(pmPlan.needAll, 1))} of the national need. <ModelledTag />
+          </p>
+          <dl className="plan-stats">
+            <Stat label={`${state}'s share`} value={formatIN(pmPlan.mine)} unit="chargers" modelled />
+            <Stat label="Rank among states" value={`${pmPlan.place} of ${pmPlan.states}`} />
+          </dl>
+          {pmPlan.mine > 0 && (
+            <ul className="plan-split plan-pm" aria-label={`PM E-DRIVE chargers by district in ${state}`}>
+              {pmPlan.top.map((t) => (
+                <li key={t.d.id}>
+                  <button type="button" className="plan-pm-name" onClick={() => openDistrict(t.d.id)}>{t.d.name}</button>
+                  <span className="plan-bar"><i style={{ width: `${(t.n / pmMax) * 100}%` }} /></span>
+                  <b>{formatIN(t.n)}</b>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="plan-sub">An allocation by need from this model, not the ministry&rsquo;s list. It follows the year, scenario and assumptions above.</p>
+        </Panel>
+      )}
 
       <Panel title="Site recommendations" actions={<Button variant="primary" onClick={exportCsv} disabled={!allSites.length}><Download aria-hidden="true" /> Export plan CSV</Button>}>
         {picks.length ? (

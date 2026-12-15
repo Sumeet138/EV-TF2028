@@ -137,6 +137,27 @@ export const TOOLS = [
     },
   }),
   tool({
+    name: 'compare_places',
+    description: 'Compare two places side by side (districts, urban areas, states or India): EVs, chargers mapped, EVs per charger, gap score and band, chargers to add by 2030, and stations near each centre. Use for any "compare A and B" or "A vs B" question.',
+    input: z.object({ a: PlaceIn.shape.place, b: PlaceIn.shape.place, aState: PlaceIn.shape.state, bState: PlaceIn.shape.state }),
+    async run(store, a) {
+      const ix = await index(store);
+      const [pa, pb] = await Promise.all([resolve(store, a.a, a.aState), resolve(store, a.b, a.bState)]);
+      if (pa.label === pb.label) throw new ToolError('Name two different places to compare.');
+      const profile = TOOLS[0] as Tool<typeof PlaceIn>;
+      const side = async (pl: Place, name: string, state?: string) => {
+        const p = (await profile.run(store, { place: name, state })) as Row;
+        return {
+          area: pl.label, kind: pl.kind, evs: p.evs ?? null, chargersMapped: p.chargersMapped ?? null, evsPerCharger: p.evsPerCharger ?? null,
+          gapScore: p.gapScore ?? null, gapBand: p.gapBand ?? null, chargersToAdd2030: p.chargersToAdd2030 ?? null,
+          nearestStationKm: pl.at ? r1(ix.grid.nearestKm(pl.at)) : null, stationsWithin10Km: pl.at ? ix.grid.countWithin(pl.at, 10) : null,
+        };
+      };
+      const [A, B] = await Promise.all([side(pa, a.a, a.aState), side(pb, a.b, a.bState)]);
+      return { focus: pa.focus, a: A, b: B, modelled: 'evs for districts and urban areas, evsPerCharger, gapScore, chargersToAdd2030', caveat: COVERAGE };
+    },
+  }),
+  tool({
     name: 'station_spacing',
     description: 'How far each mapped charging station in an area is from its nearest neighbour (searched across all India): median, 90th percentile, and how many stand alone with no other station within 10 or 25 km.',
     input: PlaceIn,
@@ -329,6 +350,7 @@ export function stepLabel(name: string, args: Row, r: Row): string {
     case 'area_profile': return `Read the profile of ${r.area}`;
     case 'station_spacing': return `Measured spacing between ${r.stations.toLocaleString('en-IN')} stations in ${r.area}`;
     case 'distance_between': return `Measured ${r.from} to ${r.to}`;
+    case 'compare_places': return `Compared ${r.a.area} with ${r.b.area}`;
     case 'stations_near': return `Counted stations around the centre of ${r.area}`;
     case 'rank_districts': return `Ranked ${r.ranked} districts in ${r.scope} by ${args.metric}`;
     case 'rank_states': return `Ranked ${r.ranked} states by ${args.metric}`;

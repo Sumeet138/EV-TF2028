@@ -1,6 +1,6 @@
 # Methodology
 
-How EV Infra Map India turns public data into district gaps, a 2030 need and recommended sites. Every figure here comes from a file in the repo; the file is named next to it. The full list of assumptions, with their sources and kind (measured, modelled, assumed, norm), is in `client/public/data/meta.json` and on the app's Method page.
+How Chetak turns public data into district gaps, a 2030 need and recommended sites. Every figure here comes from a file in the repo; the file is named next to it. The full list of assumptions, with their sources and kind (measured, modelled, assumed, norm), is in `client/public/data/meta.json` and on the app's Method page.
 
 Numbers use Indian grouping (1,08,35,574), as the app does.
 
@@ -142,6 +142,7 @@ gap score = 100 x ( 0.4 x pct-rank(EVs per adjusted charger)
 ```
 
 - Percentile ranks are across all 735 districts. A district with no chargers takes the worst rank on the first term.
+- Weight sensitivity (Method page, recomputed live from `districts.json` by `client/src/lib/sensitivity.ts`): moving each weight up or down 20% keeps at least 89% of districts in their band (93% on average), no district moves more than one band, and 136 of the 147 Critical districts stay Critical in all six runs.
 - Distance: about 300 area-uniform sample points per district, to the nearest found charger anywhere in India. Not population-weighted.
 - Bands are quintiles: 1 Well served, 2 Adequate, 3 Stretched, 4 Severe, 5 Critical.
 - The score is a relative ranking, not an absolute shortfall.

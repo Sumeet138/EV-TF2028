@@ -1,11 +1,11 @@
 {
-  "name": "ev-infra-demo-video",
+  "name": "chetak-demo-video",
   "private": true,
   "description": "Backup demo video for the finale, rendered with Remotion. Not part of the app build.",
   "scripts": {
     "capture": "node scripts/capture.mjs",
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Demo out/ev-infra-map-demo.mp4 --codec=h264 --crf=18",
+    "render": "remotion render src/index.ts Demo out/chetak-demo.mp4 --codec=h264 --crf=18",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

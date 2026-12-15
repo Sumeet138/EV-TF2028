@@ -46,7 +46,7 @@ export async function chat(messages: Msg[], tools: ToolDef[] = [], opts: { effor
   try {
     const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST', signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(TIMEOUT_MS)]) : AbortSignal.timeout(TIMEOUT_MS),
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'EV Infra Map India' },
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'Chetak' },
       body: JSON.stringify(body),
     });
     const json = await res.json() as any; // eslint-disable-line @typescript-eslint/no-explicit-any

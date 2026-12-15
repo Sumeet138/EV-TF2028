@@ -229,7 +229,7 @@ function TitleCard({ title, sub }: { title: string; sub: string }) {
   return (
     <AbsoluteFill style={{ background: C.ink, color: C.stone, padding: '0 150px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <div style={{ width: 1050 }}>
-        <Rise at={4}><div style={{ fontSize: 34, fontWeight: 600, color: C.marigold, marginBottom: 26 }}>EV Infra Map India</div></Rise>
+        <Rise at={4}><div style={{ fontSize: 34, fontWeight: 600, color: C.marigold, marginBottom: 26 }}>Chetak</div></Rise>
         <Rise at={10}><h1 style={{ fontFamily: display, fontWeight: 800, fontSize: 116, lineHeight: 1.02, margin: 0 }}>{title}</h1></Rise>
         <Rise at={22}><p style={{ fontSize: 36, color: C.mist, marginTop: 36 }}>{sub}</p></Rise>
       </div>
@@ -298,7 +298,7 @@ function EndCard() {
       </div>
       <Rise at={110} style={{ position: 'absolute', left: 150, right: 150, bottom: 110 }}>
         <p style={{ fontFamily: display, fontWeight: 800, fontSize: 70, margin: 0 }}>The method stays the same. Only the inputs get better.</p>
-        <p style={{ fontSize: 30, color: C.mist, marginTop: 20 }}>EV Infra Map India · Techfest 2026-27 finale</p>
+        <p style={{ fontSize: 30, color: C.mist, marginTop: 20 }}>Chetak · Techfest 2026-27 finale</p>
       </Rise>
     </AbsoluteFill>
   );

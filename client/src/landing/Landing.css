@@ -170,3 +170,9 @@
   .lp-glyph { width: 72px; height: 48px; }
   .lp-foot .lp-wrap { padding-top: var(--sp-5); padding-bottom: var(--sp-5); }
 }
+
+.film-table { margin-top: 44px; width: 860px; border: 3px solid var(--ink); border-radius: 8px; overflow: hidden; font-size: 34px; }
+.film-tr { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 24px; padding: 20px 28px; border-top: 2px solid var(--line); font-variant-numeric: tabular-nums; }
+.film-tr:first-child { border-top: 0; background: var(--marigold); font-family: var(--font-display); }
+.film-tr span:not(:first-child) { text-align: right; }
+.film-tr:not(:first-child) span:not(:first-child) { font: 650 44px/1 var(--font-display); }

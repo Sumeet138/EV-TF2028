@@ -252,10 +252,10 @@ export default function Decisions() {
             ? [`Which highways through ${state} have the longest gaps?`, 'Which corridor needs the most stations?', 'Which corridor is best served?']
             : ['Which corridor has the longest gap?', 'Which corridor needs the most stations?', 'How far apart are stations on NH 48?']
       : place
-        ? [`How far apart are chargers in ${place.name}?`, `Where should ${place.name} add chargers first?`, `Is ${place.state} adding EVs faster than chargers?`]
+        ? [`Compare ${place.name} and ${place.name === 'Pune' ? 'Amravati' : 'Pune'}`, `Where should ${place.name} add chargers first?`, `How far apart are chargers in ${place.name}?`]
         : state
-          ? [`Which districts in ${state} have the widest gap?`, `Is ${state} adding EVs faster than chargers?`, `Where should ${state} add chargers first?`]
-          : ['Which states are most stretched?', 'Which states are growing EVs fastest?', 'Where should the next 100 chargers go?'],
+          ? [`Which districts in ${state} have the widest gap?`, `Compare ${state} and ${state === 'Kerala' ? 'Gujarat' : 'Kerala'}`, `Where should ${state} add chargers first?`]
+          : ['Which states are most stretched?', 'Compare Pune and Amravati', 'Where should the next 100 chargers go?'],
     [place, state, corridor, route.view],
   );
   // First suggestion everywhere: the page itself.

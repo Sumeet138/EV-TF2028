@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { District } from '../types';
+import { isUnscored } from './format';
+import { gapScores, sensitivity } from './sensitivity';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const all: District[] = JSON.parse(readFileSync(join(here, '../../public/data/districts.json'), 'utf8'));
+const ds = all.filter((d) => !isUnscored(d));
+const { score, band } = gapScores(ds);
+const sameScore = ds.filter((d, i) => Math.abs(d.gapScore - score[i]) <= 0.15).length;
+const sameBand = ds.filter((d, i) => d.gapBand === band[i]).length;
+console.log(`recompute: score ${sameScore}/${ds.length}, band ${sameBand}/${ds.length}`);
+assert.ok(sameScore / ds.length > 0.97, 'the client formula reproduces the published gap score');
+assert.ok(sameBand / ds.length > 0.97, 'and the published band');
+const s = sensitivity(ds);
+console.log(s);
+assert.equal(s.runs, 6);
+assert.ok(s.keptMin > 0.5 && s.keptMin <= 1);
+console.log('sensitivity ok');

@@ -122,3 +122,19 @@ export function phases(toAddByYear: { year: string; toAdd: number }[]): { year: 
     return { year: p.year, from: i ? String(Number(toAddByYear[i - 1].year) + 1) : null, add };
   });
 }
+
+/**
+ * Split a fixed number of chargers (a scheme's sanction) in proportion to need, in whole chargers that add up exactly
+ * (largest remainder). Zero or negative needs get none; with no need anywhere, nothing is allocated.
+ */
+export function apportion(total: number, needs: number[]): number[] {
+  const w = needs.map((n) => Math.max(0, n)), sum = w.reduce((a, b) => a + b, 0);
+  if (!sum || total <= 0) return w.map(() => 0);
+  const raw = w.map((n) => (total * n) / sum), out = raw.map(Math.floor);
+  let left = total - out.reduce((a, b) => a + b, 0);
+  for (const i of raw.map((r, i) => i).sort((a, b) => raw[b] - Math.floor(raw[b]) - (raw[a] - Math.floor(raw[a])) || a - b)) {
+    if (left-- <= 0) break;
+    out[i]++;
+  }
+  return out;
+}

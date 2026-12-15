@@ -35,7 +35,7 @@ def snapshot_dates():
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "ev-infra-map-update-check/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "chetak-update-check/1.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read()
 

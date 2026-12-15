@@ -322,12 +322,12 @@ export default function InsightsView() {
 
   function onExport() {
     if (stateName) {
-      csvDownload(`ev-infra-${stateName.toLowerCase().replace(/\W+/g, '-')}-districts.csv`, [
+      csvDownload(`chetak-${stateName.toLowerCase().replace(/\W+/g, '-')}-districts.csv`, [
         ['District', 'State', 'Gap score', 'Gap band', 'EVs (modelled)', 'Chargers found', 'EVs per charger', `Chargers to add ${PLAN_YEAR}`],
         ...filtered.map((d) => [d.name, d.state, isUnscored(d) ? null : Math.round(d.gapScore), isUnscored(d) ? 'Not scored' : gapBandLabel(d.gapBand), d.evs, d.chargers, d.evsPerCharger == null ? null : Math.round(d.evsPerCharger), d.forecast[PLAN_YEAR].chargersToAdd]),
       ]);
     } else {
-      csvDownload('ev-infra-states.csv', [
+      csvDownload('chetak-states.csv', [
         ['State', 'EVs', 'Chargers found', 'Coverage', 'EVs per charger', 'Gap band', `Chargers to add ${PLAN_YEAR}`],
         ...statesShown.map((s) => [s.name, s.evs, s.chargers, Math.round(s.coverageFactor * 100) / 100, s.evsPerCharger == null ? null : Math.round(s.evsPerCharger), gapBandLabel(s.gapBand), s.chargersToAdd2030]),
       ]);

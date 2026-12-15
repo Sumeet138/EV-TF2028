@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { City, District } from '../types';
-import { cityScope, effectiveChargers, fundFirst } from './planning';
+import { apportion, cityScope, effectiveChargers, fundFirst } from './planning';
 
 // Effective chargers: found x state oil-company operational share, rounded.
 const up = { share: 0.8203, installed: 27737, operational: 22753, asOf: '2026-03-01' };
@@ -58,5 +58,11 @@ assert.equal(m.forecast.chargersToAdd, 2267);
 assert.equal(m.forecast.chargersRequired, 4143);
 assert.equal(m.forecast.evs, 363282);
 assert.equal(m.forecast.byType.ac, 3104);
+
+// Apportion: whole chargers in proportion to need, summing exactly to the sanction.
+assert.deepEqual(apportion(10, [1, 1, 1]), [4, 3, 3]);
+assert.deepEqual(apportion(6562, [500, 0, -3, 1500]), [1641, 0, 0, 4921]);
+assert.deepEqual(apportion(5, [0, 0]), [0, 0]);
+assert.equal(apportion(6562, [3, 7, 11, 13, 17]).reduce((a, b) => a + b, 0), 6562);
 
 console.log('planning ok');

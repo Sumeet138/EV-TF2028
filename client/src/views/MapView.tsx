@@ -22,6 +22,8 @@ import { sourceVintage } from '../lib/sources';
 type Mode = 'biv' | 'gap' | 'evpc';
 type Basemap = 'light' | 'satellite' | 'none';
 type Overlay = 'chargers' | 'substations' | 'corridors' | 'sites' | 'context' | 'power' | 'cities';
+/** Zoom levels to step back after framing a place: 0.25 shows about 16% more around it. */
+const FOCUS_ZOOM_OUT = 0.25;
 const MODES: [Mode, string][] = [['biv', 'EVs and chargers'], ['gap', 'Gap score'], ['evpc', 'EVs per charger']];
 const BASEMAPS: [Basemap, string][] = [['light', 'Streets'], ['satellite', 'Satellite'], ['none', 'None']];
 const CONTEXT_COLORS: Record<string, string> = { tourism: '--cat-1', industrial: '--cat-2', airport: '--cat-3' };
@@ -321,6 +323,16 @@ export default function MapView() {
     map.setFilter('district-hatch', mode === 'gap' ? ['==', ['get', 'band'], 0] : mode === 'evpc' ? ['<', ['get', 'evpc'], 0] : ['==', ['get', 'biv'], '']);
   }, [map, mode, basemap]);
 
+  // Frame a box, then step back a little: a tight fit on a small district (Mumbai, Pune) reads as too close.
+  // The camera centre already allows for the padding (as in fitBounds), so easeTo gets none and none persists.
+  const frame = (b: BBox, pad: ReturnType<typeof padding>, ease: boolean) => {
+    if (!map) return;
+    const pitch = threeDRef.current ? 48 : 0, bearing = threeDRef.current ? -12 : 0;
+    const cam = map.cameraForBounds(lngLatBounds(b), { padding: pad, maxZoom: 8 });
+    if (!cam || cam.zoom == null) return;
+    map.easeTo({ center: cam.center, zoom: ease ? cam.zoom - FOCUS_ZOOM_OUT : cam.zoom, pitch, bearing, duration: duration(MOTION.camera), easing: easeOut });
+  };
+
   // State focus: mask the rest of India, outline the state, fly to it.
   useEffect(() => {
     if (!map) return;
@@ -334,7 +346,7 @@ export default function MapView() {
     fitState.current = false;
     if (!chosen && selected) return;
     const b = stateF ? geoms.reduce<BBox>((acc, g) => bounds(g, acc), [180, 90, -180, -90]) : INDIA;
-    map.fitBounds(lngLatBounds(b), { padding: padding(), duration: duration(MOTION.camera), easing: easeOut, maxZoom: 8, pitch: threeDRef.current ? 48 : 0, bearing: threeDRef.current ? -12 : 0 });
+    frame(b, padding(), Boolean(stateF));
   }, [map, stateF]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Selection: outline it, then fly so it sits clear of the docked sheet.
@@ -347,7 +359,7 @@ export default function MapView() {
     if (g) {
       // Frame the district with its neighbours around it: focus, but keep context.
       const [x0, y0, x1, y1] = bounds(g), mx = (x1 - x0) * 0.6, my = (y1 - y0) * 0.6;
-      map.fitBounds(lngLatBounds([x0 - mx, y0 - my, x1 + mx, y1 + my]), { padding: padding(true), maxZoom: 8, duration: duration(MOTION.camera), easing: easeOut, pitch: threeDRef.current ? 48 : 0, bearing: threeDRef.current ? -12 : 0 });
+      frame([x0 - mx, y0 - my, x1 + mx, y1 + my], padding(true), true);
     }
   }, [map, selected?.id, geomById]); // eslint-disable-line react-hooks/exhaustive-deps
 

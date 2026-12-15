@@ -1,4 +1,4 @@
-# EV Infra Map India: presentation guide
+# Chetak: presentation guide
 
 A walk through every tab of the app, tied to the problem statement (PS). For each tab: what it answers in the PS, what is on screen, how to show it (clicks), how it works, what we did that is unusual, what to say, and what judges may ask.
 
@@ -110,6 +110,8 @@ Geography: **Maharashtra**. Pune (best-served large district) against Amravati (
 | 2:10 | Map | Layers: **Candidate sites**; click Amravati site 2 | O3 → O5 | "2,140 sites, chosen by an exact optimisation. Site 2 is next to a substation on NH 53." |
 | 2:20 | Planner, Amravati, 2030 | move **Public charging share** slider | O4 Need | "1,390 chargers to add by 2030, range 1,072 to 1,606. Fleet mix measured: 84% two-wheelers." |
 | 2:50 | Planner, "Fund these first" | point at the line chart | O5 Planning | "Top 15 districts hold 15% of India's 7,77,030 shortfall, 10 of them in Uttar Pradesh. Nagpur 26th, Pune 39th, Amravati 140th." |
+| 3:00 | Planner, "PM E-DRIVE" panel | point at the district bars | O5 Schemes | "The plan adapts to current schemes. Split by need, Maharashtra ranks 6th for PM E-DRIVE's 6,562 chargers; Pune 47, Amravati 12." |
+| 3:05 | Ask (any page) | click **Compare Pune and Amravati** | O5 AI | "A side-by-side table, built by code from the data. The model only writes the words." |
 | 3:10 | Insights | point at the KPIs, then pick a state | O5 Dashboard | "Installed is not working: 82% of oil-company stations work. PM E-DRIVE: 0 of 6,562 installed." |
 | 3:20 | Planner | pick **Pune** under Urban centres; then Amravati → **Print district brief** | O5 Output | "One A4 page a district officer can take into a meeting." |
 | 3:30 | Deck | "What we do not claim", then roadmap | Roadmap | "Same method, better inputs: RTO jurisdictions, monthly refresh, site submissions." |

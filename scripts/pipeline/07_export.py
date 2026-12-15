@@ -249,8 +249,7 @@ integration = {
             "uses that dataset's own rule: within 75 m, or within 150 m with matching names; two EV Charge India stations never merge, "
             "because its makers already deduplicated them. Linked listings merge into one station; "
             "its name and position come from the first source in the order Tata Power, Statiq, BEE, OCM, operator locators, "
-            "EV Charge India, OSM. Names are published only when that source is a company map (Tata Power, Statiq, operator locators), "
-            "with phone numbers and long digit runs removed; BEE, OCM, EV Charge India and OSM stations carry no name.",
+            "EV Charge India, OSM. No station name is published: listings can hold a person's name or phone number.",
     "sources": [{"name": n, "listings": int(pts.source.isin(src).sum()), "stations": int(touched.get(n, 0)),
                  "primary": int(primary.get(i, 0)), "snapshot": snap, "url": url}
                 for i, (n, src, snap, url) in enumerate(INTEG)],
