@@ -20,6 +20,8 @@ from shapely.geometry import LineString, Point, shape
 
 DEST = ROOT / "client" / "public" / "data"
 DEST.mkdir(parents=True, exist_ok=True)
+STAGE = OUT / "export_stage"  # built here, moved into DEST only after the final asserts
+STAGE.mkdir(parents=True, exist_ok=True)
 OFFICIAL, OFFICIAL_AS_OF = 52718, "2026-07-21"  # Lok Sabha Q.453, BHEL portal count; earlier totals used a different source
 MAX_TOTAL, MAX_GEO = 12 * 2**20, 2 * 2**20
 need = lambda f: (OUT / f) if (OUT / f).exists() else (_ for _ in ()).throw(FileNotFoundError(f"missing required input data/processed/{f}"))
@@ -40,7 +42,7 @@ def clean(o):
 
 def write(name, obj, **kw):
     s = json.dumps(clean(obj), separators=(",", ":"), ensure_ascii=False, **kw)
-    (DEST / name).write_text(s, encoding="utf-8")
+    (STAGE / name).write_text(s, encoding="utf-8")
     return len(s.encode())
 
 
@@ -291,7 +293,7 @@ while True:
     if len(txt.encode()) < MAX_GEO * 0.95 or tol > 0.1:
         break
     tol *= 1.3
-(DEST / "districts.geojson").write_text(txt, encoding="utf-8")
+(STAGE / "districts.geojson").write_text(txt, encoding="utf-8")
 assert not any(f["geometry"] is None for f in json.loads(txt)["features"]), "simplification emptied a polygon"
 
 # ---------- meta.json ----------
@@ -437,7 +439,7 @@ checks = [
          for k in ("national", "maharashtra")),
      "national stock " + ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in valid["backtest"]["national"] if r["measure"] == "stock")
      + "; Maharashtra EVs " + ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in valid["backtest"]["maharashtra"] if r["measure"] == "stock")),
-    ("Polygon file under 2 MB", (DEST / "districts.geojson").stat().st_size < MAX_GEO, f"{(DEST / 'districts.geojson').stat().st_size / 2**20:.2f} MB, tolerance {tol:.3f} deg"),
+    ("Polygon file under 2 MB", (STAGE / "districts.geojson").stat().st_size < MAX_GEO, f"{(STAGE / 'districts.geojson').stat().st_size / 2**20:.2f} MB, tolerance {tol:.3f} deg"),
 ]
 assump.append({"id": "charger-snapshots", "label": "Charger source snapshot dates",
                "value": "; ".join(f"{x['name']} {x['snapshot']}" for x in integration["sources"]) + f"; Zeon {integration['pending'][0]['snapshot']}",
@@ -505,7 +507,7 @@ sizes = {n: write(n, o) for n, o in [("districts.json", districts), ("states.jso
                                       ("chargers.json", chargers), ("substations.json", subs), ("corridors.json", corr),
                                       ("sites.json", sites), ("scenarios.json", scen), ("meta.json", meta),
                                       ("context.json", ctx_pts), ("powerplants.json", plants), ("cities.json", cities), ("validation.json", valid)]}
-sizes["districts.geojson"] = (DEST / "districts.geojson").stat().st_size
+sizes["districts.geojson"] = (STAGE / "districts.geojson").stat().st_size
 total = sum(sizes.values())
 for n, s in sizes.items():
     print(f"{n:20s} {s / 1024:9.1f} KB")
@@ -515,4 +517,6 @@ assert sizes["districts.geojson"] < MAX_GEO
 assert len(subs) > 10000 and len(corr) > 0 and len(sites) > 0 and len(chargers["rows"]) == found
 assert all(c["pass"] for c in meta["validation"]), [c for c in meta["validation"] if not c["pass"]]
 assert {"series", "defaults"} <= set(scen) and set(scen["series"]) == {"low", "base", "high"}
+for n in sizes:
+    os.replace(STAGE / n, DEST / n)
 print("export ok")

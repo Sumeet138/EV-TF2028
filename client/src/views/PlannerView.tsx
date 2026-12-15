@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download, Printer, RotateCcw } from 'lucide-react';
 import { useCities, useData } from '../lib/data';
 import { useRoute, setParams } from '../lib/route';
@@ -34,11 +34,17 @@ export default function PlannerView() {
   const route = useRoute();
   const def = scenarios.defaults;
 
-  const initD = route.d ? districtById.get(route.d) : undefined;
+  const topState = () => [...states].filter((s) => districts.some((d) => d.state === s.name && !isUnscored(d))).sort((a, b) => b.chargersToAdd2030 - a.chargersToAdd2030)[0]?.name ?? '';
   // `area` is a state name, or CITY + city id for a city scope.
-  const initC = route.params.get('c');
-  const [area, setArea] = useState(initC ? CITY + initC : initD?.state ?? route.s ?? [...states].filter((s) => districts.some((d) => d.state === s.name && !isUnscored(d))).sort((a, b) => b.chargersToAdd2030 - a.chargersToAdd2030)[0]?.name ?? '');
-  const [dist, setDist] = useState(initD?.id ?? ALL);
+  const routeArea = () => {
+    const d = route.d ? districtById.get(route.d) : undefined;
+    const c = route.params.get('c');
+    return { area: c ? CITY + c : d?.state ?? route.s ?? topState(), dist: d?.id ?? ALL };
+  };
+  const [area, setArea] = useState(() => routeArea().area);
+  const [dist, setDist] = useState(() => routeArea().dist);
+  // Resync when the hash changes under a mounted planner (rail link, pasted URL).
+  useEffect(() => { const r = routeArea(); setArea(r.area); setDist(r.dist); }, [route.s, route.params.get('c'), route.d]); // eslint-disable-line react-hooks/exhaustive-deps
   const [year, setYear] = useState<Year>('2030');
   const [scen, setScen] = useState<ScenarioKey>('base');
   const [share, setShare] = useState(def.publicShare);
@@ -99,7 +105,8 @@ export default function PlannerView() {
     const c = s.startsWith(CITY) ? s.slice(CITY.length) : null;
     setArea(s); setDist(ALL); setParams({ s: c ? null : s, c, d: null });
   };
-  const pickDist = (id: string) => { setDist(id); setParams({ d: id === ALL ? null : id }); };
+  // Keep the state in the URL too, so clearing the district does not fall back to the default state.
+  const pickDist = (id: string) => { setDist(id); setParams({ s: area, d: id === ALL ? null : id }); };
   const openDistrict = (id: string) => {
     const d = districtById.get(id);
     if (!d) return;
@@ -117,10 +124,11 @@ export default function PlannerView() {
     const note = [`# Modelled plan. Overrides: ${changed.length ? changed.join('; ') : 'none (defaults)'}. Charger inventory is partial.`];
     const csv = [note.join('\n'), head.join(','), ...rows.map((r) => r.map(csvCell).join(','))].join('\n');
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.href = url;
     a.download = `ev-plan-${state.toLowerCase().replace(/\s+/g, '-')}-${year}-${scen}.csv`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(url), 1000); // some browsers resolve the blob URL after click() returns
   };
 
   const siteCols: Column<Site>[] = [

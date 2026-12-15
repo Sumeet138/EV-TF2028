@@ -325,7 +325,7 @@ export default function ScorecardView() {
     const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: 'ev-infra-states.csv' });
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000); // some browsers read the blob after click() returns
   };
 
   if (!states.length) return <div className="sc"><EmptyState title="No state data">The states file loaded but is empty.</EmptyState></div>;

@@ -121,6 +121,7 @@ export default function MapView() {
   const autoPicked = useRef<string | null>(null); // the seeded worst district keeps the wider view
   const fitState = useRef(false); // set when the user picks a state, so the camera frames it even with a district open
   const threeDRef = useRef(false);
+  const heightT = useRef(0);
   const pointRef = useRef<PointInfo | null>(null);
   pointRef.current = point;
 
@@ -274,7 +275,7 @@ export default function MapView() {
     fitState.current = false;
     if (!chosen && selected && autoPicked.current !== selected.id) return;
     const b = stateF ? geoms.reduce<BBox>((acc, g) => bounds(g, acc), [180, 90, -180, -90]) : INDIA;
-    map.fitBounds(lngLatBounds(b), { padding: padding(), duration: duration(MOTION.camera), easing: easeOut, maxZoom: 8 });
+    map.fitBounds(lngLatBounds(b), { padding: padding(), duration: duration(MOTION.camera), easing: easeOut, maxZoom: 8, pitch: threeDRef.current ? 48 : 0, bearing: threeDRef.current ? -12 : 0 });
   }, [map, stateF]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Selection: outline it, then fly so it sits clear of the docked sheet.
@@ -287,7 +288,7 @@ export default function MapView() {
     if (g && autoPicked.current !== selected?.id) {
       // Frame the district with its neighbours around it: focus, but keep context.
       const [x0, y0, x1, y1] = bounds(g), mx = (x1 - x0) * 0.6, my = (y1 - y0) * 0.6;
-      map.fitBounds(lngLatBounds([x0 - mx, y0 - my, x1 + mx, y1 + my]), { padding: padding(true), maxZoom: 8, duration: duration(MOTION.camera), easing: easeOut });
+      map.fitBounds(lngLatBounds([x0 - mx, y0 - my, x1 + mx, y1 + my]), { padding: padding(true), maxZoom: 8, duration: duration(MOTION.camera), easing: easeOut, pitch: threeDRef.current ? 48 : 0, bearing: threeDRef.current ? -12 : 0 });
     }
   }, [map, selected?.id, geomById]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -306,27 +307,36 @@ export default function MapView() {
     const height = (t: number) => ['interpolate', ['linear'], ['zoom'], 4, h(EXTRUDE_M * t), 7, h(70 * t), 10, h(12 * t)] as ExpressionSpecification;
     const instant = reducedMotion();
     let raf = 0;
-    const grow = (from: number, to: number, done?: () => void) => {
-      if (instant) { map.setPaintProperty('district-3d', 'fill-extrusion-height', height(to)); done?.(); return; }
+    // Ramp on from wherever an interrupted ramp stopped, so a mid-animation toggle does not pop.
+    const grow = (to: number, done?: () => void) => {
+      const from = heightT.current;
+      if (instant) { heightT.current = to; map.setPaintProperty('district-3d', 'fill-extrusion-height', height(to)); done?.(); return; }
       const start = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - start) / MOTION.camera);
-        map.setPaintProperty('district-3d', 'fill-extrusion-height', height(from + (to - from) * easeOut(t)));
+        heightT.current = from + (to - from) * easeOut(t);
+        map.setPaintProperty('district-3d', 'fill-extrusion-height', height(heightT.current));
         if (t < 1) raf = requestAnimationFrame(step); else done?.();
       };
       raf = requestAnimationFrame(step);
     };
+    // Let an in-flight fit finish first: easeTo would cancel it and strand the camera.
+    let go: (() => void) | null = null;
+    const tilt = (pitch: number, bearing: number) => {
+      go = () => { go = null; map.easeTo({ pitch, bearing, duration: duration(MOTION.camera), easing: easeOut }); };
+      if (map.isMoving()) map.once('moveend', go); else go();
+    };
     if (threeD) {
       map.setLayoutProperty('district-3d', 'visibility', 'visible');
       map.setPaintProperty('district-3d', 'fill-extrusion-opacity', 0.92);
-      map.easeTo({ pitch: 48, bearing: -12, duration: duration(MOTION.camera), easing: easeOut });
-      grow(0, 1);
+      tilt(48, -12);
+      grow(1);
     } else if (map.getLayoutProperty('district-3d', 'visibility') === 'visible') {
       map.setPaintProperty('district-3d', 'fill-extrusion-opacity', 0);
-      map.easeTo({ pitch: 0, bearing: 0, duration: duration(MOTION.camera), easing: easeOut });
-      grow(1, 0, () => map.setLayoutProperty('district-3d', 'visibility', 'none'));
+      tilt(0, 0);
+      grow(0, () => map.setLayoutProperty('district-3d', 'visibility', 'none'));
     }
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); if (go) map.off('moveend', go); };
   }, [map, threeD]);
 
   // A clicked point's card replaces the hover note.
@@ -457,10 +467,14 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
   const uptime = st?.uptime;
   const unscored = isUnscored(d);
   const delay = MOTION.countDelay;
-  const epc = useCountUp(d.evsPerCharger, d.id, delay);
-  const evs = useCountUp(d.evs, d.id, delay + MOTION.stagger);
-  const found = useCountUp(d.chargers, d.id, delay + 2 * MOTION.stagger);
-  const add = useCountUp(d.forecast['2030'].chargersToAdd, d.id, delay + 3 * MOTION.stagger);
+  // useCountUp resets in an effect, so for the first render of a new district hold the numbers at 0 instead of showing the last one's.
+  const [settled, setSettled] = useState(d.id);
+  useEffect(() => setSettled(d.id), [d.id]);
+  const fresh = (v: number | null) => (settled === d.id || reducedMotion() || v == null ? v : 0);
+  const epc = fresh(useCountUp(d.evsPerCharger, d.id, delay));
+  const evs = fresh(useCountUp(d.evs, d.id, delay + MOTION.stagger));
+  const found = fresh(useCountUp(d.chargers, d.id, delay + 2 * MOTION.stagger));
+  const add = fresh(useCountUp(d.forecast['2030'].chargersToAdd, d.id, delay + 3 * MOTION.stagger));
   const ctx = d.context;
   return (
     <aside className="map-sheet" aria-label={`${d.name} detail`}>
@@ -670,9 +684,18 @@ function Overlays({ map, on, onPoint }: { map: MLMap; on: Record<Overlay, boolea
   );
 }
 
+/** Overlay layers, bottom to top: the order of <Overlays>. */
+const OVERLAY_ORDER = ['cities-fill', 'cities', 'subs', 'cor', 'cor-gap-case', 'cor-gap', 'pp', 'ctx', 'sites', 'ch-cluster', 'ch-pt'];
+
 function useLayers(map: MLMap, add: () => (() => void) | void, ids: string[], sources: string[], deps: unknown[]) {
   useEffect(() => {
     const off = add();
+    // Keep the overlays in their fixed stacking order whichever loads or is toggled first.
+    ids.forEach((id) => {
+      if (!map.getLayer(id)) return;
+      const above = OVERLAY_ORDER.slice(OVERLAY_ORDER.indexOf(id) + 1).find((o) => map.getLayer(o));
+      map.moveLayer(id, above);
+    });
     return () => {
       off?.();
       if (!map.getStyle()) return;
@@ -709,9 +732,12 @@ function ChargerLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) =>
       'circle-color': ['match', ['get', 'g'], 0, css('--cat-1'), 1, css('--cat-2'), css('--cat-3')] as never,
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 3.5, 12, 6], 'circle-stroke-color': css('--white'), 'circle-stroke-width': 1.2,
     } });
+    let live = true;
     const zoomIn = (e: MapLayerMouseEvent) => {
       const f = e.features?.[0]; if (!f) return;
-      (map.getSource('chargers') as GeoJSONSource).getClusterExpansionZoom(f.properties.cluster_id).then((z) => map.easeTo({ center: (f.geometry as unknown as { coordinates: number[] }).coordinates as [number, number], zoom: z }));
+      (map.getSource('chargers') as GeoJSONSource | undefined)?.getClusterExpansionZoom(f.properties.cluster_id)
+        .then((z) => { if (live) map.easeTo({ center: (f.geometry as unknown as { coordinates: number[] }).coordinates as [number, number], zoom: z }); })
+        .catch(() => {});
     };
     const show = (e: MapLayerMouseEvent) => {
       const f = e.features?.[0]; if (!f) return;
@@ -722,7 +748,7 @@ function ChargerLayer({ map, onPoint }: { map: MLMap; onPoint: (p: PointInfo) =>
     map.on('click', 'ch-cluster', zoomIn);
     map.on('click', 'ch-pt', show);
     const offA = pointer(map, 'ch-cluster'), offB = pointer(map, 'ch-pt');
-    return () => { map.off('click', 'ch-cluster', zoomIn); map.off('click', 'ch-pt', show); offA(); offB(); };
+    return () => { live = false; map.off('click', 'ch-cluster', zoomIn); map.off('click', 'ch-pt', show); offA(); offB(); };
   }, ['ch-cluster', 'ch-pt'], ['chargers'], [ready]);
   return ready ? <ClusterCounts map={map} /> : null;
 }

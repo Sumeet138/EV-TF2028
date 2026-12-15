@@ -117,11 +117,13 @@ await shot('o2-rto', { focus: await box('.method h3, h3', 'District EVs against 
 // O3 gaps: gap-score map, links, satellite, corridors, sites
 await go('#/map?d=maharashtra-amravati', 3500);
 const gapRadio = await click('.map-layers label', 'Gap score');
+await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {});
 await sleep(800);
 await shot('o3-gap', { focus: await box('.map-sheet'), clicks: [gapRadio] });
 await shot('o3-links', { focus: await box('.map-sheet .map-links') });
 const sat = await click('.map-layers label', 'Satellite');
-await sleep(2500);
+await page.waitForNetworkIdle({ idleTime: 800, timeout: 20000 }); // raster tiles are requested only after the click
+await sleep(500);
 await shot('o3-satellite', { focus: await box('.map-canvas'), clicks: [sat] });
 await click('.map-layers label', 'Streets');
 await go('#/corridors', 1500);
@@ -129,6 +131,7 @@ const nh27 = await click('tbody tr', 'NH 27');
 await shot('o3-corridors', { focus: await box('.corr-grid > :nth-child(2)'), clicks: [nh27] });
 await go('#/map?d=maharashtra-amravati', 3500);
 const sitesToggle = await click('.map-layers label', 'Candidate sites');
+await page.waitForNetworkIdle({ idleTime: 500, timeout: 20000 }).catch(() => {});
 await sleep(1200);
 await shot('o3-sites', { focus: await box('.map-canvas').then((c) => ({ x: c.x + c.w / 2 - 420, y: c.y + 20, w: 840, h: c.h - 320 })), clicks: [sitesToggle] });
 
