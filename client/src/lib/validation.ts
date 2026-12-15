@@ -59,7 +59,7 @@ export function vahanHeadline(v: Validation['vahan']): string {
 }
 
 /** One or two sentences for the all-India RTO comparison. */
-export function vahanNationalHeadline(n: VahanNational): string {
-  return `All India: ${formatIN(n.rtos)} RTOs, ${formatCompactIN(n.actual)} EVs registered 2014-2026 against ${formatCompactIN(n.modelled)} modelled (${formatErrorPct(n.errorPct)}). `
+export function vahanNationalHeadline(n: VahanNational, span = ''): string {
+  return `All India: ${formatIN(n.rtos)} RTOs, ${formatCompactIN(n.actual)} EVs registered${span ? ` ${span}` : ''} against ${formatCompactIN(n.modelled)} modelled (${formatErrorPct(n.errorPct)}). `
     + `${formatPct(n.evShareMatched)} of RTO EVs could be placed in a district; across those ${formatIN(n.districtsCompared)} districts the modelled count is off by ${n.wapePct ?? DASH}% (weighted).`;
 }

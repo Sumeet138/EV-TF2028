@@ -499,8 +499,13 @@ sources.append({"name": "Ministry of Heavy Industries via ANI (12 Aug 2026)", "l
                 "rows": 1, "licence": "News report of a government release", "url": "https://www.aninews.in/news/business/indias-ev-charging-network-expands-to-67657-1672-lakh-evs-sold-under-fame-ii20260812142901/"})
 sources.append({"name": "Parivahan analytics dashboard (RTO export, all states)", "layer": "Validation: EV registrations by RTO, 2014-2026",
                 "rows": int(vh.get("rtos", 0)), "licence": "Govt open data (manual export, git-ignored)", "url": "https://analytics.parivahan.gov.in"})
+# Policy moments marked on the Scorecard time charts. Dates from the scheme notifications.
+EVENTS = [
+    {"date": "2024-03-31", "short": "FAME-II ends", "long": "FAME-II ends, 31 Mar 2024"},
+    {"date": "2024-10-01", "short": "PM E-DRIVE", "long": "PM E-DRIVE from 1 Oct 2024"},
+]
 meta = {"generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sources": sources, "assumptions": assump, "norms": norms,
-        "integration": integration, "validation": [{"check": c, "result": r, "pass": bool(p)} for c, p, r in checks]}
+        "events": EVENTS, "integration": integration, "validation": [{"check": c, "result": r, "pass": bool(p)} for c, p, r in checks]}
 
 # ---------- write + final asserts ----------
 sizes = {n: write(n, o) for n, o in [("districts.json", districts), ("states.json", states), ("national.json", national),

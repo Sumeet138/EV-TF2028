@@ -1,25 +1,42 @@
-import { Check, X } from 'lucide-react';
-import { useData, useValidation } from '../lib/data';
-import { formatCompactIN, formatErrorPct, formatIN, formatPct } from '../lib/format';
+import type { ReactNode } from 'react';
+import { Check, ChevronDown, X } from 'lucide-react';
+import { useData, useValidation, type DataShape } from '../lib/data';
+import { formatCompactIN, formatDay, formatErrorPct, formatIN, formatPct } from '../lib/format';
+import { forecastYears, listYears, seriesSpan } from '../lib/horizon';
+import { findSource, sourceVintage } from '../lib/sources';
 import { backtestReading, backtestRows, sourceCells, vahanHeadline, vahanNationalHeadline } from '../lib/validation';
 import type { BacktestRow, Validation } from '../types';
 import { ModelledTag } from '../ui';
+import { Doc, DocSection } from './Doc';
 import './MethodView.css';
 
-const STEPS = [
-  ['Collect', 'Charger locations from open operator and government sources, VAHAN registrations by state and RTO, Census 2011 population, night lights, substations, toll plazas and district boundaries.'],
-  ['Integrate', 'Remove duplicate stations, assign every charger to a district, and attach population, area and grid points to each district.'],
-  ['Find gaps', 'Score each district from 0 to 100 on EVs per charger, distance to the nearest charger and share of area inside the urban spacing norm. Divide charger counts by the state coverage factor, because our inventory is partial.'],
-  ['Forecast', 'Allocate state EV registrations to districts, project 2027, 2030 and 2035 under low, base and high scenarios, then convert to chargers and energy demand.'],
-  ['Corridors and sites', 'Trace each highway from MoRTH geometry, find stretches longer than the spacing norm, and choose the sites that cover the most unserved EVs (an exact covering model on the population grid).'],
-] as const;
+/** The pipeline in five steps. Years and dataset vintages are read from the data, not written here. */
+function steps({ meta, national }: DataShape): [string, string][] {
+  const census = findSource(meta, 'Census')?.name.replace(/ district table$/, '') ?? 'Census';
+  return [
+    ['Collect', `Charger locations from open operator and government sources, VAHAN registrations by state and RTO, ${census} population, night lights, substations, toll plazas and district boundaries.`],
+    ['Integrate', 'Remove duplicate stations, assign every charger to a district, and attach population, area and grid points to each district.'],
+    ['Find gaps', 'Score each district from 0 to 100 on EVs per charger, distance to the nearest charger and share of area inside the urban spacing norm. Divide charger counts by the state coverage factor, because our inventory is partial.'],
+    ['Forecast', `Allocate state EV registrations to districts, project ${listYears(forecastYears(national))} under low, base and high scenarios, then convert to chargers and energy demand.`],
+    ['Corridors and sites', 'Trace each highway from MoRTH geometry, find stretches longer than the spacing norm, and choose the sites that cover the most unserved EVs (an exact covering model on the population grid).'],
+  ];
+}
 
-const SPOT_SOURCES = ['Tata Power', 'Statiq', 'BEE', 'OCM', 'Operators', 'EV Charge India', 'OSM'];
 const METHOD_LABEL = {
   exact: 'District name', alias: 'District alias', manual: 'Placed by hand', 'office-full': 'Office town', 'office-spelling': 'Office town, spelling variant',
   contains: 'District name inside RTO name', 'office-part': 'Office town, part of name', 'office-small': 'Office town, small place',
   fuzzy: 'Fuzzy district name (0.8+)', none: 'Not placed',
 } as const;
+
+/** A long table or list, closed until asked for, so the page reads as a summary first. */
+function Fold({ title, note, modelled = false, children }: { title: string; note?: string; modelled?: boolean; children: ReactNode }) {
+  return (
+    <details className="fold">
+      <summary><span className="fold-title">{title}{modelled && <ModelledTag />}</span>{note && <span className="fold-note">{note}</span>}<ChevronDown aria-hidden="true" size={18} /></summary>
+      <div className="fold-body">{children}</div>
+    </details>
+  );
+}
 
 function BacktestTable({ caption, rows }: { caption: string; rows: BacktestRow[] }) {
   return (
@@ -35,22 +52,30 @@ function BacktestTable({ caption, rows }: { caption: string; rows: BacktestRow[]
 }
 
 function ValidationRecord() {
+  const { meta, national } = useData();
   const v = useValidation();
   if (v.status === 'loading') return <p role="status">Loading validation record</p>;
   if (v.status === 'error') return <p role="alert">Validation record did not load: {v.error.message}</p>;
   const { backtest: bt, vahan, spotCheck: sc, crosswalk: cw } = v.data;
+  // Source columns: every source that appears in a checked district, largest first.
+  const tally = new Map<string, number>();
+  for (const d of sc.districts) for (const [k, n] of Object.entries(d.bySource)) tally.set(k, (tally.get(k) ?? 0) + n);
+  const spotSources = [...tally].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const boundaries = sourceVintage(meta, 'geoBoundaries');
+  const miss = bt.national.find((r) => r.year === bt.testYears[0] && r.measure === 'stock');
   return (
     <>
-      <h3>Forecast backtest <ModelledTag /></h3>
+      <Fold title="Forecast backtest" modelled note={miss ? `${miss.year} national stock ${formatErrorPct(miss.errorPct)}` : undefined}>
       <p>{bt.method} Base scenario, K = {formatCompactIN(bt.K)} EVs.</p>
-      <BacktestTable caption="India, fitted on 2014-2023" rows={bt.national} />
-      <BacktestTable caption="Maharashtra, same split" rows={bt.maharashtra} />
+      <BacktestTable caption={`India, fitted on ${bt.fitYears.join('-')}`} rows={bt.national} />
+      <BacktestTable caption={`${sc.state}, same split`} rows={bt.maharashtra} />
       <p>{backtestReading(bt.national, bt.maharashtra)}</p>
+      </Fold>
 
-      <h3>District EVs against RTO registrations</h3>
+      <Fold title="District EVs against RTO registrations" note={vahan.status === 'ok' && vahan.national ? `${formatPct(vahan.national.evShareMatched, 1)} of RTO EVs placed in a district` : undefined}>
       {vahan.status === 'ok' && vahan.national && (
         <>
-          <p>{vahanNationalHeadline(vahan.national)}</p>
+          <p>{vahanNationalHeadline(vahan.national, seriesSpan(national))}</p>
           <div className="table-wrap"><table className="table">
             <caption>States, modelled EVs against RTO counts (largest 12 by registrations)</caption>
             <thead><tr><th>State</th><th className="num">Modelled <ModelledTag /></th><th className="num">RTO count</th><th className="num">Error</th><th className="num">RTO EVs placed in a district</th></tr></thead>
@@ -64,7 +89,7 @@ function ValidationRecord() {
       <p>{vahanHeadline(vahan)}</p>
       {vahan.status === 'ok' ? (
         <div className="table-wrap"><table className="table">
-          <caption>Maharashtra districts, modelled against RTO counts</caption>
+          <caption>{sc.state} districts, modelled against RTO counts</caption>
           <thead><tr><th>District</th><th className="num">Modelled</th><th className="num">RTO count</th><th className="num">Error</th></tr></thead>
           <tbody>{vahan.districts.map((d) => (
             <tr key={d.id}><td>{d.name}</td><td className="num">{formatIN(d.modelled)}</td><td className="num">{formatIN(d.actual)}</td>
@@ -73,28 +98,30 @@ function ValidationRecord() {
         </table></div>
       ) : <p className="pending">{vahan.note} Expected file: {vahan.expected}</p>}
       {vahan.status === 'ok' && <p>{vahan.note}</p>}
+      </Fold>
 
-      <h3>Station spot-check</h3>
+      <Fold title="Station spot-check" note={`${sc.state}, ${formatPct(sc.stateCoverage)} of the official count found`}>
       <p>
         {sc.state}: {formatIN(sc.stateStations)} stations found against {formatIN(sc.official)} official ({sc.officialSource}), a coverage of {formatPct(sc.stateCoverage)}. {sc.note}
       </p>
       <div className="table-wrap"><table className="table">
         <caption>Merged stations by source</caption>
-        <thead><tr><th>District</th><th className="num">Stations</th>{SPOT_SOURCES.map((s) => <th key={s} className="num">{s}</th>)}
+        <thead><tr><th>District</th><th className="num">Stations</th>{spotSources.map((s) => <th key={s} className="num">{s}</th>)}
           <th className="num">Estimated <ModelledTag /></th><th>Confirmed by eye</th></tr></thead>
         <tbody>{sc.districts.map((d) => (
           <tr key={d.id}><td>{d.name}</td><td className="num">{formatIN(d.stations)}</td>
-            {sourceCells(d.bySource, SPOT_SOURCES).map((c, i) => <td key={SPOT_SOURCES[i]} className="num">{c}</td>)}
+            {sourceCells(d.bySource, spotSources).map((c, i) => <td key={spotSources[i]} className="num">{c}</td>)}
             <td className="num">{formatIN(d.adjusted)}</td><td>{d.confirmedByEye === 'pending' ? 'Pending' : d.confirmedByEye}</td></tr>
         ))}</tbody>
       </table></div>
+      </Fold>
 
       {v.data.spotCheckStates && <SpotCheckStates data={v.data.spotCheckStates} />}
 
-      <h3>RTO to district crosswalk</h3>
+      <Fold title="RTO to district crosswalk" note={`${formatIN(cw.matched)} of ${formatIN(cw.rtos)} RTOs placed`}>
       <p>
-        {formatIN(cw.matched)} of {formatIN(cw.rtos)} RTOs ({formatPct(cw.rtoShareMatched)}) are placed in a 2021 district, by district name or by the office town in the GeoNames gazetteer, carrying {formatPct(cw.evShareMatched, 1)} of RTO EVs.
-        In Maharashtra, {cw.maharashtra.matched} of {cw.maharashtra.rtos} RTOs are placed, carrying {formatPct(cw.maharashtra.evShareMatched, 1)} of its RTO EVs.
+        {formatIN(cw.matched)} of {formatIN(cw.rtos)} RTOs ({formatPct(cw.rtoShareMatched)}) are placed in a {boundaries ? `${boundaries} ` : ''}district, by district name or by the office town in the GeoNames gazetteer, carrying {formatPct(cw.evShareMatched, 1)} of RTO EVs.
+        In {sc.state}, {cw.maharashtra.matched} of {cw.maharashtra.rtos} RTOs are placed, carrying {formatPct(cw.maharashtra.evShareMatched, 1)} of its RTO EVs.
       </p>
       <div className="table-wrap"><table className="table">
         <caption>Matches by method, all India</caption>
@@ -105,6 +132,7 @@ function ValidationRecord() {
       </table></div>
       <p>Known failure modes:</p>
       <ul className="limits">{cw.failureModes.map((f) => <li key={f}>{f}</li>)}</ul>
+      </Fold>
     </>
   );
 }
@@ -113,8 +141,7 @@ function ValidationRecord() {
 function SpotCheckStates({ data }: { data: NonNullable<Validation['spotCheckStates']> }) {
   const n = data.states.reduce((a, s) => a + s.districts.length, 0);
   return (
-    <>
-      <h3>Spot-check, every state</h3>
+    <Fold title="Spot-check, every state" note={`${formatIN(n)} districts in ${formatIN(data.states.length)} states`}>
       <p>
         {formatIN(n)} districts in {formatIN(data.states.length)} states: the highest- and lowest-gap district of each, with stations found against the
         rows inside the district on the Tata Power and Statiq maps. {data.note}
@@ -136,31 +163,45 @@ function SpotCheckStates({ data }: { data: NonNullable<Validation['spotCheckStat
         })}</tbody>
       </table></div>
       <p>Operator rows in the scraped files: Tata Power {formatIN(data.operatorRowsTotal.tataPower)}, Statiq {formatIN(data.operatorRowsTotal.statiq)}. Coverage above 100% means we found more stations than the official count, which is older.</p>
-    </>
+    </Fold>
   );
 }
 
 const KIND_LABEL ={ measured: 'Measured', norm: 'Norm', modelled: 'Modelled', assumed: 'Assumed' } as const;
 
 export default function MethodView() {
-  const { meta, national, districts, states } = useData();
+  const data = useData();
+  const { meta, national, districts, states } = data;
   const covered = states.filter((s) => s.coverageFactor >= 0.5).length;
+  const passing = meta.validation.filter((c) => c.pass).length;
+  const roads = sourceVintage(meta, 'National Highways');
+  const census = findSource(meta, 'Census')?.name.replace(/ district table$/, '');
   return (
-    <article className="method">
-      <header>
-        <h1>Method</h1>
-        <p>How the numbers are made, what each one rests on, and where it can mislead. Generated {meta.generatedAt.slice(0, 10)}.</p>
-      </header>
-
-      <section aria-labelledby="m-pipe">
-        <h2 id="m-pipe">How it works</h2>
+    <Doc
+      title="Method"
+      lead="How the numbers are made, what each one rests on, and where it can mislead."
+      facts={[
+        { value: formatIN(meta.sources.length), label: 'sources logged', note: 'each with its layer, rows and licence' },
+        { value: formatIN(meta.assumptions.length), label: 'assumptions listed', note: `${formatIN(meta.assumptions.filter((a) => a.kind === 'measured').length)} of them measured` },
+        { value: `${formatIN(passing)} of ${formatIN(meta.validation.length)}`, label: 'pipeline checks pass', note: 'run on every build of the data' },
+        { value: formatDay(meta.generatedAt.slice(0, 10)), label: 'data built', note: `${formatIN(districts.length)} districts in ${formatIN(states.length)} states and UTs` },
+      ]}
+      toc={[
+        { part: 'Pipeline', items: [{ id: 'steps', label: 'How it works' }, { id: 'sources', label: 'Data sources' }, { id: 'assumptions', label: 'Assumptions' }] },
+        { part: 'Trust', items: [{ id: 'validation', label: 'Validation' }, { id: 'limits', label: 'Known limits' }] },
+      ]}
+      next={{ view: 'map', label: 'Open the demo' }}
+      className="method"
+    >
+      <DocSection id="steps" title="How it works">
         <ol className="steps">
-          {STEPS.map(([t, d]) => <li key={t}><strong>{t}.</strong> {d}</li>)}
+          {steps(data).map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}
         </ol>
-      </section>
+      </DocSection>
 
-      <section aria-labelledby="m-src">
-        <h2 id="m-src">Data sources</h2>
+      <DocSection id="sources" title="Data sources">
+        <p>Every source is logged with the layer it feeds, its row count and its licence.</p>
+        <Fold title="All sources" note={`${formatIN(meta.sources.length)} sources`}>
         <div className="table-wrap"><table className="table">
           <caption className="sr-only">Data sources with layer, rows and licence</caption>
           <thead><tr><th>Source</th><th>Layer</th><th className="num">Rows</th><th>Licence</th></tr></thead>
@@ -171,11 +212,12 @@ export default function MethodView() {
             </tr>
           ))}</tbody>
         </table></div>
-      </section>
+        </Fold>
+      </DocSection>
 
-      <section aria-labelledby="m-ass">
-        <h2 id="m-ass">Assumptions</h2>
-        <p>Every figure that is not a direct measurement is listed here with its kind.</p>
+      <DocSection id="assumptions" title="Assumptions">
+        <p>Every figure that is not a direct measurement is listed here with its kind. Norms: urban spacing {meta.norms.urbanSpacingKm} km, highway spacing {meta.norms.highwaySpacingKm} km.</p>
+        <Fold title="All assumptions" note={`${formatIN(meta.assumptions.length)} listed`}>
         <div className="table-wrap"><table className="table">
           <caption className="sr-only">Assumptions with value, source and kind</caption>
           <thead><tr><th>Assumption</th><th>Value</th><th>Source</th><th>Kind</th></tr></thead>
@@ -186,13 +228,13 @@ export default function MethodView() {
             </tr>
           ))}</tbody>
         </table></div>
-        <p>Norms: urban spacing {meta.norms.urbanSpacingKm} km, highway spacing {meta.norms.highwaySpacingKm} km. {meta.norms.source}</p>
-      </section>
+        <p>Norm source: {meta.norms.source}</p>
+        </Fold>
+      </DocSection>
 
-      <section aria-labelledby="m-val">
-        <h2 id="m-val">Validation</h2>
-        <p>Every check of the model in one place. The RTO check shares its RTO placement with the model, so it tests the district split, not the placement. The pipeline checks come first, then the backtest, the RTO check, the station spot-check and the crosswalk note.</p>
-        <h3>Pipeline checks</h3>
+      <DocSection id="validation" title="Validation">
+        <p>Every check of the model in one place. The RTO check shares its RTO placement with the model, so it tests the district split, not the placement.</p>
+        <Fold title="Pipeline checks" note={`${passing} of ${meta.validation.length} pass`}>
         <ul className="checks">
           {meta.validation.map((v) => (
             <li key={v.check}>
@@ -201,26 +243,26 @@ export default function MethodView() {
             </li>
           ))}
         </ul>
+        </Fold>
         <ValidationRecord />
-      </section>
+      </DocSection>
 
-      <section aria-labelledby="m-lim">
-        <h2 id="m-lim">Known limits</h2>
+      <DocSection id="limits" title="Known limits">
         <ul className="limits">
           <li>
             <strong>Coverage is partial.</strong> We found {formatIN(national.chargersFound)} stations against {formatIN(national.chargersOfficial)} officially reported
-            as of {national.chargersOfficialAsOf}, a coverage of {formatPct(national.coverageShare)}. A district with no chargers here may have some we cannot see. Treat a gap as a place to check, not proof of absence.
+            as of {formatDay(national.chargersOfficialAsOf)}, a coverage of {formatPct(national.coverageShare)}. A district with no chargers here may have some we cannot see. Treat a gap as a place to check, not proof of absence.
           </li>
           <li>
             <strong>District EV counts are modelled.</strong> <ModelledTag /> State VAHAN totals are measured. We allocate them to {formatIN(districts.length)} districts using registrations at the RTOs placed in each district, or household and night-light indicators where a district has no RTO office, so district figures carry error even where state totals are exact.
           </li>
           <li>Coverage factors differ by state; {covered} of {states.length} states have a factor of 0.5 or more, so adjusted counts are least reliable elsewhere.</li>
-          <li>Corridor paths use MoRTH highway geometry from June 2022. Holes in that layer are bridged with straight lines.</li>
+          <li>Corridor paths use MoRTH highway geometry{roads ? ` from ${roads}` : ''}. Holes in that layer are bridged with straight lines.</li>
           <li>District EVs use registrations at the RTOs whose office lies in the district. RTO areas are not district boundaries, and a vehicle may charge away from where it is registered.</li>
-          <li>Census 2011 population is old. Split districts are apportioned by area.</li>
+          {census && <li>{census} population is old. Split districts are apportioned by area.</li>}
           <li>Site recommendations are candidates for survey, not approved locations. Land, ownership and grid capacity are not checked.</li>
         </ul>
-      </section>
-    </article>
+      </DocSection>
+    </Doc>
   );
 }

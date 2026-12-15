@@ -10,9 +10,9 @@ import type { Forecast, ScenarioKey, Site } from '../types';
 import { FundFirst } from './FundFirst';
 import { DistrictBrief } from './DistrictBrief';
 import './PlannerView.css';
+import { forecastYears, PLAN_YEAR } from '../lib/horizon';
 
 type Year = '2027' | '2030' | '2035';
-const YEARS: Year[] = ['2027', '2030', '2035'];
 const SCEN = [{ id: 'low' as const, label: 'Low' }, { id: 'base' as const, label: 'Base' }, { id: 'high' as const, label: 'High' }];
 const TYPES = [['ac', 'AC'], ['dc30', 'DC 30 kW'], ['dc60', 'DC 60 kW'], ['dc120', 'DC 120 kW']] as const;
 const ALL = '__all';
@@ -28,7 +28,7 @@ const sumF = (fs: Forecast[]): Forecast =>
 const csvCell = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 export default function PlannerView() {
-  const { districts, states, sites, scenarios, districtById, stateByName } = useData();
+  const { districts, states, sites, scenarios, national, districtById, stateByName } = useData();
   const citiesFile = useCities();
   const cities = citiesFile.status === 'ready' ? citiesFile.data : [];
   const route = useRoute();
@@ -43,9 +43,9 @@ export default function PlannerView() {
   };
   const [area, setArea] = useState(() => routeArea().area);
   const [dist, setDist] = useState(() => routeArea().dist);
-  // Resync when the hash changes under a mounted planner (rail link, pasted URL).
+  // Resync when the hash changes under a mounted planner (nav tab, pasted URL).
   useEffect(() => { const r = routeArea(); setArea(r.area); setDist(r.dist); }, [route.s, route.params.get('c'), route.d]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [year, setYear] = useState<Year>('2030');
+  const [year, setYear] = useState<Year>(PLAN_YEAR);
   const [scen, setScen] = useState<ScenarioKey>('base');
   const [share, setShare] = useState(def.publicShare);
   const [util, setUtil] = useState(def.utilisation);
@@ -178,7 +178,7 @@ export default function PlannerView() {
             )}
             {!city && <Select label="District (optional)" value={dist}
               options={[{ value: ALL, label: 'All districts' }, ...inState.map((d) => ({ value: d.id, label: d.name }))]} onChange={pickDist} />}
-            <Select label="Year" value={year} options={YEARS.map((y) => ({ value: y, label: y }))} onChange={setYear} />
+            <Select label="Year" value={year} options={(forecastYears(national) as Year[]).map((y) => ({ value: y, label: y }))} onChange={setYear} />
           </div>
           <Tabs label="Scenario" value={scen} items={SCEN} onChange={setScen} />
           <details className="plan-adjust">

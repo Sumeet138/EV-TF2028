@@ -50,6 +50,8 @@ National coverage fields (ticket 9, all additive): `State.coverageLow` (coverage
 
 `server/src/index.ts` serves read-only JSON under `/api`: `health`, `national`, `states`, `states/:name`, `districts` (`?state=`, `?band=`), `districts/:id`, `chargers` (`?state=`, `?districtId=`), `corridors`, `sites` (`?districtId=`), `meta`.
 
+Every route reads through the `Store` interface in `server/src/store.ts`. `jsonStore` implements it over the JSON files; a SQL database is a second implementation (one query per method) and a one-line change in `index.ts`. `/api/datasets/:name` serves any whole dataset by the names in `client/src/lib/source.ts` (station names removed from `chargers`), so the client can read from the API instead of the static files: build it with `VITE_DATA_SOURCE=api`. If the API is on another origin, also set `VITE_API_BASE` for the client and `CORS_ORIGIN` for the server. In development Vite proxies `/api` to port 5000, or to `API_PROXY` when set.
+
 `/api/chargers` and the Data page CSV serve the same `ChargerRecord` rows (built in `client/src/lib/chargerRecords.ts` and mirrored in the server). They never carry station names, phone numbers or contacts.
 
 `scripts/check_official_updates.py` (stdlib) prints PIB releases about charging newer than the official dates in `national.json`. It reads only; it never changes data.

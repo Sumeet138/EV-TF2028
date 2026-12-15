@@ -27,7 +27,7 @@ assert.equal(vahanHeadline(pending), 'Pending: the RTO export from the Parivahan
 assert.equal(vahanNationalHeadline({
   rtos: 1412, rtosMatched: 668, evShareMatched: 0.761, actual: 11322158, modelled: 10835574, errorPct: -4.3,
   districtsCompared: 410, wapePct: 31.2, medianAbsErrorPct: 24.5, byState: [],
-}), 'All India: 1,412 RTOs, 1.13 crore EVs registered 2014-2026 against 1.08 crore modelled (−4.3%). '
+}, '2014-2026'), 'All India: 1,412 RTOs, 1.13 crore EVs registered 2014-2026 against 1.08 crore modelled (−4.3%). '
   + '76% of RTO EVs could be placed in a district; across those 410 districts the modelled count is off by 31.2% (weighted).');
 assert.equal(vahanHeadline({
   ...pending, status: 'ok', file: 'maharashtra_rto.csv', rtos: 58, rtosMatched: 36, evShareMatched: 0.8,

@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { Box, ChevronDown, ExternalLink, Layers, TriangleAlert, X } from 'lucide-react';
 import { useData, useChargers, useCities, useContextPoints, usePowerPlants, useSubstations } from '../lib/data';
 import { setParams, useRoute, hrefFor } from '../lib/route';
-import { formatCompactIN, formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { formatCompactIN, formatDay, formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
 import { bivariateBreaks, bivariateCells, bivariateClass, bivariateMeaning, bivariateName, chargersPer1000, describeDistrict, type BivBreaks, type BivClass } from '../lib/bivariate';
 import { cameraPadding, CHARGER_GROUPS, chargerGroup, mapHeadline, outlineOf } from '../lib/mapFocus';
 import { easeOut, MOTION, reducedMotion, useCountUp } from '../lib/motion';
@@ -14,6 +14,8 @@ import { effectiveChargers } from '../lib/planning';
 import { Select, Milestone, ModelledTag } from '../ui';
 import type { District, GapBand, Site } from '../types';
 import './MapView.css';
+import { PLAN_YEAR } from '../lib/horizon';
+import { sourceVintage } from '../lib/sources';
 
 type Mode = 'biv' | 'gap' | 'evpc';
 type Basemap = 'light' | 'satellite' | 'none';
@@ -30,7 +32,6 @@ const MASK_OPACITY = 0.78; // context districts fade toward the page ground when
 const EXTRUDE_M = 420; // metres per sqrt(EV) at national zoom; heights taper as you zoom in (see the 3D effect)
 const INDIA: [number, number, number, number] = [68, 6, 98, 36.5];
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const GROUP_COLORS = ['--cat-1', '--cat-2', '--cat-3'];
 const TYPE_LABEL: Record<Site['chargerType'], string> = { ac: 'AC', dc30: 'DC 30 kW', dc60: 'DC 60 kW', dc120: 'DC 120 kW' };
 const BIV = [0, 1, 2].flatMap((e) => [0, 1, 2].map((c) => `${e}-${c}`));
 const px = (n: string) => parseFloat(css(n)) || 0;
@@ -365,7 +366,7 @@ export default function MapView() {
   return (
     <div className="mapview" data-sheet={selected ? '' : undefined} data-controls={controlsOpen ? 'open' : 'closed'} data-3d={threeD ? '' : undefined}>
       <div ref={el} className="map-canvas" aria-label="Map of India by district: EVs against chargers" />
-      {!painted && <p className="map-loading" role="status">Drawing 735 districts</p>}
+      {!painted && <p className="map-loading" role="status">Drawing {formatIN(districts.length)} districts</p>}
       {map && <DistrictLabels map={map} districts={districts} state={stateF} />}
       {map && <Overlays map={map} on={on} onPoint={setPoint} />}
 
@@ -413,7 +414,7 @@ export default function MapView() {
                 {([
                   ['chargers', 'Chargers'], ['substations', 'Substations'], ['power', 'Power plants'], ['corridors', 'Highway corridors'],
                   ['sites', 'Candidate sites'], ['context', 'Tourism, industry, airports'],
-                  ['cities', `Urban centres (${national.nationalCoverage?.citiesCovered ?? 77})`],
+                  ['cities', national.nationalCoverage ? `Urban centres (${national.nationalCoverage.citiesCovered})` : 'Urban centres'],
                 ] as [Overlay, string][]).map(([k, l]) => (
                   <label key={k}><input type="checkbox" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />{l}
                     {on[k] && k in LAZY_LAYER && <LayerLoading key={k} layer={k as keyof typeof LAZY_LAYER} />}</label>
@@ -474,7 +475,7 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
   const epc = fresh(useCountUp(d.evsPerCharger, d.id, delay));
   const evs = fresh(useCountUp(d.evs, d.id, delay + MOTION.stagger));
   const found = fresh(useCountUp(d.chargers, d.id, delay + 2 * MOTION.stagger));
-  const add = fresh(useCountUp(d.forecast['2030'].chargersToAdd, d.id, delay + 3 * MOTION.stagger));
+  const add = fresh(useCountUp(d.forecast[PLAN_YEAR].chargersToAdd, d.id, delay + 3 * MOTION.stagger));
   const ctx = d.context;
   return (
     <aside className="map-sheet" aria-label={`${d.name} detail`}>
@@ -497,7 +498,7 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
         <dl className="map-keys">
           <div><dt>EVs <ModelledTag /></dt><dd>{formatIN(evs)}</dd></div>
           <div><dt>Chargers found</dt><dd>{formatIN(found)}</dd></div>
-          <div className="map-key-lead"><dt>To add by 2030 <ModelledTag /></dt><dd>{formatIN(add)}</dd></div>
+          <div className="map-key-lead"><dt>To add by {PLAN_YEAR} <ModelledTag /></dt><dd>{formatIN(add)}</dd></div>
         </dl>
         {st?.coverageLow && (
           <p className="map-lowcov map-lowcov-block"><TriangleAlert aria-hidden="true" size={14} />
@@ -536,7 +537,8 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
 }
 
 function MapLegend({ mode, breaks, on, threeD, tilesFailed }: { mode: Mode; breaks: BivBreaks; on: Record<Overlay, boolean>; threeD: boolean; tilesFailed: boolean }) {
-  const { national } = useData();
+  const { national, meta } = useData();
+  const boundaries = sourceVintage(meta, 'geoBoundaries');
   const [open, setOpen] = useState(false);
   const r = (v: number) => formatIN(v, 1);
   return (
@@ -591,8 +593,8 @@ function MapLegend({ mode, breaks, on, threeD, tilesFailed }: { mode: Mode; brea
             </>
           )}
           <p className="map-coverage">
-            Inventory covers {formatPct(national.coverageShare)} of {formatIN(national.chargersOfficial)} official stations (as of {national.chargersOfficialAsOf}). A gap is not proof there are no chargers.
-            District boundaries follow the official district dataset (geoBoundaries, LGD-based, 2021), whatever the background map shows.
+            Inventory covers {formatPct(national.coverageShare)} of {formatIN(national.chargersOfficial)} official stations (as of {formatDay(national.chargersOfficialAsOf)}). A gap is not proof there are no chargers.
+            District boundaries follow the official district dataset (geoBoundaries, LGD-based{boundaries ? `, ${boundaries}` : ''}), whatever the background map shows.
           </p>
         </div>
       )}

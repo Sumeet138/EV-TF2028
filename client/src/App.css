@@ -1,53 +1,72 @@
-.shell { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); height: 100dvh; overflow: clip; }
-/* position: relative makes main the containing block for absolutely placed children (the .sr-only chart tables).
-   Without it they escaped the scroll box, made the window itself scroll, and showed blank chalk under a cut-off rail. */
-main { position: relative; min-width: 0; min-height: 0; overflow: auto; }
+/* Site nav: one bar on every route (SiteNav.tsx). */
+.site-nav {
+  position: sticky; top: 0; z-index: 30; height: var(--nav-h); background: var(--chalk);
+  border-bottom: 1px solid transparent; transition: border-color var(--dur-2) var(--ease-out);
+}
+.site-nav[data-ruled] { border-bottom-color: var(--line); }
+.site-nav-in { display: flex; align-items: center; gap: var(--sp-5); height: 100%; width: 100%; max-width: var(--page-w); margin: 0 auto; padding: 0 var(--sp-6); }
+/* Over the working screens the bar runs the full width and carries the demo tabs. */
+.site-nav[data-wide] .site-nav-in { max-width: none; padding: 0 var(--sp-5); }
+.site-brand {
+  display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--ink); text-decoration: none; white-space: nowrap;
+  font: 650 18px/1 var(--font-display); letter-spacing: -0.03em;
+}
+.site-brand svg { width: 20px; height: 20px; color: var(--ink); fill: var(--marigold); flex: none; }
+.site-links { display: flex; gap: var(--sp-1); margin-left: auto; }
+.site-links a {
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-control); color: var(--ink-soft); text-decoration: none;
+  font-size: 15px; font-weight: 500; transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+.site-links a:hover { color: var(--ink); background: var(--white); }
+.site-links a[aria-current='page'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--marigold); border-radius: 0; }
+.site-cta { min-height: 40px; font-weight: 550; text-decoration: none; }
+.site-cta svg { transition: transform var(--dur-2) var(--ease-out); }
+.site-cta:hover svg { transform: translateX(3px); }
+.site-cta-short { display: none; }
+@media (max-width: 640px) {
+  .site-nav-in { gap: var(--sp-2); padding: 0 var(--sp-4); }
+  .site-brand { font-size: var(--fs-16); }
+  .site-links { gap: 0; }
+  .site-links a { padding: var(--sp-2); }
+  .site-cta { display: none; }
+}
 
-.rail {
-  background: var(--white); color: var(--ink); border-right: 1px solid var(--line);
-  display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); padding: var(--sp-4) var(--sp-2);
+/* Demo views: tabs in the bar, right of the brand. */
+.site-tabs { display: flex; gap: var(--sp-1); margin-left: var(--sp-4); }
+.site-tabs a {
+  display: inline-flex; align-items: center; gap: var(--sp-2); height: 36px; padding: 0 var(--sp-3); border-radius: var(--radius-control);
+  color: var(--ink-soft); text-decoration: none; font-size: 15px; font-weight: 500; white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
-/* Compact rail: icon over a short label, so the map keeps the width (DESIGN.md: navigation stays standard). */
-.brand {
-  display: grid; justify-items: center; gap: var(--sp-1); color: var(--ink); text-decoration: none; text-align: center;
-  font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: var(--fs-12); line-height: 1.1;
-  padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line);
+.site-tabs a svg { width: 16px; height: 16px; flex: none; }
+.site-tabs a:hover { color: var(--ink); background: var(--white); }
+.site-tabs a[aria-current='page'] { color: var(--ink); font-weight: 600; background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.site-slot { margin-left: auto; display: flex; align-items: center; }
+.site-slot:empty { display: none; }
+.site-slot + .site-links { margin-left: var(--sp-2); }
+.coverage { margin: 0; font-size: var(--fs-13); color: var(--ink-soft); white-space: nowrap; cursor: help; }
+.coverage strong { color: var(--ink); font-weight: 650; }
+
+/* Working screens fill the window under the nav. */
+.shell { height: calc(100dvh - var(--nav-h)); overflow: clip; }
+/* position: relative makes main the containing block for absolutely placed children (the .sr-only chart tables). */
+.shell > main { position: relative; height: 100%; min-width: 0; min-height: 0; overflow: auto; }
+
+@media (max-width: 1080px) { .coverage { display: none; } }
+/* Phones: the demo tabs become a bar along the bottom edge. */
+@media (max-width: 719px) {
+  .site-tabs {
+    position: fixed; z-index: 30; inset: auto 0 0 0; margin: 0; gap: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    background: var(--white); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .site-tabs a { flex-direction: column; justify-content: center; gap: 2px; height: 56px; padding: 0; border-radius: 0; font-size: var(--fs-12); }
+  .site-tabs a svg { width: 20px; height: 20px; }
+  .site-tabs a[aria-current='page'] { background: var(--white); box-shadow: inset 0 2px 0 var(--marigold); }
+  .site-slot + .site-links, .site-links { margin-left: auto; }
+  .shell > main { padding-bottom: 56px; }
 }
-.brand svg { width: 28px; height: 28px; flex: none; color: var(--peacock-900); fill: var(--marigold); }
-.rail nav { display: grid; gap: var(--sp-1); }
-.rail nav a {
-  display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 56px; padding: var(--sp-1);
-  border-radius: var(--radius-panel); color: var(--on-peacock); text-decoration: none; font-weight: 500; font-size: var(--fs-12);
-  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
-}
-.rail nav a:active { transform: translateY(1px); }
-.rail nav a svg { width: 20px; height: 20px; flex: none; }
-.rail nav a:hover { background: var(--chalk); color: var(--ink); }
-.rail nav a[aria-current='page']:hover { background: color-mix(in srgb, var(--marigold) 88%, var(--ink)); }
-.rail nav a[aria-current='page'] { background: var(--marigold); color: var(--ink); font-weight: 600; }
-.coverage {
-  margin-top: auto; display: grid; justify-items: center; text-align: center; gap: 2px; padding: var(--sp-2) 0 0;
-  font-size: var(--fs-12); line-height: 1.25; color: var(--on-peacock-soft); border-top: 1px solid var(--line); cursor: help;
-}
-.coverage strong { color: var(--ink); font: 800 var(--fs-20)/1 var(--font-display); }
 
 .boot { display: grid; align-content: center; justify-items: start; gap: var(--sp-3); min-height: 50vh; max-width: 480px; margin: 0 auto; padding: var(--sp-6) var(--sp-4); color: var(--ink-soft); }
 .boot h1 { color: var(--ink); }
 .boot .skeleton { width: 240px; }
 .boot-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--marigold); display: inline-block; margin-right: var(--sp-2); }
-
-@media (max-width: 719px) {
-  .shell { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-  .rail { flex-direction: row; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-right: 0; border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-16); font-stretch: 100%; padding: 0; border: 0; }
-  .brand svg { width: 22px; height: 22px; }
-  .coverage { margin: 0 0 0 auto; padding: 0; border: 0; display: block; text-align: right; max-width: 150px; }
-  .coverage strong { font-size: var(--fs-16); }
-  .coverage-more { display: none; }
-  .rail nav {
-    position: fixed; z-index: 20; inset: auto 0 0 0; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0;
-    background: var(--white); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line);
-  }
-  .rail nav a { min-height: 56px; padding: 0; border-radius: 0; }
-  main { padding-bottom: 56px; }
-}

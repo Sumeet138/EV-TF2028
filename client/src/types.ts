@@ -229,6 +229,8 @@ export interface Meta {
   assumptions: Assumption[];
   norms: { urbanSpacingKm: number; highwaySpacingKm: number; source: string };
   validation: { check: string; result: string; pass: boolean }[];
+  /** Policy moments marked on the time charts: an ISO date, a short label and a long one. */
+  events?: { date: string; short: string; long: string }[];
   /** How raw charger listings became the published stations. Shown on the Data page. */
   integration?: Integration;
 }

@@ -65,3 +65,10 @@ export function formatDay(iso: string): string {
 export function isUnscored(d: { gapScore: number; confidence: string }): boolean {
   return d.gapScore === 0 && d.confidence === 'low';
 }
+
+/** A snapshot stamp as written by the pipeline: a full date reads as a day, "2024-12" as "Dec 2024". */
+export function formatSnapshot(s: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return formatDay(s);
+  const m = s.match(/^(\d{4})-(\d{2})$/);
+  return m ? formatDay(`${s}-01`).replace(/^\d+ /, '') : s;
+}

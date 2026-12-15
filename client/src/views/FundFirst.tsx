@@ -3,6 +3,7 @@ import { useData } from '../lib/data';
 import { formatIN, formatPct, gapBandLabel } from '../lib/format';
 import { fundFirst, type FundRow } from '../lib/planning';
 import { ModelledTag, Panel, Table, type Column } from '../ui';
+import { PLAN_YEAR } from '../lib/horizon';
 
 /** Cumulative share of the national 2030 shortfall against rank, plain SVG. */
 function CumulativeLine({ rows, name, onOpen }: { rows: FundRow[]; name: (id: string) => string; onOpen: (id: string) => void }) {
@@ -15,9 +16,9 @@ function CumulativeLine({ rows, name, onOpen }: { rows: FundRow[]; name: (id: st
   const last = rows.at(-1);
   return (
     <figure className="ff-fig">
-      <figcaption>Share of India's 2030 shortfall covered by the top {n}</figcaption>
+      <figcaption>Share of India's {PLAN_YEAR} shortfall covered by the top {n}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={last ? `The top ${n} districts hold ${formatPct(last.cumShare)} of the chargers India needs to add by 2030.` : 'No districts'}>
+        aria-label={last ? `The top ${n} districts hold ${formatPct(last.cumShare)} of the chargers India needs to add by ${PLAN_YEAR}.` : 'No districts'}>
         {[0, 0.5, 1].map((f) => (
           <g key={f}>
             <line x1={L} x2={W - R} y1={sy(f * yMax)} y2={sy(f * yMax)} stroke="var(--line)" strokeWidth="1" />
@@ -56,15 +57,15 @@ export function FundFirst({ onOpen }: { onOpen: (districtId: string) => void }) 
       return <button className="ff-open" onClick={() => onOpen(r.id)}>{d ? `${d.name}, ${d.state}` : r.id}</button>;
     } },
     { key: 'b', header: 'Gap band', render: (r) => <span className="ff-band" data-b={r.band}><i />{gapBandLabel(r.band)}</span> },
-    { key: 'a', header: 'Add by 2030', align: 'right', render: (r) => formatIN(r.toAdd) },
+    { key: 'a', header: `Add by ${PLAN_YEAR}`, align: 'right', render: (r) => formatIN(r.toAdd) },
     { key: 'c', header: 'Running share', align: 'right', render: (r) => formatPct(r.cumShare) },
   ];
 
   return (
     <Panel title="Fund these first" className="ff" actions={<ModelledTag note="Base scenario and default assumptions. Chargers to add come from the district forecast. See Method." />}>
       <p className="plan-sub">
-        Districts ranked by chargers to add by 2030 multiplied by gap band, so large needs in badly served districts come first.
-        {last && <> These {rows.length} hold <strong>{formatPct(last.cumShare)}</strong> of the {formatIN(total)} chargers India needs to add by 2030.</>}
+        Districts ranked by chargers to add by {PLAN_YEAR} multiplied by gap band, so large needs in badly served districts come first.
+        {last && <> These {rows.length} hold <strong>{formatPct(last.cumShare)}</strong> of the {formatIN(total)} chargers India needs to add by {PLAN_YEAR}.</>}
         {' '}Base scenario, default assumptions. Select a district to plan it.
       </p>
       <div className="ff-grid">

@@ -6,6 +6,7 @@ import { formatIN, formatKm } from '../lib/format';
 import { Panel, Table, type Column } from '../ui';
 import type { Corridor } from '../types';
 import './CorridorsView.css';
+import { sourceVintage } from '../lib/sources';
 
 const R = 6371;
 const hav = (a: [number, number], b: [number, number]) => {
@@ -79,6 +80,7 @@ function Strip({ c, norm }: { c: Corridor; norm: number }) {
 
 export default function CorridorsView() {
   const { corridors, meta } = useData();
+  const roads = sourceVintage(meta, 'National Highways');
   const [sel, setSel] = useState<string>(corridors[0]?.id ?? '');
   const c = corridors.find((x) => x.id === sel) ?? corridors[0];
   const norm = meta.norms.highwaySpacingKm;
@@ -97,7 +99,7 @@ export default function CorridorsView() {
         <h1>Corridors</h1>
         <p>Highway stretches checked against the {norm} km spacing norm. <a href={hrefFor('map')}>See them on the map <ArrowRight aria-hidden="true" size={14} /></a></p>
       </header>
-      <p className="corr-note">Corridor paths come from the MoRTH GatiShakti highway layer (June 2022). Holes in that layer are bridged, so lengths run slightly short. Chargers counted are the ones in our partial inventory.</p>
+      <p className="corr-note">Corridor paths come from the MoRTH GatiShakti highway layer{roads ? ` (${roads})` : ''}. Holes in that layer are bridged, so lengths run slightly short. Chargers counted are the ones in our partial inventory.</p>
 
       <div className="corr-grid">
         <Panel title="All corridors" className="corr-table">

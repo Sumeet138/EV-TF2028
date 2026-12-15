@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:5000',
+      // The API server; set API_PROXY when it runs on another port (macOS AirPlay often holds 5000).
+      '/api': process.env.API_PROXY ?? 'http://localhost:5000',
     },
   },
 });

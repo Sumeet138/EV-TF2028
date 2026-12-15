@@ -15,11 +15,11 @@ h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 /* wide for page titles, condensed for dense labels */
-h1 { font-size: var(--fs-28); font-stretch: 112%; font-weight: 800; }
+h1 { font-size: var(--fs-28); font-stretch: 112%; font-weight: 700; }
 h2 { font-size: var(--fs-20); font-stretch: 100%; }
 h3 { font-size: var(--fs-16); font-stretch: 88%; }
 h4 { font-size: var(--fs-13); font-stretch: 75%; font-weight: 600; }

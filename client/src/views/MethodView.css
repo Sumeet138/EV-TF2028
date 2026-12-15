@@ -1,31 +1,45 @@
-.method { padding: var(--sp-6) var(--sp-5); max-width: 880px; margin: 0 auto; display: grid; gap: var(--sp-6); line-height: 1.6; }
-.method h1 { font-size: var(--fs-40); font-stretch: 112%; line-height: 1.1; }
-.method h2 { font-size: var(--fs-20); margin-bottom: var(--sp-3); }
-.method header p { color: var(--ink-soft); margin-top: var(--sp-2); }
-.method section > p { margin-bottom: var(--sp-3); max-width: 68ch; }
-.method a { color: var(--ink); }
-.steps, .limits, .checks { display: grid; gap: var(--sp-3); max-width: 68ch; }
-.steps { padding-left: var(--sp-5); }
-.limits { padding-left: var(--sp-5); list-style: disc; }
+/* Method page pieces. Layout, header and sections come from Doc.css. Long tables stay folded. */
+.checks { display: grid; gap: var(--sp-3); max-width: 68ch; }
+/* Steps: a numbered, ruled list */
+.steps { list-style: none; padding: 0; counter-reset: step; border-top: 2px solid var(--ink); }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 32px 176px minmax(0, 1fr); gap: var(--sp-4); align-items: baseline; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
+.steps li::before { content: counter(step); font: 650 var(--fs-20)/1 var(--font-display); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.steps strong { font-weight: 600; }
+.steps span { color: var(--ink-soft); }
+/* Folds */
+.fold { border-bottom: 1px solid var(--line); }
+.fold:first-of-type { border-top: 1px solid var(--line); }
+.fold summary { display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; padding: var(--sp-2) 0; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold-title { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
+.fold-note { margin-left: auto; font-size: var(--fs-14); color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+.fold summary svg { flex: none; color: var(--ink-soft); transition: transform var(--dur-2) var(--ease-out); }
+.fold-title + svg { margin-left: auto; }
+.fold[open] summary svg { transform: rotate(180deg); }
+.fold summary:hover .fold-title { text-decoration: underline; text-underline-offset: 3px; }
+.fold-body { padding: var(--sp-2) 0 var(--sp-5); }
+.fold-body > p { margin-bottom: var(--sp-3); max-width: 68ch; }
 .checks { list-style: none; padding: 0; }
 .checks li { display: flex; gap: var(--sp-2); align-items: flex-start; }
 .checks svg { flex: none; margin-top: 5px; }
 .checks .ok { color: var(--ink); }
 .checks .bad { color: var(--rani); }
-.method .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--white); }
-.method .table td, .method .table th { vertical-align: top; }
 .kind { display: inline-block; padding: 0 var(--sp-2); border-radius: var(--radius-chip); font-size: var(--fs-12); font-weight: 600; border: 1px solid var(--line); white-space: nowrap; }
 .kind-modelled { color: var(--ink); border-color: var(--ink); }
 .kind-assumed { color: var(--rani); border-color: var(--rani); }
 .kind-norm { color: var(--ink-soft); border-color: var(--ink-soft); }
-@media (max-width: 719px) { .method { padding: var(--sp-5) var(--sp-4); } .method h1 { font-size: var(--fs-28); } }
+@media (max-width: 719px) {
+  .steps li { grid-template-columns: 24px minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); }
+  .steps span { grid-column: 2; }
+  .fold summary { flex-wrap: wrap; gap: 0 var(--sp-3); }
+  .fold-note { margin-left: 0; order: 3; flex-basis: 100%; text-align: left; }
+  .fold-title + svg, .fold summary svg { margin-left: auto; }
+}
 
-.method > * { min-width: 0; }
 
 /* Validation record */
-.method h3 { font-size: var(--fs-16); margin: var(--sp-5) 0 var(--sp-2); display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
 .method h3 + p, .method .table-wrap + p { margin-bottom: var(--sp-3); max-width: 68ch; }
-.method .table-wrap { margin-bottom: var(--sp-3); overflow-x: auto; }
+.method .table-wrap { margin-bottom: var(--sp-3); }
 .method .table caption { caption-side: top; text-align: left; padding: var(--sp-2) var(--sp-3); font-weight: 600; font-size: var(--fs-14); }
 .method .dir { color: var(--ink-soft); font-size: var(--fs-12); }
 .method .pending { border-left: 3px solid var(--rani); padding-left: var(--sp-3); color: var(--ink-soft); max-width: 68ch; }

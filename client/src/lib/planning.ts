@@ -1,9 +1,10 @@
 // Planner logic: fund-first ranking, effective chargers, city scope. Pure functions; planning.check.ts covers them.
 import type { City, District, Forecast, Uptime } from '../types';
 import { isUnscored } from './format';
+import { PLAN_YEAR } from './horizon';
 
 type FundInput = Pick<District, 'id' | 'gapBand' | 'gapScore' | 'confidence'> & {
-  forecast: { '2030': Pick<District['forecast']['2030'], 'chargersToAdd'> };
+  forecast: Record<typeof PLAN_YEAR, Pick<District['forecast'][typeof PLAN_YEAR], 'chargersToAdd'>>;
 };
 export interface FundRow {
   id: string;
@@ -18,10 +19,10 @@ export interface FundRow {
  * `total` is the national 2030 shortfall (every district, scored or not).
  */
 export function fundFirst(districts: FundInput[], n = 15): { rows: FundRow[]; total: number } {
-  const total = districts.reduce((a, d) => a + d.forecast['2030'].chargersToAdd, 0);
+  const total = districts.reduce((a, d) => a + d.forecast[PLAN_YEAR].chargersToAdd, 0);
   const ranked = districts
-    .filter((d) => !isUnscored(d) && d.forecast['2030'].chargersToAdd > 0)
-    .map((d) => ({ id: d.id, toAdd: d.forecast['2030'].chargersToAdd, band: d.gapBand, score: d.forecast['2030'].chargersToAdd * d.gapBand }))
+    .filter((d) => !isUnscored(d) && d.forecast[PLAN_YEAR].chargersToAdd > 0)
+    .map((d) => ({ id: d.id, toAdd: d.forecast[PLAN_YEAR].chargersToAdd, band: d.gapBand, score: d.forecast[PLAN_YEAR].chargersToAdd * d.gapBand }))
     .sort((a, b) => b.score - a.score || b.toAdd - a.toAdd || a.id.localeCompare(b.id))
     .slice(0, n);
   let run = 0;

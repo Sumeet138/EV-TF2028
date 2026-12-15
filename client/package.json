@@ -9,12 +9,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/anek-latin": "^5.3.0",
-    "@fontsource/hind": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@remotion/player": "^4.0.550",
     "lucide-react": "^1.65.0",
     "maplibre-gl": "^5.6.2",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

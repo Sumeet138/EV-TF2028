@@ -1,7 +1,14 @@
 import { useSyncExternalStore } from 'react';
 
-export type View = 'map' | 'scorecard' | 'planner' | 'corridors' | 'data' | 'method';
-export const VIEWS: View[] = ['map', 'scorecard', 'planner', 'corridors', 'data', 'method'];
+export type View = 'home' | 'map' | 'scorecard' | 'planner' | 'corridors' | 'data' | 'method';
+export const VIEWS: View[] = ['home', 'map', 'scorecard', 'planner', 'corridors', 'data', 'method'];
+/** The working screens: they share the navbar tabs and the district and state selection. */
+export const WORKSPACE: View[] = ['map', 'scorecard', 'planner', 'corridors'];
+export const isWorkspace = (v: View) => WORKSPACE.includes(v);
+/** Tab title for each view. */
+export const TITLES: Record<View, string> = {
+  home: 'EV Infra Map India', map: 'Map', scorecard: 'Scorecard', planner: 'Planner', corridors: 'Corridors', data: 'Data', method: 'Method',
+};
 
 export interface Route {
   view: View;
@@ -21,8 +28,14 @@ const snapshot = () => window.location.hash;
 function parse(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
   const params = new URLSearchParams(query);
-  const view = (VIEWS as string[]).includes(path) ? (path as View) : 'map';
+  const view = (VIEWS as string[]).includes(path) ? (path as View) : 'home'; // a bare or unknown address is the landing page
   return { view, d: params.get('d'), s: params.get('s'), params };
+}
+
+/** True when the address names no view we have, so the caller can rewrite it to the landing page. */
+export function isUnknown(hash: string): boolean {
+  const path = hash.replace(/^#\/?/, '').split('?')[0];
+  return path !== '' && !(VIEWS as string[]).includes(path);
 }
 
 /** Build an href for a view. Pass params: { d: 'maharashtra-pune' } to carry a selection. */
@@ -30,7 +43,7 @@ export function hrefFor(view: View, params: Record<string, string | null | undef
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
   const qs = q.toString();
-  return `#/${view}${qs ? `?${qs}` : ''}`;
+  return `#/${view === 'home' ? '' : view}${qs ? `?${qs}` : ''}`;
 }
 
 export function navigate(view: View, params: Record<string, string | null | undefined> = {}) {

@@ -1,33 +1,32 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import { chargerRecords, toCsv } from '../lib/chargerRecords';
-import { useChargers, useData } from '../lib/data';
-import { formatDay, formatIN, formatPct } from '../lib/format';
+import { useChargers, useData, type DataShape } from '../lib/data';
+import { formatDay, formatIN, formatPct, formatSnapshot } from '../lib/format';
+import { PLAN_YEAR } from '../lib/horizon';
 import { hrefFor } from '../lib/route';
 import { Button } from '../ui';
+import { Doc, DocSection, type TocPart } from './Doc';
 import './DataView.css';
 
-const SOURCE_LABEL: Record<string, string> = {
-  'Tata Power': 'Tata Power EZ Charge map',
-  Statiq: 'Statiq map',
-  BEE: 'BEE EV Yatra snapshot',
-  OCM: 'Open Charge Map',
-  Operators: 'Ola, ChargeMOD and Relux locators',
-  OSM: 'OpenStreetMap',
-};
-
-const API: { path: string; what: string }[] = [
-  { path: '/api/health', what: 'Status, district count and data date' },
-  { path: '/api/chargers', what: 'Every merged station, same fields as the download. Filter with ?state= or ?districtId=' },
-  { path: '/api/national', what: 'National EVs, chargers, official totals and 2030 need' },
-  { path: '/api/states', what: 'All states' },
-  { path: '/api/states/Maharashtra', what: 'One state with its district ids' },
-  { path: '/api/districts', what: 'All districts. Filter with ?state= or ?band=' },
-  { path: '/api/districts/maharashtra-pune', what: 'One district with its recommended sites' },
-  { path: '/api/corridors', what: 'National highway corridors with gaps and stations to add' },
-  { path: '/api/sites', what: 'Recommended sites; filter with ?districtId=' },
-  { path: '/api/meta', what: 'Sources, assumptions, norms and validation checks' },
-];
+/** The read-only API, with example addresses built from the data in hand: the state and district with the most EVs. */
+function apiRoutes({ states, districts }: DataShape): { path: string; what: string }[] {
+  const top = <T extends { evs: number }>(rows: T[]) => rows.reduce<T | undefined>((a, r) => (a && a.evs >= r.evs ? a : r), undefined);
+  const [state, district] = [top(states), top(districts)];
+  return [
+    { path: '/api/health', what: 'Status, district count and data date' },
+    { path: '/api/chargers', what: 'Every merged station, same fields as the download. Filter with ?state= or ?districtId=' },
+    { path: '/api/national', what: `National EVs, chargers, official totals and ${PLAN_YEAR} need` },
+    { path: '/api/states', what: 'All states' },
+    ...(state ? [{ path: `/api/states/${encodeURIComponent(state.name)}`, what: 'One state with its district ids' }] : []),
+    { path: '/api/districts', what: 'All districts. Filter with ?state= or ?band=' },
+    ...(district ? [{ path: `/api/districts/${district.id}`, what: 'One district with its recommended sites' }] : []),
+    { path: '/api/corridors', what: 'National highway corridors with gaps and stations to add' },
+    { path: '/api/sites', what: 'Recommended sites; filter with ?districtId=' },
+    { path: '/api/meta', what: 'Sources, assumptions, norms and validation checks' },
+    { path: '/api/datasets/meta', what: 'Any whole dataset by name, as the app itself loads it' },
+  ];
+}
 
 /** Copies the full URL of an API route; says "Copied" for a moment so the click visibly worked. */
 function CopyUrl({ path }: { path: string }) {
@@ -69,62 +68,72 @@ function DownloadButton() {
   );
 }
 
-/** How far the checks reach across India: the counts behind every "validated" claim. */
-function CoverageAside() {
+/** How far the checks reach across India: the counts behind every "validated" claim, as one ruled band. */
+function Coverage() {
   const { national, states } = useData();
   const c = national.nationalCoverage;
   if (!c) return null;
   const low = c.lowCoverageStateNames.map((n) => states.find((s) => s.name === n)).filter((s) => s != null);
   return (
-    <aside className="data-aside" aria-labelledby="d-cov">
-      <h2 id="d-cov">How far the checks reach</h2>
+    <DocSection id="reach" title="How far the checks reach">
       <dl className="data-cov">
-        <div><dt>States and UTs with RTO counts</dt><dd>{formatIN(c.statesWithRtoData)}</dd></div>
-        <div><dt>States validated</dt><dd>{formatIN(c.statesValidated)}</dd>
+        <div><dd>{formatIN(c.statesWithRtoData)}</dd><dt>States and UTs with RTO counts</dt></div>
+        <div><dd>{formatIN(c.statesValidated)}</dd><dt>States validated</dt>
           <p>{formatPct(c.validatedMinEvShare)} or more of their RTO EVs placed in a district</p></div>
-        <div><dt>Districts spot-checked</dt><dd>{formatIN(c.spotCheckedDistricts)}</dd>
-          <p>The highest- and lowest-gap district in {formatIN(c.spotCheckedStates)} states, against operator maps. <a href={hrefFor('method')}>See the method</a></p></div>
-        <div><dt>Urban centres</dt><dd>{formatIN(c.citiesCovered)}</dd>
-          <p>GHSL urban centres of {formatIN(c.cityMinPopulation / 1e5)} lakh people or more; some are dense rural belts</p></div>
+        <div><dd>{formatIN(c.spotCheckedDistricts)}</dd><dt>Districts spot-checked</dt>
+          <p>The highest- and lowest-gap district in {formatIN(c.spotCheckedStates)} states. <a href={hrefFor('method')}>See the method</a></p></div>
+        <div><dd>{formatIN(c.citiesCovered)}</dd><dt>Urban centres</dt>
+          <p>GHSL centres of {formatIN(c.cityMinPopulation / 1e5)} lakh people or more; some are dense rural belts</p></div>
       </dl>
-      <h3>Low coverage states</h3>
-      <p>We found under {formatPct(c.lowCoverageThreshold)} of the official station count in {formatIN(c.lowCoverageStates)} states, so their charger figures are the least reliable.</p>
-      <ul className="data-low">
-        {low.map((s) => (
-          <li key={s.name}><a href={hrefFor('map', { s: s.name })}>{s.name}</a><span className="data-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, s.coverageFactor) * 100}%` }} /></span><b>{formatPct(s.coverageFactor)}</b></li>
-        ))}
-      </ul>
-    </aside>
+      {low.length > 0 && (<>
+        <h3>Low coverage states</h3>
+        <p>We found under {formatPct(c.lowCoverageThreshold)} of the official station count in {formatIN(c.lowCoverageStates)} states, so their charger figures are the least reliable.</p>
+        <ul className="data-low">
+          {low.map((s) => (
+            <li key={s.name}><a href={hrefFor('map', { s: s.name })}>{s.name}</a><span className="data-bar" aria-hidden="true"><i style={{ width: `${Math.min(1, s.coverageFactor) * 100}%` }} /></span><b>{formatPct(s.coverageFactor)}</b></li>
+          ))}
+        </ul>
+      </>)}
+    </DocSection>
   );
 }
 
 export default function DataView() {
-  const { meta, national } = useData();
+  const data = useData();
+  const { meta, national } = data;
   const ig = meta.integration;
   const official = national.chargersOfficial;
+  const mhi = national.chargersMhi;
+  // The charger list names its sources in short; the source log carries the full name for the same address.
+  const label = (s: { name: string; url: string }) => meta.sources.find((m) => m.url === s.url)?.name ?? s.name;
+  const pending = ig != null && ig.pending.length > 0;
+
+  const toc: TocPart[] = [
+    ...(ig ? [{ part: 'The charger list', items: [
+      { id: 'sources', label: 'Charger sources' },
+      { id: 'merge', label: 'How duplicates were merged' },
+      ...(pending ? [{ id: 'pending', label: 'Collected, not yet included' }] : []),
+    ] }] : []),
+    { part: 'Take it away', items: [{ id: 'download', label: 'Download' }, { id: 'api', label: 'Read-only API' }] },
+    ...(national.nationalCoverage ? [{ part: 'Reach', items: [{ id: 'reach', label: 'How far the checks reach' }] }] : []),
+  ];
+
   return (
-    <article className="data">
-      <header className="data-head">
-        <h1>Data</h1>
-        <p>
-          The unified charger list: what it is built from, how duplicates were merged, and how to take it away.
-          {' '}{formatIN(national.chargersFound)} stations against {formatIN(official)} officially reported as of {formatDay(national.chargersOfficialAsOf)} ({formatPct(national.coverageShare)}).
-        </p>
-        {national.chargersMhi && (
-          <p className="data-foot">
-            The Ministry of Heavy Industries counted {formatIN(national.chargersMhi.chargers)} installed EV chargers on {formatDay(national.chargersMhi.asOf)}, including {formatIN(national.chargersMhi.swapping)} battery-swapping chargers
-            (<a href={national.chargersMhi.url} target="_blank" rel="noreferrer">{national.chargersMhi.source}</a>).
-            That counts charge points, not stations, so it is not compared with the station total.
-          </p>
-        )}
-      </header>
-
-      <CoverageAside />
-
-      <div className="data-main">
+    <Doc
+      title="Data"
+      lead="The unified charger list: what it is built from, how duplicates were merged, and how to take it away."
+      facts={[
+        { value: formatIN(national.chargersFound), label: 'stations in the list', note: `after merging ${ig ? formatIN(ig.listingsRaw) : ''} listings` },
+        { value: formatIN(official), label: 'officially reported', note: `as of ${formatDay(national.chargersOfficialAsOf)}` },
+        { value: formatPct(national.coverageShare), label: 'of the official count found', note: 'A gap may be missing data, not a missing charger' },
+        { value: formatIN(meta.sources.length), label: 'sources logged', note: `data built ${formatDay(meta.generatedAt.slice(0, 10))}` },
+      ]}
+      toc={toc}
+      next={{ view: 'method', label: 'Method: how the numbers are made' }}
+      className="data"
+    >
       {ig && (
-        <section aria-labelledby="d-src">
-          <h2 id="d-src">Charger sources</h2>
+        <DocSection id="sources" title="Charger sources">
           <p>
             Each source's share of the official total counts the merged stations it appears in, so shares overlap and do not add up.
             Stations it supplies are the ones whose position comes from that source after merging.
@@ -137,8 +146,8 @@ export default function DataView() {
             </tr></thead>
             <tbody>{ig.sources.map((s) => (
               <tr key={s.name}>
-                <td>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{SOURCE_LABEL[s.name] ?? s.name}</a> : SOURCE_LABEL[s.name] ?? s.name}</td>
-                <td>{s.snapshot}</td>
+                <td>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{label(s)}</a> : label(s)}</td>
+                <td className="nowrap">{formatSnapshot(s.snapshot)}</td>
                 <td className="num">{formatIN(s.listings)}</td>
                 <td className="num">{formatIN(s.stations)}</td>
                 <td className="num">{formatPct(s.stations / official)}</td>
@@ -153,55 +162,59 @@ export default function DataView() {
               <td className="num">{formatIN(ig.stations)}</td>
             </tr></tfoot>
           </table></div>
-        </section>
+          {mhi && (
+            <p className="data-foot">
+              The Ministry of Heavy Industries counted {formatIN(mhi.chargers)} installed EV chargers on {formatDay(mhi.asOf)}, including {formatIN(mhi.swapping)} battery-swapping chargers
+              (<a href={mhi.url} target="_blank" rel="noreferrer">{mhi.source}</a>).
+              That counts charge points, not stations, so it is not compared with the station total.
+            </p>
+          )}
+        </DocSection>
       )}
 
       {ig && (
-        <section aria-labelledby="d-dedupe">
-          <h2 id="d-dedupe">How duplicates were merged</h2>
+        <DocSection id="merge" title="How duplicates were merged">
           <ol className="funnel">
-            <li><strong>{formatIN(ig.listingsRaw)}</strong> listings from {ig.sources.length} sources</li>
-            <li><strong>{formatIN(ig.listingsInIndia)}</strong> inside India ({formatIN(ig.listingsRaw - ig.listingsInIndia)} dropped as off the map)</li>
-            <li><strong>{formatIN(ig.stations)}</strong> stations after merging ({formatIN(ig.listingsInIndia - ig.stations)} duplicates folded in)</li>
+            <li><strong>{formatIN(ig.listingsRaw)}</strong><span>listings from {ig.sources.length} sources</span></li>
+            <li><strong>{formatIN(ig.listingsInIndia)}</strong><span>inside India ({formatIN(ig.listingsRaw - ig.listingsInIndia)} dropped as off the map)</span></li>
+            <li><strong>{formatIN(ig.stations)}</strong><span>stations after merging ({formatIN(ig.listingsInIndia - ig.stations)} duplicates folded in)</span></li>
           </ol>
           <p>{ig.rule}</p>
-        </section>
+        </DocSection>
       )}
 
-      {ig && ig.pending.length > 0 && (
-        <section aria-labelledby="d-pending">
-          <h2 id="d-pending">Collected, not yet included</h2>
+      {ig && pending && (
+        <DocSection id="pending" title="Collected, not yet included">
           <ul className="limits">
             {ig.pending.map((p) => (
-              <li key={p.name}><strong>{p.name}</strong>, {formatIN(p.rows)} stations, collected {p.snapshot}. {p.reason}</li>
+              <li key={p.name}><strong>{p.name}</strong>, {formatIN(p.rows)} stations, collected {formatSnapshot(p.snapshot)}. {p.reason}</li>
             ))}
           </ul>
-        </section>
+        </DocSection>
       )}
 
-      <section aria-labelledby="d-dl">
-        <h2 id="d-dl">Download</h2>
+      <DocSection id="download" title="Download">
         <p>
           One row per merged station: id, latitude, longitude, source, operator, district and state.
           Station names, phone numbers and contact details are left out, because some listings carry them.
-          Operator is filled only where the source is the operator's own map (Tata Power, Statiq). No source publishes charger type, so it is not in the file.
+          Operator is filled only where the source is the operator's own map. No source publishes charger type, so it is not in the file.
         </p>
         <DownloadButton />
-      </section>
+      </DocSection>
 
-      <section aria-labelledby="d-api">
-        <h2 id="d-api">Read-only API</h2>
+      <DocSection id="api" title="Read-only API">
         <p>The same data as JSON, no key needed. Every route answers GET only.</p>
         <ul className="api">
-          {API.map((r) => (
+          {apiRoutes(data).map((r) => (
             <li key={r.path}>
               <span className="api-route"><a href={r.path} target="_blank" rel="noreferrer"><code>{r.path}</code></a><CopyUrl path={r.path} /></span>
               <span>{r.what}</span>
             </li>
           ))}
         </ul>
-      </section>
-      </div>
-    </article>
+      </DocSection>
+
+      <Coverage />
+    </Doc>
   );
 }

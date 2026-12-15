@@ -51,8 +51,8 @@
 @page { size: A4; margin: 12mm; }
 @media print {
   .shell { display: block; height: auto; }
-  .rail { display: none; }
-  main { overflow: visible; }
+  .site-nav { display: none; }
+  .shell > main { overflow: visible; }
   .plan { padding: 0; max-width: none; display: block; }
   .plan > :not(.brief) { display: none; }
   .brief { display: block; color: var(--ink); font-size: 10.5pt; line-height: 1.35; }

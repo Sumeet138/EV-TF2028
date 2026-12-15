@@ -1,9 +1,12 @@
-// One server: built client + a small read-only API over the same JSON the client loads (no database).
+// One server: built client + a small read-only API. Data comes through a Store (store.ts): JSON files today,
+// a SQL database later without touching the routes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { isDataset, jsonStore, type Store } from './store.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA = path.resolve(here, '../../client/public/data');
@@ -12,31 +15,8 @@ const PORT = Number(process.env.PORT) || 5000;
 // Basemap tiles: Esri Light Gray (default) and Esri World Imagery (satellite toggle), both keyless.
 const TILES = ['https://server.arcgisonline.com'];
 
-// Loaded once at startup; a missing file stops the server with the file name.
-const load = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')) as T;
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const districts = load<any[]>('districts.json');
-const states = load<any[]>('states.json');
-const national = load<any>('national.json');
-const corridors = load<any[]>('corridors.json');
-const sites = load<any[]>('sites.json');
-const meta = load<any>('meta.json');
-const districtById = new Map(districts.map((d) => [d.id, d]));
-
-// Privacy-safe charger rows: same fields and order as the Data page download (client/src/lib/chargerRecords.ts).
-// Station names are not served: some hold phone numbers or a person's name.
-const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
-const chargersFile = load<{ sources: string[]; rows: [number, number, number, string | null, number][] }>('chargers.json');
-const chargerRecords = chargersFile.rows.map(([lat, lon, si, , di], i) => {
-  const source = chargersFile.sources[si];
-  const d = districts[di];
-  return {
-    id: `ch${String(i + 1).padStart(5, '0')}`,
-    lat, lon, source,
-    operator: OPERATOR_SOURCES.has(source) ? source : '',
-    districtId: d.id, district: d.name, state: d.state,
-  };
-});
+// The one line that picks the store. A SQL-backed store implements the same interface (see store.ts).
+const store: Store = jsonStore(DATA);
 
 const app = express();
 app.disable('x-powered-by');
@@ -60,42 +40,38 @@ app.use(
 );
 
 const api = express.Router();
+// Same-origin by default. Set CORS_ORIGIN (comma-separated) when the client is hosted elsewhere.
+if (process.env.CORS_ORIGIN) api.use(cors({ origin: process.env.CORS_ORIGIN.split(','), methods: ['GET'] }));
 const notFound = (res: express.Response, what: string) => res.status(404).json({ error: `${what} not found` });
 
-api.get('/health', (_req, res) => res.json({ status: 'ok', districts: districts.length, generatedAt: meta.generatedAt }));
-api.get('/national', (_req, res) => res.json(national));
-api.get('/states', (_req, res) => res.json(states));
-api.get('/states/:name', (req, res) => {
-  const q = req.params.name.toLowerCase();
-  const s = states.find((x) => x.name.toLowerCase() === q);
+const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+
+api.get('/health', async (_req, res) => {
+  const [districts, meta] = await Promise.all([store.districts(), store.meta()]);
+  res.json({ status: 'ok', districts: districts.length, generatedAt: meta.generatedAt });
+});
+api.get('/national', async (_req, res) => res.json(await store.national()));
+api.get('/states', async (_req, res) => res.json(await store.states()));
+api.get('/states/:name', async (req, res) => {
+  const s = await store.state(req.params.name);
   if (!s) return notFound(res, `State "${req.params.name}"`);
-  res.json({ ...s, districtList: districts.filter((d) => d.state === s.name).map((d) => d.id) });
+  res.json(s);
 });
-api.get('/districts', (req, res) => {
-  const { state, band } = req.query;
-  let out = districts;
-  if (typeof state === 'string') out = out.filter((d) => d.state.toLowerCase() === state.toLowerCase());
-  if (typeof band === 'string') out = out.filter((d) => String(d.gapBand) === band);
-  res.json(out);
-});
-api.get('/districts/:id', (req, res) => {
-  const d = districtById.get(req.params.id);
+api.get('/districts', async (req, res) => res.json(await store.districts({ state: str(req.query.state), band: str(req.query.band) })));
+api.get('/districts/:id', async (req, res) => {
+  const d = await store.district(req.params.id);
   if (!d) return notFound(res, `District "${req.params.id}"`);
-  res.json({ ...d, sites: sites.filter((s) => s.districtId === d.id) });
+  res.json(d);
 });
-api.get('/chargers', (req, res) => {
-  const { state, districtId } = req.query;
-  let out = chargerRecords;
-  if (typeof state === 'string') out = out.filter((c) => c.state.toLowerCase() === state.toLowerCase());
-  if (typeof districtId === 'string') out = out.filter((c) => c.districtId === districtId);
-  res.json(out);
+api.get('/chargers', async (req, res) => res.json(await store.chargers({ state: str(req.query.state), districtId: str(req.query.districtId) })));
+api.get('/corridors', async (_req, res) => res.json(await store.corridors()));
+api.get('/sites', async (req, res) => res.json(await store.sites(str(req.query.districtId))));
+api.get('/meta', async (_req, res) => res.json(await store.meta()));
+// Whole datasets by name, as the client loads them (client/src/lib/source.ts with VITE_DATA_SOURCE=api).
+api.get('/datasets/:name', async (req, res) => {
+  if (!isDataset(req.params.name)) return notFound(res, `Dataset "${req.params.name}"`);
+  res.json(await store.dataset(req.params.name));
 });
-api.get('/corridors', (_req, res) => res.json(corridors));
-api.get('/sites', (req, res) => {
-  const id = req.query.districtId;
-  res.json(typeof id === 'string' ? sites.filter((s) => s.districtId === id) : sites);
-});
-api.get('/meta', (_req, res) => res.json(meta));
 api.use((req, res) => notFound(res, `Route ${req.originalUrl}`));
 app.use('/api', api);
 

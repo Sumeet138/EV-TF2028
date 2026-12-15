@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type {
   Chargers, City, ContextPoints, Corridor, PowerPlants, District, DistrictId, Meta, National, Scenarios, Site, State, SubstationRow, Validation,
 } from '../types';
+import { loadDataset, type Dataset } from './source';
 
 /** FeatureCollection with properties.id = DistrictId. */
 export interface DistrictGeoJSON {
@@ -22,28 +23,16 @@ export interface DataShape {
   stateByName: Map<string, State>;
 }
 
-const base = () => `${import.meta.env.BASE_URL}data/`;
-
-async function getJSON<T>(file: string): Promise<T> {
-  const res = await fetch(base() + file);
-  if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
-  try {
-    return (await res.json()) as T;
-  } catch {
-    throw new Error(`${file}: not valid JSON`);
-  }
-}
-
 async function loadAll(): Promise<DataShape> {
   const [geo, districts, states, national, corridors, sites, scenarios, meta] = await Promise.all([
-    getJSON<DistrictGeoJSON>('districts.geojson'),
-    getJSON<District[]>('districts.json'),
-    getJSON<State[]>('states.json'),
-    getJSON<National>('national.json'),
-    getJSON<Corridor[]>('corridors.json'),
-    getJSON<Site[]>('sites.json'),
-    getJSON<Scenarios>('scenarios.json'),
-    getJSON<Meta>('meta.json'),
+    loadDataset<DistrictGeoJSON>('geo'),
+    loadDataset<District[]>('districts'),
+    loadDataset<State[]>('states'),
+    loadDataset<National>('national'),
+    loadDataset<Corridor[]>('corridors'),
+    loadDataset<Site[]>('sites'),
+    loadDataset<Scenarios>('scenarios'),
+    loadDataset<Meta>('meta'),
   ]);
   return {
     geo, districts, states, national, corridors, sites, scenarios, meta,
@@ -61,17 +50,20 @@ export function useData(): DataShape {
   return v;
 }
 
-// Lazy files: fetched once on first use, cached for the session.
+/** Same data, or null while it is still loading. For the landing page, which paints before the data arrives. */
+export const useDataMaybe = (): DataShape | null => useContext(Ctx);
+
+// Lazy datasets: fetched once on first use, cached for the session.
 const lazy = new Map<string, Promise<unknown>>();
 export type Lazy<T> = { status: 'loading' } | { status: 'error'; error: Error } | { status: 'ready'; data: T };
 
-function useLazy<T>(file: string): Lazy<T> {
+function useLazy<T>(file: Dataset): Lazy<T> {
   const [state, setState] = useState<Lazy<T>>({ status: 'loading' });
   useEffect(() => {
     let live = true;
     let p = lazy.get(file) as Promise<T> | undefined;
     if (!p) {
-      p = getJSON<T>(file);
+      p = loadDataset<T>(file);
       lazy.set(file, p);
       p.catch(() => lazy.delete(file)); // allow retry on next mount
     }
@@ -81,14 +73,15 @@ function useLazy<T>(file: string): Lazy<T> {
   }, [file]);
   return state;
 }
-export const useChargers = () => useLazy<Chargers>('chargers.json');
-export const useSubstations = () => useLazy<SubstationRow[]>('substations.json');
-export const useContextPoints = () => useLazy<ContextPoints>('context.json');
-export const usePowerPlants = () => useLazy<PowerPlants>('powerplants.json');
-export const useCities = () => useLazy<City[]>('cities.json');
-export const useValidation = () => useLazy<Validation>('validation.json');
+export const useChargers = () => useLazy<Chargers>('chargers');
+export const useSubstations = () => useLazy<SubstationRow[]>('substations');
+export const useContextPoints = () => useLazy<ContextPoints>('context');
+export const usePowerPlants = () => useLazy<PowerPlants>('powerplants');
+export const useCities = () => useLazy<City[]>('cities');
+export const useValidation = () => useLazy<Validation>('validation');
 
-export function DataProvider({ children }: { children: ReactNode }) {
+/** `eager` renders children while the data loads (they read useDataMaybe); otherwise a loading screen holds the place. */
+export function DataProvider({ children, eager = false }: { children: ReactNode; eager?: boolean }) {
   const [state, setState] = useState<Lazy<DataShape>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => { setState({ status: 'loading' }); setAttempt((n) => n + 1); }, []);
@@ -103,6 +96,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => (state.status === 'ready' ? state.data : null), [state]);
 
+  if (eager && state.status !== 'ready') return <Ctx.Provider value={null}>{children}</Ctx.Provider>;
   if (state.status === 'loading') {
     return <div className="boot" role="status" aria-live="polite"><span><span className="boot-dot" />Loading district data</span><span className="skeleton" aria-hidden="true" /></div>;
   }

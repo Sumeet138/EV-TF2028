@@ -4,6 +4,7 @@ import { formatCoord, formatDay, formatIN, formatKm, formatPct, gapBandLabel } f
 import { googleMapsUrl } from '../lib/mapLinks';
 import { effectiveChargers } from '../lib/planning';
 import type { District } from '../types';
+import { PLAN_YEAR } from '../lib/horizon';
 
 const TYPES = [['ac', 'AC'], ['dc30', 'DC 30 kW'], ['dc60', 'DC 60 kW'], ['dc120', 'DC 120 kW']] as const;
 /** Source layers a district brief rests on. */
@@ -17,7 +18,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
   const { scenarios, sites, meta, stateByName } = useData();
   const st = stateByName.get(d.state);
   const eff = effectiveChargers(d.chargers, st?.uptime);
-  const range = { low: estimate(d, '2030', 'low', overrides, scenarios), base: estimate(d, '2030', 'base', overrides, scenarios), high: estimate(d, '2030', 'high', overrides, scenarios) };
+  const range = { low: estimate(d, PLAN_YEAR, 'low', overrides, scenarios), base: estimate(d, PLAN_YEAR, 'base', overrides, scenarios), high: estimate(d, PLAN_YEAR, 'high', overrides, scenarios) };
   const top = sites.filter((s) => s.districtId === d.id).sort((a, b) => a.rank - b.rank).slice(0, 5);
   const sources = meta.sources.filter((s) => BRIEF_LAYERS.test(s.layer) && !/pending/i.test(s.name)).map((s) => s.name);
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -28,7 +29,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
         <span className="brief-cap">{d.code}</span>
         <div>
           <h1>{d.name}, {d.state}</h1>
-          <p>EV charging brief, 2030. Printed {today} from EV Infra Map India. Figures marked (M) are modelled, not measured.</p>
+          <p>EV charging brief, {PLAN_YEAR}. Printed {today} from EV Infra Map India. Figures marked (M) are modelled, not measured.</p>
         </div>
       </header>
 
@@ -50,7 +51,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
       </section>
 
       <section>
-        <h2>2030 need (M)</h2>
+        <h2>{PLAN_YEAR} need (M)</h2>
         <table className="brief-table">
           <thead><tr><th>Scenario</th><th>EVs</th><th>Chargers required</th><th>Chargers to add</th><th>Energy, MWh per day</th></tr></thead>
           <tbody>
@@ -81,7 +82,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
               ))}
             </tbody>
           </table>
-        ) : <p>No candidate sites: sites are placed only in Stretched, Severe and Critical districts and on highway gaps. Use the 2030 figures above to size a tender here.</p>}
+        ) : <p>No candidate sites: sites are placed only in Stretched, Severe and Critical districts and on highway gaps. Use the {PLAN_YEAR} figures above to size a tender here.</p>}
         <p className="brief-small">Candidates for survey. Land and grid capacity are not checked. Coordinates open in Google Maps.</p>
       </section>
 

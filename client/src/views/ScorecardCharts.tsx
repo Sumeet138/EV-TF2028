@@ -1,15 +1,13 @@
 // Scorecard charts and micro-charts. Plain SVG drawn at true pixel width (useWidth), one y-axis each, every chart
 // backed by a visually hidden table. Series colours: EVs rani, chargers blue, ratios ink (tokens.css --series-*).
 import type { ReactNode } from 'react';
+import { useData } from '../lib/data';
 import { useCountUp, useWidth } from '../lib/motion';
 import { formatCompactIN, formatDay, formatIN } from '../lib/format';
 import { decimalYear, niceTicks, type RatioPoint } from '../lib/spotlight';
 
-/** Policy moments marked on the time charts. Dates from the scheme notifications. */
-export const EVENTS = [
-  { date: '2024-03-31', short: 'FAME-II ends', long: 'FAME-II ends, 31 Mar 2024' },
-  { date: '2024-10-01', short: 'PM E-DRIVE', long: 'PM E-DRIVE from 1 Oct 2024' },
-] as const;
+/** Policy moments marked on the time charts. They come with the data (meta.events). */
+const useEvents = () => useData().meta.events ?? [];
 
 /** A number that counts up once on first load. Screen readers get the final value only. */
 export function CountUp({ value, fmt, delay = 0, k = 'load' }: { value: number | null; fmt: (n: number | null) => string; delay?: number; k?: string }) {
@@ -68,6 +66,7 @@ const compactAxis = (n: number) => (n === 0 ? '0' : n >= 1e5 ? `${formatIN(n / 1
 
 /** Annual new registrations as columns: a flow per year, so bars, not a line. The last year is partial and drawn open. */
 export function RegistrationsChart({ series }: { series: { year: number; evs: number }[] }) {
+  const EVENTS = useEvents();
   const H = 260;
   const last = series[series.length - 1];
   const prev = series[series.length - 2];
@@ -115,6 +114,7 @@ type TPt = { t: number; v: number; date: string };
 function TimeLine({ pts, H, w, cls, fmt, dashedFrom, ticksFmt, labelLast }: {
   pts: TPt[]; H: number; w: number; cls: string; fmt: (n: number) => string; dashedFrom?: number; ticksFmt: (n: number) => string; labelLast: string;
 }) {
+  const EVENTS = useEvents();
   const ticks = niceTicks(Math.max(...pts.map((p) => p.v)));
   const top = ticks[ticks.length - 1];
   const t0 = Math.floor(pts[0].t * 4) / 4 - 0.15, t1 = pts[pts.length - 1].t + 0.1;

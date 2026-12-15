@@ -35,15 +35,9 @@
 
 /* ---------- Hero: the sentence is the headline, the strip is its evidence ---------- */
 .sc-hero { padding: var(--sp-3) 0 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sp-7); }
-@media (min-width: 1200px) {
-  /* Headline left, its plain-language follow-up bottom-aligned beside it, so the wide screen carries both. */
-  .sc-hero { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); align-items: end; }
-  .sc-hero .sc-dek { margin: 0 0 var(--sp-1); padding-left: var(--sp-5); border-left: 3px solid var(--marigold); }
-  .sc-kpis { grid-column: 1 / -1; }
-}
 .sc-hero h1 {
-  font: 800 var(--fs-40)/1.08 var(--font-display); font-stretch: 112%; letter-spacing: -0.02em;
-  max-width: 21em; text-wrap: balance;
+  font: 700 var(--fs-40)/1.08 var(--font-display); font-stretch: 112%; letter-spacing: -0.02em;
+  max-width: 24em; text-wrap: balance;
 }
 .sc-dek { font-size: var(--fs-16); line-height: 1.45; color: var(--ink-soft); margin-top: var(--sp-3); max-width: 70ch; }
 .sc-kpis {
@@ -54,7 +48,7 @@
 .sc-kpi { display: grid; grid-template-rows: auto auto 22px 1fr; gap: var(--sp-1); padding: var(--sp-4) var(--sp-4) var(--sp-4); min-width: 0; }
 .sc-kpi + .sc-kpi { border-left: 1px solid var(--line); }
 .sc-kpi dt { font-size: var(--fs-13); font-weight: 600; color: var(--ink-soft); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.sc-kpi-num { font: 800 var(--fs-40)/1 var(--font-display); font-stretch: 100%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: var(--sp-1); }
+.sc-kpi-num { font: 700 var(--fs-40)/1 var(--font-display); font-stretch: 100%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: var(--sp-1); }
 .sc-kpi-unit { font: 500 var(--fs-14)/1 var(--font-body); letter-spacing: 0; color: var(--ink-soft); }
 .sc-kpi-viz { display: flex; align-items: flex-end; margin-top: var(--sp-2); }
 .sc-kpi-src { font-size: var(--fs-12); line-height: 1.4; color: var(--ink-soft); margin-top: var(--sp-1); }
@@ -99,7 +93,7 @@
 .sc-spot .milestone-reading { font-size: var(--fs-40); }
 .sc-spot-body { min-width: 0; display: grid; gap: var(--sp-4); }
 .sc-spot-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
-.sc-spot-head h2 { font: 800 var(--fs-28)/1.1 var(--font-display); font-stretch: 112%; margin-right: var(--sp-1); }
+.sc-spot-head h2 { font: 700 var(--fs-28)/1.1 var(--font-display); font-stretch: 112%; margin-right: var(--sp-1); }
 .sc-spot-head h2 span { font-weight: 600; color: var(--ink-soft); }
 .sc-spot-hint { color: var(--ink-soft); font-size: var(--fs-14); margin: 0; }
 .sc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -107,7 +101,7 @@
 .sc-fact:first-child { padding-left: 0; }
 .sc-fact + .sc-fact { border-left: 1px solid var(--line); }
 .sc-fact p { margin: 0; }
-.sc-fact-num { font: 800 var(--fs-40)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: var(--sp-1) !important; }
+.sc-fact-num { font: 700 var(--fs-40)/1 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: var(--sp-1) !important; }
 .sc-fact-h { font-size: var(--fs-13); font-weight: 600; color: var(--ink-soft); margin-bottom: var(--sp-2) !important; }
 .sc-fact-sub { font-size: var(--fs-13); color: var(--ink-soft); margin-top: var(--sp-1) !important; }
 .sc-fact-name { font: 700 var(--fs-20)/1.2 var(--font-display); }

@@ -80,7 +80,7 @@ Some raw inputs are not in git and must be fetched into `data/raw/` before the b
 
 ```sh
 # pipeline: raw data -> data/processed -> client/public/data
-uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy python scripts/pipeline/run_all.py
+uv run --no-project --with pandas --with pyarrow --with openpyxl --with geopandas --with shapely --with scipy --with rasterio python scripts/pipeline/run_all.py
 # app
 npm install && npm run dev   # client :5173, server :5000
 ```
