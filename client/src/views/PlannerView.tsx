@@ -3,9 +3,9 @@ import { Download, Printer, RotateCcw } from 'lucide-react';
 import { useCities, useData } from '../lib/data';
 import { useRoute, setParams } from '../lib/route';
 import { formatDay, formatIN, formatPct, formatKm, isUnscored } from '../lib/format';
-import { estimate } from '../lib/estimator';
+import { estimate, scopeMix } from '../lib/estimator';
 import { cityScope, effectiveChargers } from '../lib/planning';
-import { Button, Milestone, ModelledTag, Panel, Select, Slider, Stat, Table, Tabs, type Column } from '../ui';
+import { Button, Milestone, MixBar, ModelledTag, Panel, Select, Slider, Stat, Table, Tabs, type Column } from '../ui';
 import type { Forecast, ScenarioKey, Site } from '../types';
 import { FundFirst } from './FundFirst';
 import { DistrictBrief } from './DistrictBrief';
@@ -49,9 +49,8 @@ export default function PlannerView() {
   const [scen, setScen] = useState<ScenarioKey>('base');
   const [share, setShare] = useState(def.publicShare);
   const [util, setUtil] = useState(def.utilisation);
-  const [m2, setM2] = useState(def.fleetMix['2W']);
-  const [m3, setM3] = useState(def.fleetMix['3W']);
-  const m4 = Math.max(0, 1 - m2 - m3);
+  // Fleet mix: null = each district's measured mix; the sliders set one mix for every district in scope.
+  const [mixSet, setMixSet] = useState<{ '2W': number; '3W': number } | null>(null);
 
   const [cityQuery, setCityQuery] = useState('');
   // Urban centres grouped under their state, alphabetical, for the picker; "Pune, Maharashtra" for the search.
@@ -63,10 +62,6 @@ export default function PlannerView() {
   }, [cities]); // eslint-disable-line react-hooks/exhaustive-deps
   const cityOptions = useMemo(() => cities.map((c) => ({ id: c.id, label: `${c.name}, ${cityState(c)}` })), [cities]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const overrides = useMemo(
-    () => ({ publicShare: share, utilisation: util, fleetMix: { '2W': m2, '3W': m3, '4W': m4 } }),
-    [share, util, m2, m3, m4],
-  );
   const city = area.startsWith(CITY) ? cities.find((c) => CITY + c.id === area) ?? null : null;
   const state = city ? districtById.get(city.districtIds[0])?.state ?? '' : area.startsWith(CITY) ? '' : area;
   const inState = useMemo(() => districts.filter((d) => d.state === state && !isUnscored(d)), [districts, state]);
@@ -74,6 +69,19 @@ export default function PlannerView() {
   const scope = useMemo(
     () => (city ? inState.filter((d) => city.districtIds.includes(d.id)) : dist === ALL ? inState : inState.filter((d) => d.id === dist)),
     [inState, dist, city],
+  );
+  // Default mix for the scope: the district's measured mix, or the EV-weighted mix of the districts in a state or city.
+  const mixDefault = useMemo(() => (scope.length === 1 ? scope[0].fleetMix : scopeMix(scope)) ?? def.fleetMix, [scope, def.fleetMix]);
+  const mixSource = scope.length === 1 ? scope[0].fleetMixSource
+    : scope.some((d) => d.fleetMixSource === 'rto') ? 'rto-weighted' as const
+    : scope.every((d) => d.fleetMixSource === 'national-fallback') && scope.length ? 'national-fallback' as const : 'state' as const;
+  const m2 = mixSet?.['2W'] ?? mixDefault['2W'];
+  const m3 = mixSet?.['3W'] ?? mixDefault['3W'];
+  const m4 = Math.max(0, 1 - m2 - m3);
+  const mixChanged = mixSet != null && (Math.abs(m2 - mixDefault['2W']) > 1e-9 || Math.abs(m3 - mixDefault['3W']) > 1e-9);
+  const overrides = useMemo(
+    () => ({ publicShare: share, utilisation: util, ...(mixChanged ? { fleetMix: { '2W': m2, '3W': m3, '4W': m4 } } : {}) }),
+    [share, util, mixChanged, m2, m3, m4],
   );
   const per = useMemo(
     () => inState.map((d) => ({ d, f: estimate(d, year, scen, overrides, scenarios) })),
@@ -96,11 +104,11 @@ export default function PlannerView() {
   const changed = [
     share !== def.publicShare && `Public charging share ${formatPct(def.publicShare)} to ${formatPct(share)}`,
     util !== def.utilisation && `Utilisation ${formatPct(def.utilisation)} to ${formatPct(util)}`,
-    (m2 !== def.fleetMix['2W'] || m3 !== def.fleetMix['3W']) &&
-      `Fleet mix 2W ${formatPct(def.fleetMix['2W'])}, 3W ${formatPct(def.fleetMix['3W'])}, 4W ${formatPct(def.fleetMix['4W'])} to ${formatPct(m2)}, ${formatPct(m3)}, ${formatPct(m4)}`,
+    mixChanged &&
+      `Fleet mix 2W ${formatPct(mixDefault['2W'])}, 3W ${formatPct(mixDefault['3W'])}, 4W ${formatPct(mixDefault['4W'])} (measured) to ${formatPct(m2)}, ${formatPct(m3)}, ${formatPct(m4)}`,
   ].filter(Boolean) as string[];
 
-  const reset = () => { setShare(def.publicShare); setUtil(def.utilisation); setM2(def.fleetMix['2W']); setM3(def.fleetMix['3W']); };
+  const reset = () => { setShare(def.publicShare); setUtil(def.utilisation); setMixSet(null); };
   const pickState = (s: string) => {
     const c = s.startsWith(CITY) ? s.slice(CITY.length) : null;
     setArea(s); setDist(ALL); setParams({ s: c ? null : s, c, d: null });
@@ -181,13 +189,21 @@ export default function PlannerView() {
             <Select label="Year" value={year} options={(forecastYears(national) as Year[]).map((y) => ({ value: y, label: y }))} onChange={setYear} />
           </div>
           <Tabs label="Scenario" value={scen} items={SCEN} onChange={setScen} />
+          <div className="plan-mix">
+            <h3>EV fleet mix, {scope.length === 1 ? scope[0].name : city ? `${city.name} districts` : state}</h3>
+            <MixBar mix={mixDefault} source={mixSource}
+              note={scope.length === 1
+                ? `${formatIN(scope[0].fleetMixEvs)} electric 2W, 3W and 4W registered 2014-2026 (Parivahan vehicle-category export)`
+                : 'Average of the measured district mixes, weighted by their EVs (Parivahan vehicle-category export, 2014-2026)'} />
+            {mixChanged && <p className="plan-sub">Overridden below: 2W {formatPct(m2)}, 3W {formatPct(m3)}, 4W {formatPct(m4)}.</p>}
+          </div>
           <details className="plan-adjust">
             <summary>Adjust assumptions{changed.length ? ` (${changed.length} changed)` : ''}</summary>
           <div className="plan-sliders">
             <Slider label="Public charging share" value={share} min={0.05} max={0.8} step={0.01} onChange={setShare} format={(v) => formatPct(v)} />
             <Slider label="Charger utilisation, 2035 target" value={util} min={0.03} max={0.5} step={0.01} onChange={setUtil} format={(v) => formatPct(v)} />
-            <Slider label="Two-wheelers in fleet" value={m2} min={0} max={1 - m3} step={0.01} onChange={setM2} format={(v) => formatPct(v)} />
-            <Slider label="Three-wheelers in fleet" value={m3} min={0} max={1 - m2} step={0.01} onChange={setM3} format={(v) => formatPct(v)} />
+            <Slider label="Two-wheelers in fleet" value={m2} min={0} max={1 - m3} step={0.01} onChange={(v) => setMixSet({ '2W': v, '3W': m3 })} format={(v) => formatPct(v)} />
+            <Slider label="Three-wheelers in fleet" value={m3} min={0} max={1 - m2} step={0.01} onChange={(v) => setMixSet({ '2W': m2, '3W': v })} format={(v) => formatPct(v)} />
             <p className="plan-sub">Four-wheelers take the rest: {formatPct(m4)}.</p>
           </div>
           </details>

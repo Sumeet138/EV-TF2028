@@ -30,8 +30,22 @@
  {
   "id": "fc_mix",
   "label": "Fleet mix 2W/3W/4W",
-  "value": "60% / 30% / 10%",
-  "source": "VAHAN extract has no class split. Rough read of Indian EV registrations (2W and e-3W dominate).",
+  "value": "Measured per district. National 57% / 35% / 8% of 11,289,473 EVs; states range from Tripura (4% two-wheelers) to Mizoram (99%). 218 districts from their own RTOs, 499 from their state, 18 from the national mix. Held constant to 2035 (was an assumed 60 / 30 / 10 nationally)",
+  "source": "Parivahan analytics Vahan Public Report, vehicle category group x ELECTRIC(BOV) + PURE EV, 2014-2026, exported 16 Dec 2026. RTO level for UP, KA, DL, GJ, RJ, TN (402 of 408 RTOs placed with the RTO-to-district crosswalk, 99.7% of their EVs); state level for the other 30 (RTO queries timed out). A district with no placed RTO or under 200 EVs takes its state mix; a state under 200 EVs (Ladakh, Lakshadweep, Nagaland, Sikkim) the national mix. Stock mix of all registrations since 2014, not the mix of new sales",
+  "kind": "measured"
+ },
+ {
+  "id": "fc_mix_classes",
+  "label": "Vehicle categories in the mix",
+  "value": "2W = Two Wheeler; 3W = Three Wheeler; 4W = Four Wheeler + Goods Vehicle. Left out (charge at depots or off the public network): Bus, Public Service Vehicle, Ambulance/Hearses, Construction Equipment, Special Category, Tractor, Trailer: 0.23% of all EVs nationally (22,758 buses)",
+  "source": "Goods Vehicle counted as 4W because electric goods vehicles are mostly light (e-LCV, 4W-class); assumed, not split by the portal. The portal's Total counts a bus twice (also a Public Service Vehicle), so all EVs = sum of the columns minus Bus",
+  "kind": "assumed"
+ },
+ {
+  "id": "fc_typemix_mix",
+  "label": "Charger type split and fleet mix",
+  "value": "Unchanged by the mix: the AC / DC shares below are by urban and rural area, the same for a 3W-heavy and a 2W-heavy district",
+  "source": "No source in our data ties public charger type to vehicle class (e-rickshaws also swap batteries or charge at depots), so no rule is added. The mix moves energy per EV, so the count of chargers, not their split",
   "kind": "assumed"
  },
  {

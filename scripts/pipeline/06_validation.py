@@ -25,7 +25,7 @@ import pandas as pd
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import DATA_CSV, OUT, RAW, ROOT, canon_state, norm
+from common import DATA_CSV, OUT, RAW, ROOT, canon_state, norm, rto_code, rto_district_map
 
 # reuse the forecast's constants (K per scenario, rounding); 03 only defines things at import, main() is guarded
 _spec = importlib.util.spec_from_file_location("forecast03", Path(__file__).parent / "03_forecast.py")
@@ -181,19 +181,9 @@ def find_vahan_file():
 
 def national_check(df, xw, modelled_all, dstate):
     """All-India: RTO codes ('PUNE - MH12' -> 'MH12') to districts with the crosswalk, against modelled district EVs."""
-    df = df.copy()
-    m = df.rto.astype(str).str.upper().str.extract(r"-\s*([A-Z]{2})\s*0*(\d{1,3})\s*$")
-    # Parivahan still labels Odisha RTOs OR1..OR901; the crosswalk uses the same numbers under OD (OR1 = OD1, Baleshwar)
-    m[0] = m[0].replace("OR", "OD")
-    df["code"] = (m[0] + m[1].astype("Int64").astype(str)).where(m[0].notna())
-    df["prefix"] = m[0]
-    cw = {r: d for r, d in zip(xw.rto, xw.districtId) if isinstance(d, str)}
-    # RTOs only the Parivahan export lists (opened after the India Data Portal file): placed by office town, same file 02_gap.py uses
-    off = RAW / "rto" / "rto_office_locations.csv"
-    if off.exists():
-        o = pd.read_csv(off).dropna(subset=["districtId"])
-        o = o[o.method.isin(["full", "spelling", "part", "small-unique"]) & ~o.rto.isin(set(xw.rto))]
-        cw.update(zip(o.rto, o.districtId))
+    df = df.copy().reset_index(drop=True)
+    df["code"], df["prefix"] = rto_code(df.rto)  # 'PUNE - MH12' -> MH12; Odisha OR<n> read as OD<n> (common.py)
+    cw = rto_district_map(xw)  # crosswalk plus office-town placement for RTOs only the Parivahan export lists
     pref_state = xw.assign(p=xw.rto.str[:2]).groupby("p").state.agg(lambda s: s.mode().iat[0]).to_dict()
     df["districtId"] = df.code.map(cw)
     df["state"] = df.prefix.map(pref_state)

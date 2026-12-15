@@ -11,7 +11,7 @@ import { cameraPadding, CHARGER_GROUPS, chargerGroup, mapHeadline, outlineOf } f
 import { easeOut, MOTION, reducedMotion, useCountUp } from '../lib/motion';
 import { googleMapsUrl, streetViewUrl } from '../lib/mapLinks';
 import { effectiveChargers } from '../lib/planning';
-import { Select, Milestone, ModelledTag } from '../ui';
+import { Select, Milestone, MixBar, ModelledTag } from '../ui';
 import type { District, GapBand, Site } from '../types';
 import './MapView.css';
 import { PLAN_YEAR } from '../lib/horizon';
@@ -500,6 +500,13 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
           <div><dt>Chargers found</dt><dd>{formatIN(found)}</dd></div>
           <div className="map-key-lead"><dt>To add by {PLAN_YEAR} <ModelledTag /></dt><dd>{formatIN(add)}</dd></div>
         </dl>
+        {d.fleetMix && (
+          <div className="map-mix">
+            <h3>EV fleet mix</h3>
+            <MixBar mix={d.fleetMix} source={d.fleetMixSource}
+              note={`${formatIN(d.fleetMixEvs)} electric 2W, 3W and 4W registered 2014-2026 ${d.fleetMixSource === 'rto' ? "at this district's RTOs" : d.fleetMixSource === 'state' ? `in ${d.state}` : 'in India'} (Parivahan vehicle-category export). Sets energy per EV in the forecast.`} />
+          </div>
+        )}
         {st?.coverageLow && (
           <p className="map-lowcov map-lowcov-block"><TriangleAlert aria-hidden="true" size={14} />
             Low coverage: we found {formatPct(st.coverageFactor)} of {d.state}'s official stations, so chargers here are undercounted.</p>

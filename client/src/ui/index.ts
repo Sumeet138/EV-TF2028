@@ -11,3 +11,4 @@ export { Panel, type PanelProps } from './Panel';
 export { Milestone, type MilestoneProps } from './Milestone';
 export { BarList, type BarItem, type BarListProps } from './BarList';
 export { EmptyState } from './EmptyState';
+export { MixBar, mixSourceLabel } from './MixBar';

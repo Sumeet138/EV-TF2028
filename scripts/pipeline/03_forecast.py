@@ -1,4 +1,5 @@
-"""National logistic fit -> district EV stock -> energy -> chargers. Same formula as client/src/lib/estimator.ts."""
+"""National logistic fit -> district EV stock -> energy -> chargers. Same formula as client/src/lib/estimator.ts.
+The fleet mix (2W / 3W / 4W share of EVs) is measured per district from the Parivahan vehicle-category exports, see fleet_mix()."""
 import json
 import math
 import sys
@@ -9,7 +10,7 @@ import pandas as pd
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import DATA_CSV, OUT, canon_state
+from common import DATA_CSV, OUT, RAW, canon_state, read_parivahan, rto_code, rto_district_map
 
 YEARS = list(range(2025, 2036))
 FY = ["2027", "2030", "2035"]
@@ -23,13 +24,89 @@ CPS = 2.1  # connectors per station
 SPACING_KM = 3.0
 DEFAULTS = {
     "kwhPer100km": {"2W": 3.5, "3W": 8.0, "4W": 15.0},
-    "fleetMix": {"2W": 0.60, "3W": 0.30, "4W": 0.10},
+    "fleetMix": None,  # measured: per district from fleet_mix(); main() sets the national measured mix here (scenarios.json defaults)
     "kmPerDay": {"2W": 30, "3W": 80, "4W": 40},
     "publicShare": 0.15,  # midpoint of 10-20% (Kazam/AEEE: home is 80-90% of energy)
     "utilisation": 0.15,  # energy-based, share of 16h at rated power, REACHED IN 2035; earlier years ramp, see ramp()
     "typeMix": {"ac": 0.35, "dc30": 0.35, "dc60": 0.20, "dc120": 0.10},
 }
 KS = {"low": 50e6, "base": 100e6, "high": 200e6}  # assumed saturation EV stock
+
+# ---- fleet mix: Parivahan "Vehicle Category Group" x ELECTRIC(BOV) + PURE EV, calendar years 2014-2026 ----
+VEHCAT = RAW / "vahan_rto"
+RTO_FILES = {"parivahan_rto_vehcat_ev_2014-2026_g1_UP_KA.csv": ["UP", "KA"],
+             "parivahan_rto_vehcat_ev_2014-2026_g2_DL_GJ_RJ_TN.csv": ["DL", "GJ", "RJ", "TN"]}
+STATE_FILE = "parivahan_state_vehcat_ev_2014-2026_remaining30.csv"  # the other 30 states: RTO-level queries timed out
+MIX_CATS = {"2W": ["Two Wheeler"], "3W": ["Three Wheeler"], "4W": ["Four Wheeler", "Goods Vehicle"]}  # goods: assumed light e-LCV, 4W-class
+# Left out of the public-charging mix (buses charge at depots). "Public Service Vehicle" holds the buses again: the portal's
+# Total counts a bus twice, so it is not used; all EVs = sum of the columns minus Bus.
+EXCLUDED = ["Bus", "Public Service Vehicle", "Ambulance/Hearses", "Construction Equipment Vehicle", "Special Category Vehicles", "Tractor", "Trailer"]
+MIX_MIN_EVS = 200  # a district (or state) with fewer 2W + 3W + 4W EVs takes the next level up
+
+
+def _mix(c):
+    """Category counts (Series) -> ({2W, 3W, 4W} shares rounded to 4 places, summing to 1 exactly, counted EVs)."""
+    n = {t: float(sum(c[k] for k in ks)) for t, ks in MIX_CATS.items()}
+    tot = sum(n.values())
+    if tot <= 0:
+        return None, 0
+    a, b = round(n["2W"] / tot, 4), round(n["3W"] / tot, 4)
+    return {"2W": a, "3W": b, "4W": round(1 - a - b, 4)}, int(tot)
+
+
+def fleet_mix(x):
+    """x: districts (id, state). Returns per-district (mix, source, counted EVs) and the state / national summary for fleetmix.json.
+    The six RTO-level states (UP, KA, DL, GJ, RJ, TN): RTOs placed in districts with the 02_gap.py crosswalk (same path as the
+    06_validation.py RTO check); a district with no placed RTO or under MIX_MIN_EVS counted EVs takes its state mix.
+    The other 30 states: the state mix for every district; a state under MIX_MIN_EVS takes the national mix."""
+    for f in [*RTO_FILES, STATE_FILE]:
+        if not (VEHCAT / f).exists():
+            raise FileNotFoundError(f"missing data/raw/vahan_rto/{f}; export it per data/README.md (Fleet mix)")
+    cats = [c for ks in MIX_CATS.values() for c in ks] + EXCLUDED
+    rows = []
+    for f, letters in RTO_FILES.items():
+        r = read_parivahan(VEHCAT / f)
+        r["code"], r["prefix"] = rto_code(r.RTO)
+        rows.append(r[r.prefix.isin(letters)])  # each file lists every RTO; only its own states are filled in
+    rto = pd.concat(rows, ignore_index=True)
+    letter_state = {"UP": "Uttar Pradesh", "KA": "Karnataka", "DL": "Delhi", "GJ": "Gujarat", "RJ": "Rajasthan", "TN": "Tamil Nadu"}
+    rto["state"] = rto.prefix.map(letter_state)
+    rto["districtId"] = rto.code.map(rto_district_map(pd.read_csv(OUT / "rto_district_crosswalk.csv")))
+    st = read_parivahan(VEHCAT / STATE_FILE)
+    st["state"] = st.State.map(canon_state)
+    assert st.state.notna().all(), st.State[st.state.isna()].tolist()
+    by_state = pd.concat([rto.groupby("state")[cats].sum(), st.groupby("state")[cats].sum()])
+    assert by_state.index.is_unique and set(by_state.index) == set(x.state), set(x.state) ^ set(by_state.index)
+    allv = lambda c: float(c[cats].sum() - c["Bus"])  # all EVs: every column once, a bus once (it is also a PSV)
+    nat = by_state.sum()
+    nat_mix, nat_n = _mix(nat)
+    states = {}
+    for s, c in by_state.iterrows():
+        m, n = _mix(c)
+        lvl = "rto" if s in letter_state.values() else "state"
+        src = "state" if n >= MIX_MIN_EVS else "national-fallback"
+        states[s] = {"fleetMix": m if src == "state" else nat_mix, "fleetMixSource": src, "level": lvl, "evs": n, "mixEvs": n if src == "state" else nat_n, "allEvs": int(allv(c)),
+                     "excludedShare": round(1 - n / allv(c), 4) if allv(c) else 0.0, "measuredMix": m}
+    placed = rto[rto.districtId.notna()].groupby("districtId")[cats].sum()
+    out = {}
+    for i, s in zip(x.id, x.state):
+        if i in placed.index and states[s]["level"] == "rto":
+            m, n = _mix(placed.loc[i])
+            if n >= MIX_MIN_EVS:
+                out[i] = (m, "rto", n)
+                continue
+        out[i] = (states[s]["fleetMix"], states[s]["fleetMixSource"], states[s]["mixEvs"])
+    ex = {k: int(nat[k]) for k in EXCLUDED}
+    summary = {
+        "national": {"fleetMix": nat_mix, "evs": nat_n, "allEvs": int(allv(nat)), "excludedShare": round(1 - nat_n / allv(nat), 4), "excluded": ex},
+        "states": states,
+        "rto": {"rtos": int(len(rto)), "rtosPlaced": int(rto.districtId.notna().sum()),
+                "evSharePlaced": round(float(rto[rto.districtId.notna()][cats].sum().sum() / rto[cats].sum().sum()), 4)},
+        "categories": MIX_CATS, "excludedCategories": EXCLUDED, "minEvs": MIX_MIN_EVS,
+        "source": "Parivahan analytics, Vahan Public Report: Y = RTO (UP, KA, DL, GJ, RJ, TN) or State (other 30), X = Vehicle Category Group, "
+                  "fuel ELECTRIC(BOV) + PURE EV, calendar years 2014-2026, exported 16 Dec 2026",
+    }
+    return out, summary
 
 
 def ramp(year):  # fraction of the 2035 utilisation reached in `year`: 0.30 in 2025 (~4.5% on 16h = ~3% on 24h, mid of India's 1-5%), linear to 1.0 in 2035
@@ -40,8 +117,8 @@ def r_(x):  # round half up, identical in JS
     return int(math.floor(x + 0.5))
 
 
-def estimate(evs, urban_share, pop, area, adj, year, mult=1.0, o=None):
-    d = {**DEFAULTS, **(o or {})}
+def estimate(evs, urban_share, pop, area, adj, year, mult=1.0, o=None, mix=None):
+    d = {**DEFAULTS, **({"fleetMix": mix} if mix else {}), **(o or {})}  # the district's measured mix unless overridden
     evs = evs * mult
     kwh = sum(d["fleetMix"][t] * d["kmPerDay"][t] * d["kwhPer100km"][t] / 100 for t in T)
     energy = evs * kwh * d["publicShare"]  # kWh/day at public chargers
@@ -112,19 +189,25 @@ def main():
         sin = (1 - wd) * x.inshare + wd * x.popshare
         return nat[scen][yr] * x.state.map(sh) * sin
 
+    mix, mix_summary = fleet_mix(x)
+    DEFAULTS["fleetMix"] = mix_summary["national"]["fleetMix"]  # planner fallback only; every district carries its own
+    (OUT / "fleetmix.json").write_text(json.dumps(mix_summary, indent=1))
+    srcs = pd.Series([mix[i][1] for i in x.id]).value_counts().to_dict()
+    print("fleet mix: national", mix_summary["national"], "sources", srcs)
     out = []
-    base_mult = {}
     ev_tab = {y: dist_evs(int(y), "base").round().astype(int).values for y in FY}
     for i, row in enumerate(x.itertuples()):
         fc = {}
+        m = mix[row.id][0]
         for y in FY:
-            fc[y] = estimate(float(ev_tab[y][i]), row.urbanShare, row.population, row.areaKm2, row.chargersAdjusted, int(y))
-        out.append({"id": row.id, "forecast": json.dumps(fc, separators=(",", ":"))})
+            fc[y] = estimate(float(ev_tab[y][i]), row.urbanShare, row.population, row.areaKm2, row.chargersAdjusted, int(y), mix=m)
+        out.append({"id": row.id, "forecast": json.dumps(fc, separators=(",", ":")),
+                    "fleetMix": json.dumps(m, separators=(",", ":")), "fleetMixSource": mix[row.id][1], "fleetMixEvs": mix[row.id][2]})
     pd.DataFrame(out).to_csv(OUT / "districts_forecast.csv", index=False)
 
     # sensitivity: same districts and base EV path, demand inputs only (low = less public charging / busier chargers)
     CASES = {"low": {"publicShare": 0.10, "utilisation": 0.21}, "base": {}, "high": {"publicShare": 0.20, "utilisation": 0.075}}
-    sens = {c: {y: sum(estimate(float(ev_tab[y][i]), r.urbanShare, r.population, r.areaKm2, r.chargersAdjusted, int(y), o=o)["chargersToAdd"]
+    sens = {c: {y: sum(estimate(float(ev_tab[y][i]), r.urbanShare, r.population, r.areaKm2, r.chargersAdjusted, int(y), o=o, mix=mix[r.id][0])["chargersToAdd"]
                        for i, r in enumerate(x.itertuples())) for y in FY} for c, o in CASES.items()}
     assert all(sens["low"][y] <= sens["base"][y] <= sens["high"][y] for y in FY), sens
     print("sensitivity", sens)
@@ -139,12 +222,22 @@ def main():
     print("stock", stock.loc[2025], {s: series[s][-1]["evs"] for s in series}, {s: fits[s].round(3).tolist() for s in fits})
 
     A = lambda i, l, v, s, k: dict(id=i, label=l, value=v, source=s, kind=k)
+    pc = lambda v: f"{v * 100:.0f}%"
+    nmx, nm, rs = mix_summary["national"], mix_summary["national"]["fleetMix"], mix_summary["rto"]
+    big = {s: v["measuredMix"]["2W"] for s, v in mix_summary["states"].items() if v["fleetMixSource"] == "state"}
+    lo, hi = min(big.items(), key=lambda t: t[1]), max(big.items(), key=lambda t: t[1])
+    fb = sorted(s for s, v in mix_summary["states"].items() if v["fleetMixSource"] == "national-fallback")
     asm = [
         A("fc_series", "EV stock history 2014-2025", f"{int(stock.loc[2025]):,} EVs end-2025 (BOV + pure EV)", "VAHAN4 dashboard, data/data.csv. 2026 excluded: partial year (data ends mid-2026). Pre-2014 stock ignored.", "measured"),
         A("fc_logistic", "National curve", "Logistic S=K/(1+exp(-r(t-t0))), r,t0 least-squares on log stock, anchored to 2025", f"scipy fit; r={fits['base'][0]:.2f}, t0={fits['base'][1]:.1f} (base)", "modelled"),
         A("fc_k", "Saturation stock K low/base/high", "50M / 100M / 200M EVs", "Not identifiable from data before the inflection. No public policy target is in our data, so none is used as an anchor.", "assumed"),
         A("fc_district", "District allocation", "State share drifts by 2025 momentum over 5y; districts drift half-way to state population share by 2035", "Assumed convergence so early-adopter districts do not compound forever.", "assumed"),
-        A("fc_mix", "Fleet mix 2W/3W/4W", "60% / 30% / 10%", "VAHAN extract has no class split. Rough read of Indian EV registrations (2W and e-3W dominate).", "assumed"),
+        A("fc_mix", "Fleet mix 2W/3W/4W", f"Measured per district. National {pc(nm['2W'])} / {pc(nm['3W'])} / {pc(nm['4W'])} of {nmx['evs']:,} EVs; states range from {lo[0]} ({pc(lo[1])} two-wheelers) to {hi[0]} ({pc(hi[1])}). {srcs.get('rto', 0)} districts from their own RTOs, {srcs.get('state', 0)} from their state, {srcs.get('national-fallback', 0)} from the national mix. Held constant to 2035 (was an assumed 60 / 30 / 10 nationally)",
+          f"Parivahan analytics Vahan Public Report, vehicle category group x ELECTRIC(BOV) + PURE EV, 2014-2026, exported 16 Dec 2026. RTO level for UP, KA, DL, GJ, RJ, TN ({rs['rtosPlaced']:,} of {rs['rtos']:,} RTOs placed with the RTO-to-district crosswalk, {rs['evSharePlaced']:.1%} of their EVs); state level for the other 30 (RTO queries timed out). A district with no placed RTO or under {MIX_MIN_EVS} EVs takes its state mix; a state under {MIX_MIN_EVS} EVs ({', '.join(fb) or 'none'}) the national mix. Stock mix of all registrations since 2014, not the mix of new sales", "measured"),
+        A("fc_mix_classes", "Vehicle categories in the mix", f"2W = Two Wheeler; 3W = Three Wheeler; 4W = Four Wheeler + Goods Vehicle. Left out (charge at depots or off the public network): Bus, Public Service Vehicle, Ambulance/Hearses, Construction Equipment, Special Category, Tractor, Trailer: {nmx['excludedShare']:.2%} of all EVs nationally ({nmx['excluded']['Bus']:,} buses)",
+          "Goods Vehicle counted as 4W because electric goods vehicles are mostly light (e-LCV, 4W-class); assumed, not split by the portal. The portal's Total counts a bus twice (also a Public Service Vehicle), so all EVs = sum of the columns minus Bus", "assumed"),
+        A("fc_typemix_mix", "Charger type split and fleet mix", "Unchanged by the mix: the AC / DC shares below are by urban and rural area, the same for a 3W-heavy and a 2W-heavy district",
+          "No source in our data ties public charger type to vehicle class (e-rickshaws also swap batteries or charge at depots), so no rule is added. The mix moves energy per EV, so the count of chargers, not their split", "assumed"),
         A("fc_kwh", "kWh per 100 km 2W/3W/4W", "3.5 / 8 / 15", "Typical e-scooter, e-rickshaw/L5, small e-car consumption.", "assumed"),
         A("fc_km", "km per day 2W/3W/4W", "30 / 80 / 40", "Commuter 2W, commercial 3W, private 4W.", "assumed"),
         A("fc_public", "Public charging share of energy", "15% (range 10-20%)", "Kazam/AEEE (80,000+ home installs): home is 80-90% of EV energy, so 10-20% is everything else, incl. workplace, depot, swap. 15% = midpoint; 20% is a ceiling. CEA FY26 metered energy implies 4-15% (report back-test, ours), and ~45% of buyers lack home charging, so no lower. Not ramped: no evidence on its trend.", "assumed"),
