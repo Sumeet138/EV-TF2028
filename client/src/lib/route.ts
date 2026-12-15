@@ -74,6 +74,9 @@ export function navigate(view: View, params: Record<string, string | null | unde
   go(hrefFor(view, params), false);
 }
 
+/** The route right now, for code that outlives a render (an answer that lands after the user moved on). */
+export const currentRoute = (): Route => parse(here());
+
 /** Update params on the current view without adding a history entry. Params not named are kept. */
 export function setParams(params: Record<string, string | null | undefined>) {
   const r = parse(here());

@@ -65,8 +65,9 @@ export default function PlannerView() {
 
   const city = area.startsWith(CITY) ? cities.find((c) => CITY + c.id === area) ?? null : null;
   const state = city ? districtById.get(city.districtIds[0])?.state ?? '' : area.startsWith(CITY) ? '' : area;
-  const inState = useMemo(() => districts.filter((d) => d.state === state && !isUnscored(d)), [districts, state]);
-  const unscored = districts.filter((d) => d.state === state && isUnscored(d)).length;
+  // An unscored district stays out of the state totals, but one picked by name (?d=) is planned on its own modelled forecast.
+  const inState = useMemo(() => districts.filter((d) => d.state === state && (!isUnscored(d) || (!city && d.id === dist))), [districts, state, dist, city]);
+  const unscored = districts.filter((d) => d.state === state && isUnscored(d) && !inState.includes(d)).length;
   const scope = useMemo(
     () => (city ? inState.filter((d) => city.districtIds.includes(d.id)) : dist === ALL ? inState : inState.filter((d) => d.id === dist)),
     [inState, dist, city],
@@ -109,12 +110,13 @@ export default function PlannerView() {
   const uptime = stateByName.get(state)?.uptime;
   const effective = effectiveChargers(found, uptime);
   const briefDistrict = !city && dist !== ALL ? districtById.get(dist) : undefined;
-  const next = useMemo(() => [...per].sort((a, b) => b.f.chargersToAdd - a.f.chargersToAdd).slice(0, 4), [per]);
+  const next = useMemo(() => per.filter((p) => !isUnscored(p.d)).sort((a, b) => b.f.chargersToAdd - a.f.chargersToAdd).slice(0, 4), [per]);
   const scopeIds = useMemo(() => new Set(scope.map((d) => d.id)), [scope]);
-  const picks = useMemo(
-    () => sites.filter((s) => scopeIds.has(s.districtId)).sort((a, b) => a.rank - b.rank || b.evsCovered - a.evsCovered).slice(0, 12),
+  const allSites = useMemo(
+    () => sites.filter((s) => scopeIds.has(s.districtId)).sort((a, b) => a.rank - b.rank || b.evsCovered - a.evsCovered),
     [sites, scopeIds],
   );
+  const picks = useMemo(() => allSites.slice(0, 12), [allSites]); // the table and map show the top 12; the CSV has every site in scope
 
   const changed = [
     share !== def.publicShare && `Public charging share ${formatPct(def.publicShare)} to ${formatPct(share)}`,
@@ -140,7 +142,7 @@ export default function PlannerView() {
 
   const exportCsv = () => {
     const head = ['district', 'state', 'year', 'scenario', 'site_rank', 'charger_type', 'connectors', 'evs_covered_modelled', 'nearest_substation_km', 'corridor', 'reason'];
-    const rows = picks.map((s) => {
+    const rows = allSites.map((s) => {
       const d = districtById.get(s.districtId);
       return [d?.name ?? s.districtId, d?.state ?? state, year, scen, s.rank, s.chargerType, s.connectors, s.evsCovered, s.nearestSubstationKm, s.corridor, s.reason];
     });
@@ -206,7 +208,7 @@ export default function PlannerView() {
               options={[{ value: ALL, label: 'All districts' }, ...inState.map((d) => ({ value: d.id, label: d.name }))]} onChange={pickDist} />}
             <Select label="Year" value={year} options={years.map((y) => ({ value: y, label: y }))} onChange={setYear} />
           </div>
-          <Tabs label="Scenario" value={scen} items={SCEN} onChange={setScen} />
+          <Tabs id="plan-scen" label="Scenario" value={scen} items={SCEN} onChange={setScen} />
           <div className="plan-mix">
             <h3>EV fleet mix, {scope.length === 1 ? scope[0].name : city ? `${city.name} districts` : state}</h3>
             <MixBar mix={mixDefault} source={mixSource}
@@ -238,7 +240,7 @@ export default function PlannerView() {
         )}
         </div>
 
-        <div className="plan-out">
+        <div className="plan-out" role="tabpanel" id="plan-scen-panel" aria-labelledby={`plan-scen-${scen}`}>
           <Panel title={`${scopeName} in ${year}, ${scen} scenario`}
             actions={briefDistrict && <Button variant="ghost" onClick={() => window.print()}><Printer aria-hidden="true" /> Print district brief</Button>}>
             <dl className="plan-stats">
@@ -310,12 +312,13 @@ export default function PlannerView() {
         </div>
       </div>
 
-      <Panel title="Site recommendations" actions={<Button variant="primary" onClick={exportCsv} disabled={!picks.length}><Download aria-hidden="true" /> Export plan CSV</Button>}>
+      <Panel title="Site recommendations" actions={<Button variant="primary" onClick={exportCsv} disabled={!allSites.length}><Download aria-hidden="true" /> Export plan CSV</Button>}>
         {picks.length ? (
           <Table caption="Recommended sites" columns={siteCols} rows={picks} rowKey={(s) => s.id} />
         ) : <p className="plan-sub">No candidate sites for this selection. Sites are placed only in Stretched, Severe and Critical districts and on highway gaps.</p>}
         <p className="plan-sub">
           Candidates for survey. Land and grid capacity are not checked.
+          {allSites.length > picks.length && ` Showing the top ${picks.length} of ${formatIN(allSites.length)} sites; the CSV has all of them.`}
           {city && ` Sites cover the whole of ${city.districtIds.map((id) => districtById.get(id)?.name ?? id).join(' and ')}, not only the urban area.`}
         </p>
       </Panel>

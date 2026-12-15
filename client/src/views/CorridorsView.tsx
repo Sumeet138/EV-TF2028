@@ -45,7 +45,8 @@ function gapsOf(c: Corridor): Gap[] {
   const k = ch[ch.length - 1] > 0 ? c.lengthKm / ch[ch.length - 1] : 1;
   const at = (p: [number, number]) => {
     let best = 0, bd = Infinity;
-    c.path.forEach((v, i) => { const d = (v[0] - p[0]) ** 2 + (v[1] - p[1]) ** 2; if (d < bd) { bd = d; best = i; } });
+    const cos = Math.cos((p[1] * Math.PI) / 180); // a degree of longitude is shorter away from the equator
+    c.path.forEach((v, i) => { const d = ((v[0] - p[0]) * cos) ** 2 + (v[1] - p[1]) ** 2; if (d < bd) { bd = d; best = i; } });
     return (ch[best] ?? 0) * k;
   };
   const gaps = c.gapSegments.map((g) => { const a = at(g.from), b = at(g.to); return { a: Math.min(a, b), b: Math.max(a, b), km: g.km }; }).sort((x, y) => x.a - y.a);

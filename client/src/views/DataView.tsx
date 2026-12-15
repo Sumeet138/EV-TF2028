@@ -47,12 +47,16 @@ function CopyUrl({ path }: { path: string }) {
 }
 
 function DownloadButton() {
+  const [armed, setArmed] = useState(false);
+  // The 1.65 MB charger file is fetched by the child's hook, so it mounts only once the user asks.
+  return armed
+    ? <ChargerDownload />
+    : <Button variant="primary" onClick={() => setArmed(true)}><Download aria-hidden="true" size={16} /> Prepare CSV download</Button>;
+}
+
+function ChargerDownload() {
   const { districts } = useData();
   const chargers = useChargers();
-  const [armed, setArmed] = useState(false); // fetch the charger file only when asked
-  if (!armed) {
-    return <Button variant="primary" onClick={() => setArmed(true)}><Download aria-hidden="true" size={16} /> Prepare CSV download</Button>;
-  }
   if (chargers.status === 'loading') return <p role="status" className="dl-loading">Loading charger file<span className="skeleton" aria-hidden="true" /></p>;
   if (chargers.status === 'error') return <p role="alert">Charger file did not load: {chargers.error.message}</p>;
   const save = () => {
@@ -60,7 +64,7 @@ function DownloadButton() {
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement('a'), { href: url, download: 'ev-chargers-india.csv' });
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    setTimeout(() => URL.revokeObjectURL(url), 1000); // some browsers resolve the blob URL after click() returns
   };
   return (
     <Button variant="primary" onClick={save}>

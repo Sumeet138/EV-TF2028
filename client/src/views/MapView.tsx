@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MLMap, ExpressionSpecification, MapLayerMouseEvent, MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -49,13 +49,19 @@ const BASEMAP_SOURCES = {
 } as const;
 
 // Overlays whose file loads on first use: show progress beside the toggle until it arrives.
-const LAZY_LAYER = { chargers: useChargers, substations: useSubstations, context: useContextPoints, power: usePowerPlants, cities: useCities };
-function LayerLoading({ layer }: { layer: keyof typeof LAZY_LAYER }) {
-  const status = LAZY_LAYER[layer]().status; // same hook for the life of this keyed instance; files are cached
+function LayerState({ status }: { status: 'loading' | 'ready' | 'error' }) {
   if (status === 'ready') return null;
   if (status === 'error') return <span className="layer-state map-warn">could not load</span>;
   return <span className="layer-state" role="status" aria-label="Loading layer"><span className="skeleton" /></span>;
 }
+// One component per file so each calls its own hook unconditionally; files are cached.
+const LAZY_LAYER = {
+  chargers: () => <LayerState status={useChargers().status} />,
+  substations: () => <LayerState status={useSubstations().status} />,
+  context: () => <LayerState status={useContextPoints().status} />,
+  power: () => <LayerState status={usePowerPlants().status} />,
+  cities: () => <LayerState status={useCities().status} />,
+};
 
 type BBox = [number, number, number, number];
 function bounds(geom: unknown, b: BBox = [180, 90, -180, -90]): BBox {
@@ -93,6 +99,45 @@ function colorFor(mode: Mode): ExpressionSpecification {
 /** A point the user clicked: a site or a charger, shown with map links. */
 interface PointInfo { title: string; lines: string[]; lat: number; lon: number }
 
+/** Hover note state lives outside MapView so a mouse move re-renders only <MapTip>, never the map's controls. */
+type Tip = { x: number; y: number; d: District } | null;
+function createTipStore() {
+  let tip: Tip = null, next: Tip = null, raf = 0;
+  const subs = new Set<() => void>();
+  const emit = () => subs.forEach((f) => f());
+  return {
+    subscribe: (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; },
+    get: () => tip,
+    set(t: Tip) {
+      if (!t) { cancelAnimationFrame(raf); raf = 0; if (tip) { tip = null; emit(); } return; }
+      next = t;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; tip = next; emit(); }); // one update per frame
+    },
+  };
+}
+type TipStore = ReturnType<typeof createTipStore>;
+
+function MapTip({ store, wrap, mode, breaks, sheet }: { store: TipStore; wrap: React.RefObject<HTMLDivElement | null>; mode: Mode; breaks: BivBreaks; sheet: boolean }) {
+  const tip = useSyncExternalStore(store.subscribe, store.get);
+  if (!tip) return null;
+  const w = wrap.current?.clientWidth ?? 0, h = wrap.current?.clientHeight ?? 0;
+  const rightEdge = w - (sheet ? px('--sheet-w') + 24 : 0);
+  const flipX = tip.x > rightEdge - 360, flipY = tip.y > h - 160;
+  return (
+    <div className="map-tip" role="presentation" style={{
+      left: flipX ? undefined : tip.x + 14,
+      right: flipX ? w - tip.x + 14 : undefined,
+      top: flipY ? undefined : tip.y + 14,
+      bottom: flipY ? h - tip.y + 14 : undefined,
+    }}>
+      {describeDistrict(tip.d, bivariateClass(tip.d.evs, chargersPer1000(tip.d), breaks))}
+      {mode === 'gap' && (
+        <> {isUnscored(tip.d) ? 'It has no gap score, because no Census record matched.' : `Gap score ${formatIN(tip.d.gapScore)} of 100, ${gapBandLabel(tip.d.gapBand).toLowerCase()}.`}</>
+      )}
+    </div>
+  );
+}
+
 function MapLinks({ lat, lon }: { lat: number; lon: number }) {
   return (
     <p className="map-links">
@@ -121,7 +166,7 @@ export default function MapView() {
   const [controlsOpen, setControlsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [painted, setPainted] = useState(false);
-  const [tip, setTip] = useState<{ x: number; y: number; d: District } | null>(null);
+  const [tipStore] = useState(createTipStore);
   const [point, setPoint] = useState<PointInfo | null>(null);
   const selected = route.d ? districtById.get(route.d) ?? null : null;
   // ?s= is the focused state; an unknown name is ignored.
@@ -130,6 +175,9 @@ export default function MapView() {
   const threeDRef = useRef(false);
   const heightT = useRef(0);
   const pointRef = useRef<PointInfo | null>(null);
+  const tiles = useRef({ errors: 0, loaded: false });
+  const basemapRef = useRef(basemap);
+  basemapRef.current = basemap;
   pointRef.current = point;
 
   const breaks: BivBreaks = useMemo(() => ({
@@ -175,14 +223,15 @@ export default function MapView() {
     m.once('load', foldCredit);
     m.once('idle', foldCredit);
     // Basemap fallback: if tiles keep failing before any arrives, drop to the blank style.
-    let tileErrors = 0, tileLoaded = false;
+    // Counts are per active basemap and reset when the user picks one (see chooseBasemap), so one failure never latches.
     m.on('error', (e) => {
       const id = (e as { sourceId?: string }).sourceId;
-      if (!id?.startsWith('bm-') || tileLoaded) return;
-      if (++tileErrors >= 4) { setBasemap('none'); setTilesFailed(true); }
+      const t = tiles.current;
+      if (id !== `bm-${basemapRef.current}` || t.loaded) return;
+      if (++t.errors >= 4) { t.errors = 0; setBasemap('none'); setTilesFailed(true); }
     });
     m.on('data', (e) => {
-      if ((e as { sourceId?: string; tile?: unknown }).tile && (e as { sourceId?: string }).sourceId?.startsWith('bm-')) tileLoaded = true;
+      if ((e as { tile?: unknown }).tile && (e as { sourceId?: string }).sourceId === `bm-${basemapRef.current}`) tiles.current.loaded = true;
     });
     m.on('load', () => {
       const fade = { duration: duration(MOTION.crossfade), delay: 0 };
@@ -232,10 +281,10 @@ export default function MapView() {
         m.getCanvas().style.cursor = d ? 'pointer' : '';
         hover(id ?? '');
         // The hover note stays away while a clicked point's card is open, so the two never stack.
-        setTip(d && !pointRef.current ? { x: e.point.x, y: e.point.y, d } : null);
+        tipStore.set(d && !pointRef.current ? { x: e.point.x, y: e.point.y, d } : null);
       });
-      m.on('mouseout', () => { m.getCanvas().style.cursor = ''; hover(''); setTip(null); });
-      m.on('movestart', () => setTip(null)); // wheel zoom moves the map under a still cursor
+      m.on('mouseout', () => { m.getCanvas().style.cursor = ''; hover(''); tipStore.set(null); });
+      m.on('movestart', () => tipStore.set(null)); // wheel zoom moves the map under a still cursor
       setMap(m);
       m.once('idle', () => setPainted(true));
     });
@@ -350,7 +399,7 @@ export default function MapView() {
   }, [map, threeD]);
 
   // A clicked point's card replaces the hover note.
-  useEffect(() => { if (point) setTip(null); }, [point]);
+  useEffect(() => { if (point) tipStore.set(null); }, [point, tipStore]);
 
   const chooseState = (s: string) => {
     // Picking a state starts fresh inside it: keep a selection only if it is in that state.
@@ -361,19 +410,25 @@ export default function MapView() {
 
   const inState = useMemo(() => districts.filter((d) => !stateF || d.state === stateF), [districts, stateF]);
   const label = (d: District) => `${d.name}, ${d.state}`;
-  const onSearch = (v: string) => {
-    setQuery(v);
-    const d = districts.find((x) => label(x).toLowerCase() === v.trim().toLowerCase());
-    if (d) { pick(d.id); setQuery(''); }
+  // Exact "Name, State" (a datalist pick) or a name that is unique jumps at once; Enter takes the best prefix or substring match.
+  const find = (v: string, loose: boolean) => {
+    const q = v.trim().toLowerCase();
+    if (!q) return undefined;
+    const exact = districts.filter((x) => label(x).toLowerCase() === q);
+    if (exact.length) return exact[0];
+    const named = districts.filter((x) => x.name.toLowerCase() === q);
+    if (named.length === 1) return named[0];
+    if (!loose) return undefined;
+    return inState.find((x) => x.name.toLowerCase().startsWith(q)) ?? inState.find((x) => label(x).toLowerCase().includes(q));
   };
+  const go = (d: District | undefined) => { if (d) { pick(d.id); setQuery(''); } };
+  const onSearch = (v: string) => { setQuery(v); go(find(v, false)); };
   const stateOpts = [{ value: '', label: 'All of India' }, ...states.map((s) => ({ value: s.name, label: s.coverageLow ? `${s.name} (low coverage)` : s.name }))];
   const layersOn = Object.values(on).filter(Boolean).length;
-  const w = el.current?.clientWidth ?? 0, h = el.current?.clientHeight ?? 0;
-  const tipRightEdge = w - (selected ? px('--sheet-w') + 24 : 0);
 
   return (
     <div className="mapview" data-sheet={selected ? '' : undefined} data-controls={controlsOpen ? 'open' : 'closed'} data-3d={threeD ? '' : undefined}>
-      <div ref={el} className="map-canvas" aria-label="Map of India by district: EVs against chargers" />
+      <div ref={el} className="map-canvas" role="region" aria-label="Map of India by district: EVs against chargers" />
       {!painted && <p className="map-loading" role="status">Drawing {formatIN(districts.length)} districts</p>}
       {map && <DistrictLabels map={map} districts={districts} state={stateF} />}
       {map && <Overlays map={map} on={on} onPoint={setPoint} />}
@@ -391,7 +446,7 @@ export default function MapView() {
             <div className="field">
               <label htmlFor="map-search">Find a district</label>
               <input id="map-search" className="select" list="map-districts" value={query} placeholder={stateF ? `Type a district in ${stateF}` : 'Type a district'}
-                onChange={(e) => onSearch(e.target.value)} autoComplete="off" />
+                onChange={(e) => onSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') go(find(query, true)); }} autoComplete="off" />
               <datalist id="map-districts">{inState.map((d) => <option key={d.id} value={label(d)} />)}</datalist>
             </div>
             <fieldset className="map-seg">
@@ -407,7 +462,7 @@ export default function MapView() {
               <fieldset className="map-layers">
                 <legend>Background</legend>
                 {BASEMAPS.map(([k, l]) => (
-                  <label key={k}><input type="radio" name="basemap" checked={basemap === k} onChange={() => { setBasemap(k); setTilesFailed(false); }} />{l}</label>
+                  <label key={k}><input type="radio" name="basemap" checked={basemap === k} onChange={() => { tiles.current = { errors: 0, loaded: false }; setBasemap(k); setTilesFailed(false); }} />{l}</label>
                 ))}
               </fieldset>
               <fieldset className="map-layers">
@@ -418,7 +473,7 @@ export default function MapView() {
                   ['cities', national.nationalCoverage ? `Urban centres (${national.nationalCoverage.citiesCovered})` : 'Urban centres'],
                 ] as [Overlay, string][]).map(([k, l]) => (
                   <label key={k}><input type="checkbox" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} />{l}
-                    {on[k] && k in LAZY_LAYER && <LayerLoading key={k} layer={k as keyof typeof LAZY_LAYER} />}</label>
+                    {on[k] && k in LAZY_LAYER && (() => { const L = LAZY_LAYER[k as keyof typeof LAZY_LAYER]; return <L key={k} />; })()}</label>
                 ))}
               </fieldset>
             </details>
@@ -434,19 +489,7 @@ export default function MapView() {
       </button>
 
 
-      {tip && (
-        <div className="map-tip" role="presentation" style={{
-          left: tip.x > tipRightEdge - 360 ? undefined : tip.x + 14,
-          right: tip.x > tipRightEdge - 360 ? w - tip.x + 14 : undefined,
-          top: tip.y > h - 160 ? undefined : tip.y + 14,
-          bottom: tip.y > h - 160 ? h - tip.y + 14 : undefined,
-        }}>
-          {describeDistrict(tip.d, bivOf(tip.d))}
-          {mode === 'gap' && (
-            <> {isUnscored(tip.d) ? 'It has no gap score, because no Census record matched.' : `Gap score ${formatIN(tip.d.gapScore)} of 100, ${gapBandLabel(tip.d.gapBand).toLowerCase()}.`}</>
-          )}
-        </div>
-      )}
+      <MapTip store={tipStore} wrap={el} mode={mode} breaks={breaks} sheet={Boolean(selected)} />
 
       {point && (
         <aside className="map-point" aria-label={point.title}>
@@ -472,8 +515,8 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
   const unscored = isUnscored(d);
   const epc = d.evsPerCharger, evs = d.evs, found = d.chargers, add = d.forecast[PLAN_YEAR].chargersToAdd;
   const ctx = d.context;
-  const [more, setMore] = useState(false);
-  useEffect(() => setMore(false), [d.id]);
+  const [moreId, setMoreId] = useState<string | null>(null); // keyed by district so a new one opens collapsed
+  const more = moreId === d.id;
   return (
     <aside className="map-sheet" aria-label={`${d.name} detail`}>
       <button className="map-sheet-x" onClick={onClose} aria-label="Close district panel"><X size={18} /></button>
@@ -497,7 +540,7 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
         </dl>
         <div className="map-actions">
           <a className="btn btn-primary" href={hrefFor('planner', { d: d.id })}>Plan this district</a>
-          <button type="button" className="map-more-toggle" aria-expanded={more} aria-controls="map-sheet-more" onClick={() => setMore((v) => !v)}>
+          <button type="button" className="map-more-toggle" aria-expanded={more} aria-controls="map-sheet-more" onClick={() => setMoreId(more ? null : d.id)}>
             {more ? 'Fewer details' : 'More details'}<ChevronDown aria-hidden="true" size={14} />
           </button>
         </div>

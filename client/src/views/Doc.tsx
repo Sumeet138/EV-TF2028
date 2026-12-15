@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { hrefFor, setParams, useRoute, type View } from '../lib/route';
 import './Doc.css';
@@ -27,19 +27,23 @@ export function Doc({ title, lead, facts, toc, next, className, children }: {
     return () => io.disconnect();
   }, [ids]);
 
-  // Arriving on a link to a section.
+  // Arriving on a link to a section, and Back or Forward between sections. A TOC click scrolls itself (smoothly), so it is skipped here.
+  const clicked = useRef<string | null>(null);
+  const sec = route.params.get('sec');
   useEffect(() => {
-    const id = route.params.get('sec');
-    if (!id) return;
-    const t = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    if (!sec) return;
+    if (clicked.current === sec) { clicked.current = null; return; }
+    setActive(sec);
+    const t = requestAnimationFrame(() => document.getElementById(sec)?.scrollIntoView());
     return () => cancelAnimationFrame(t);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sec]);
 
   const go = (e: MouseEvent, id: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let the browser open a new tab
     e.preventDefault();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    clicked.current = id;
     setParams({ sec: id });
     setActive(id);
   };

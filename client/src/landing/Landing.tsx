@@ -174,10 +174,11 @@ function Sources({ data }: { data: DataShape | null }) {
   );
 }
 
-function filmProps(data: DataShape): FilmProps {
+function filmProps(data: DataShape): FilmProps | null {
   const n = data.national;
   const ranked = rankByGap(data.districts);
   const worst = ranked[0];
+  if (!worst) return null; // no districts: no film
   // The comparison is the largest district of the same state, by EVs: the place a reader already knows.
   const peer = [...ranked].filter((d) => d.state === worst.state && d.id !== worst.id && d.evsPerCharger != null).sort((a, b) => b.evs - a.evs)[0] ?? ranked[ranked.length - 1];
   const stone = (d: typeof worst) => ({ name: `${d.name}, ${d.state}`, code: d.code, epc: d.evsPerCharger ?? 0 });

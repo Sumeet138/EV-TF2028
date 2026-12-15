@@ -218,24 +218,10 @@ national["nationalCoverage"] = {
 
 # ---------- chargers.json, substations.json ----------
 SRC = ["Tata Power", "Statiq", "BEE", "OCM", "Operators", "EV Charge India", "OSM"]
-PHONE = re.compile(r"[\s,.(-]*(?:ph\.?|call|mob\.?|phone|tel\.?|contact)?[\s:.-]*(?:\+?91[- ]?)?(?<!\d)[6-9]\d{9}(?!\d)\)?", re.I)  # some listings carry a phone number in the name
-DIGITS = re.compile(r"\+?\d(?:[\s\-/().]*\d){6,}")  # 7+ digits in one run, separators allowed: landlines like 11023-93482, consumer or meter ids
-NAMED_SRC = {"Tata Power", "Statiq", "Operators"}  # names published only from company maps; BEE, OCM, EV Charge India and OSM listings can name a person
-
-
-def scrub(name):
-    """Station name with phone numbers and long digit runs removed; None when nothing is left."""
-    if not isinstance(name, str):
-        return None
-    s = DIGITS.sub(" ", PHONE.sub(" ", name))
-    s = re.sub(r"\(\s*[-/.,]*\s*\)", " ", s)
-    s = re.sub(r"\s+", " ", s).strip(" ,.-:;/(")
-    return s[:60].strip() or None
-
-
 chg["si"] = chg.sources.str.split("|").str[0].map(SRC.index)
-chargers = {"sources": SRC, "rows": [[round(r.lat, 5), round(r.lon, 5), int(r.si), scrub(r.name) if SRC[r.si] in NAMED_SRC else None,
-                                      id_index[r.districtId]] for r in chg.itertuples()]}
+# Station names are never published: the slot stays (null) so the row shape is unchanged. Nothing in the app reads it,
+# and even scrubbed company-map names can carry a person's name.
+chargers = {"sources": SRC, "rows": [[round(r.lat, 5), round(r.lon, 5), int(r.si), None, id_index[r.districtId]] for r in chg.itertuples()]}
 
 
 # ---------- integration summary (Data page): listings per source, merged stations, snapshot dates ----------
@@ -439,10 +425,7 @@ checks = [
      len(cities) == ctx_nat["citiesExpected"] and len({c["id"] for c in cities}) == len(cities) and {"pune", "mumbai"} <= {c["id"] for c in cities}
      and all(c["population2025"] > 0 and c["ucdbPopulation2025"] >= ctx_nat["cityMinPopulation"] and c["districtIds"] for c in cities),
      f"{len(cities)} of {ctx_nat['citiesExpected']} urban centres"),
-    ("No charger name contains a phone-like or 7+ digit run", all(r[3] is None or not (PHONE.search(r[3]) or DIGITS.search(r[3])) for r in chargers["rows"]),
-     f"{sum(r[3] is not None for r in chargers['rows']):,} named rows checked"),
-    ("BEE, OCM, EV Charge India and OSM rows carry no name", all(r[3] is None for r in chargers["rows"] if SRC[r[2]] not in NAMED_SRC),
-     f"{sum(SRC[r[2]] not in NAMED_SRC for r in chargers['rows']):,} rows without a name"),
+    ("No charger row carries a station name", all(r[3] is None for r in chargers["rows"]), f"{len(chargers['rows']):,} rows checked"),
     ("Urban sites within 5 km of a corridor name it in their reason",
      all((m := CORR_WORDS.search(s["reason"])) and m.group(1) == corr_name[s["corridor"]] for s in urban_corr),
      f"{len(urban_corr)} urban sites near a corridor"),
@@ -515,9 +498,7 @@ assump += [
               f"Statiq {sum(d['operatorMap']['statiq'] for _, d in sc_d):,} of {op_tot['statiq']:,}. Confirmed by eye: pending for all.",
      "source": valid["spotCheckStates"]["note"] + " Raw rows: data/raw/chargers/cpo_tatapower.json, cpo_statiq.json.", "kind": "measured"},
     {"id": "charger-names", "label": "Station names in chargers.json",
-     "value": f"Published only for stations whose position comes from a company map (Tata Power, Statiq, Ola, ChargeMOD, Relux): "
-              f"{sum(r[3] is not None for r in chargers['rows']):,} of {len(chargers['rows']):,} rows. Phone numbers and any run of 7 or more "
-              "digits are removed. BEE, OCM, EV Charge India and OSM names are dropped because they can hold a person's name or contact.",
+     "value": "None published: every row's name slot is empty. Listings can hold a person's name or phone number, and no screen needs a name.",
      "source": "scripts/pipeline/07_export.py", "kind": "assumed"},
 ]
 sources.append({"name": "Ministry of Heavy Industries via ANI (12 Aug 2026)", "layer": "Installed EV chargers, national (footnote only)",

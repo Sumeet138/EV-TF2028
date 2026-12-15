@@ -10,12 +10,13 @@
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client && npm run build -w server",
     "start": "npm run start -w server",
-    "typecheck": "npm run typecheck -w client && npm run typecheck -w server",
-    "check": "npm run typecheck && npm run build",
+    "typecheck": "npm run typecheck -w client && npm run typecheck -w server && tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm run build && npm run test",
     "predev": "tsx seed.ts --if-stale",
     "prestart": "tsx seed.ts --if-stale",
     "seed": "tsx seed.ts",
-    "db:sql": "DATABASE_URL=file:x.db npx -y prisma@6 migrate diff --from-empty --to-schema-datamodel server/prisma/schema.prisma --script > server/db/schema.sql"
+    "db:sql": "DATABASE_URL=file:x.db npx -y prisma@6.19.3 migrate diff --from-empty --to-schema-datamodel server/prisma/schema.prisma --script > server/db/schema.sql.tmp && mv server/db/schema.sql.tmp server/db/schema.sql || { rm -f server/db/schema.sql.tmp; exit 1; }",
+    "test": "for f in client/src/lib/*.check.ts; do echo \"> $f\"; tsx \"$f\" || exit 1; done"
   },
   "engines": {
     "node": ">=22.12.0"

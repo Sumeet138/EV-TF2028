@@ -171,7 +171,7 @@ function Ranking({ rows, by, scopeLabel, selectedId, total, scoped }: { rows: Di
         <h2 id="ins-rank-h">Top districts by {m.label.toLowerCase()}, {scopeLabel}</h2>
         <ModelledTag />
       </header>
-      <p className="ins-sub">{formatIN(Math.min(12, ranked.length))} of {formatIN(ranked.length)} districts{total !== ranked.length ? ` (${formatIN(total - ranked.length)} not scored)` : ''}. Select one to focus it.</p>
+      <p className="ins-sub">{formatIN(Math.min(12, ranked.length))} of {formatIN(ranked.length)} districts{total !== ranked.length ? ` (${formatIN(total - ranked.length)} ${by === 'epc' ? 'with no chargers found' : 'not scored'})` : ''}. Select one to focus it.</p>
       {shown.length ? (
         <ol className="ins-rlist">
           {shown.map(([d, i]) => {

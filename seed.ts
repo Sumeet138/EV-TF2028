@@ -13,14 +13,13 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { AI_TABLES, DATA_DIR, DB_PATH, openState, schemaFor, seededHash, sourceHash, sqliteStore } from './server/src/db/sqlite.ts';
-import { DATASETS, jsonStore, type Dataset, type Store } from './server/src/store.ts';
+import { DATASETS, jsonStore, OPERATOR_SOURCES, type Dataset, type Store } from './server/src/store.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_TABLES = ['Charger', 'Site', 'District', 'State', 'Corridor', 'City', 'Dataset', 'Reference']; // children first
 const DOCUMENTS: Dataset[] = ['national', 'meta', 'scenarios', 'validation', 'geo', 'substations', 'context', 'powerplants'];
-const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']); // same rule as jsonStore: operator only from its own map
 const REFERENCE_FILES = ['policy/bee_state_ev_tariff.csv', 'policy/state_ev_policies/index.csv', 'ebus/ebus_allocation_by_state_2026-07-22.csv',
   'tourism/state_tourist_visits_2024_2025.csv', 'projections/state_population_projections_2011-2036.csv', 'economy/overture_places_counts_2026-11-18.csv'];
 
@@ -38,7 +37,7 @@ const t0 = Date.now();
 const read = (name: Dataset) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, DATASETS[name]), 'utf8'));
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
-db.exec('PRAGMA journal_mode = DELETE; PRAGMA foreign_keys = ON;'); // one self-contained file, no -wal beside it
+db.exec('PRAGMA journal_mode = DELETE; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;'); // one self-contained file, no -wal beside it
 
 moveAiState(db); // older databases kept the AI tables here
 
@@ -85,12 +84,15 @@ try {
   proveReferences(db, refs);
   db.exec('COMMIT');
 } catch (e) {
-  db.exec('ROLLBACK');
+  try { db.exec('ROLLBACK'); } catch { /* already rolled back */ }
   console.error(`Seed failed, database unchanged: ${(e as Error).message.split('\n').slice(0, 12).join('\n')}`);
   process.exit(1);
 }
 
-db.exec('VACUUM'); // compact, so the committed file is as small as it can be
+try { db.exec('VACUUM'); } catch (e) { // compact, so the committed file is as small as it can be
+  console.error(`Seeded, but compacting failed: ${(e as Error).message}`);
+  process.exit(1);
+}
 const count = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM "${t}"`).get() as Row).n;
 console.log(`Seeded ${path.relative(ROOT, DB_PATH)} in ${Date.now() - t0} ms (${(fs.statSync(DB_PATH).size / 1e6).toFixed(1)} MB): ${DATA_TABLES.slice().reverse().map((t) => `${count(t)} ${t}`).join(', ')}.`);
 db.close();

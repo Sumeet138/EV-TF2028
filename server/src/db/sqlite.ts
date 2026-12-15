@@ -167,7 +167,8 @@ export const ledger = {
 export const answerCache = {
   get(key: string, db = openState()) {
     const r = db.prepare('SELECT answer FROM AnswerCache WHERE key = ?').get(key) as Row | undefined;
-    return r ? JSON.parse(r.answer) : null;
+    if (!r) return null;
+    try { return JSON.parse(r.answer); } catch { db.prepare('DELETE FROM AnswerCache WHERE key = ?').run(key); return null; } // corrupt row: a miss
   },
   set(key: string, value: unknown, db = openState()) {
     db.prepare('INSERT INTO AnswerCache (key, answer, createdAt) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET answer = excluded.answer, createdAt = excluded.createdAt')
@@ -191,9 +192,14 @@ export const conversations = {
     return (db.prepare('SELECT COUNT(*) AS n FROM Turn WHERE conversationId = ?').get(id) as { n: number }).n;
   },
   addTurn(id: string, t: { question: string; memory: string; answer: unknown; costUsd: number; ms: number }, db = openState()) {
-    const ord = conversations.count(id, db) + 1;
-    db.prepare('INSERT INTO Turn (conversationId, ord, question, memory, answer, costUsd, ms, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .run(id, ord, t.question, t.memory, JSON.stringify(t.answer), t.costUsd, t.ms, now());
+    // ord is taken inside the INSERT so two concurrent turns cannot read the same count; a clash fails on the unique key.
+    let ord: number;
+    try {
+      const r = db.prepare(`INSERT INTO Turn (conversationId, ord, question, memory, answer, costUsd, ms, createdAt)
+        SELECT ?1, COALESCE(MAX(ord), 0) + 1, ?2, ?3, ?4, ?5, ?6, ?7 FROM Turn WHERE conversationId = ?1 RETURNING ord`)
+        .get(id, t.question, t.memory, JSON.stringify(t.answer), t.costUsd, t.ms, now()) as { ord: number };
+      ord = r.ord;
+    } catch (e) { throw new Error(`Could not save turn for conversation ${id}: ${(e as Error).message}`); }
     db.prepare('UPDATE Conversation SET updatedAt = ? WHERE id = ?').run(now(), id);
     return ord;
   },

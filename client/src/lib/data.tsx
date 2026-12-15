@@ -80,6 +80,17 @@ export const usePowerPlants = () => useLazy<PowerPlants>('powerplants');
 export const useCities = () => useLazy<City[]>('cities');
 export const useValidation = () => useLazy<Validation>('validation');
 
+// Checked before the eager branch: a failed load must show on the landing page too, not leave its figures as dashes.
+function DataError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  return (
+    <div className="boot" role="alert">
+      <h1>Data did not load</h1>
+      <p>{error.message}. Check that the data files are in place, then try again.</p>
+      <button className="btn btn-primary" onClick={onRetry}>Retry</button>
+    </div>
+  );
+}
+
 /** `eager` renders children while the data loads (they read useDataMaybe); otherwise a loading screen holds the place. */
 export function DataProvider({ children, eager = false }: { children: ReactNode; eager?: boolean }) {
   const [state, setState] = useState<Lazy<DataShape>>({ status: 'loading' });
@@ -96,18 +107,10 @@ export function DataProvider({ children, eager = false }: { children: ReactNode;
 
   const value = useMemo(() => (state.status === 'ready' ? state.data : null), [state]);
 
+  if (state.status === 'error') return <DataError error={state.error} onRetry={retry} />;
   if (eager && state.status !== 'ready') return <Ctx.Provider value={null}>{children}</Ctx.Provider>;
   if (state.status === 'loading') {
     return <div className="boot" role="status" aria-live="polite"><span><span className="boot-dot" />Loading district data</span><span className="skeleton" aria-hidden="true" /></div>;
-  }
-  if (state.status === 'error') {
-    return (
-      <div className="boot" role="alert">
-        <h1>Data did not load</h1>
-        <p>{state.error.message}. Check that the data files are in place, then try again.</p>
-        <button className="btn btn-primary" onClick={retry}>Retry</button>
-      </div>
-    );
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

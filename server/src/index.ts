@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -22,6 +23,7 @@ const store: Store = sqliteStore(openDb());
 
 const app = express();
 app.disable('x-powered-by');
+app.use(compression({ filter: (req, res) => !res.getHeader('Content-Type')?.toString().startsWith('text/event-stream') && compression.filter(req, res) })); // SSE must not be buffered
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -84,5 +86,13 @@ if (fs.existsSync(DIST)) {
   app.use(express.static(DIST));
   app.get('/{*splat}', (_req, res) => res.sendFile(path.join(DIST, 'index.html')));
 }
+
+// Last: one JSON shape for anything that throws. Details go to the log, never to the client.
+app.use(((err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+  if (status >= 500) console.error('unhandled:', err);
+  res.status(status).json({ error: status >= 500 ? 'Internal error' : 'Bad request' });
+}) as express.ErrorRequestHandler);
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

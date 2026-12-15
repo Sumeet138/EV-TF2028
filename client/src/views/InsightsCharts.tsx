@@ -2,18 +2,12 @@
 // backed by a visually hidden table. Series colours: EVs rani, chargers blue, ratios ink (tokens.css --series-*).
 import type { ReactNode } from 'react';
 import { useData } from '../lib/data';
-import { useCountUp, useWidth } from '../lib/motion';
+import { useWidth } from '../lib/motion';
 import { formatCompactIN, formatDay, formatIN } from '../lib/format';
 import { decimalYear, niceTicks, type RatioPoint } from '../lib/spotlight';
 
 /** Policy moments marked on the time charts. They come with the data (meta.events). */
 const useEvents = () => useData().meta.events ?? [];
-
-/** A number that counts up once on first load. Screen readers get the final value only. */
-export function CountUp({ value, fmt, delay = 0, k = 'load' }: { value: number | null; fmt: (n: number | null) => string; delay?: number; k?: string }) {
-  const shown = useCountUp(value, k, delay);
-  return <><span aria-hidden="true">{fmt(shown)}</span><span className="sr-only">{fmt(value)}</span></>;
-}
 
 function HiddenTable({ caption, head, rows }: { caption: string; head: [string, string]; rows: [string, string][] }) {
   return (

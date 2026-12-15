@@ -30,6 +30,9 @@ export function Table<T>({ columns, rows, rowKey, caption, defaultSort, selected
     return [...rows].sort((a, b) => s * col.compare!(a, b));
   }, [rows, columns, sort]);
 
+  // Roving tabindex: one tab stop for the table (the selected row, else the first); arrows move between rows.
+  const stop = sorted.findIndex((r) => rowKey(r) === selectedKey);
+  const tabRow = stop < 0 ? 0 : stop;
   const toggle = (key: string) =>
     setSort((p) => (p?.key === key ? { key, dir: p.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' }));
 
@@ -60,17 +63,22 @@ export function Table<T>({ columns, rows, rowKey, caption, defaultSort, selected
           </tr>
         </thead>
         <tbody>
-          {sorted.map((r) => {
+          {sorted.map((r, i) => {
             const k = rowKey(r);
             return (
               <tr
                 key={k}
-                aria-selected={onRowSelect ? k === selectedKey : undefined}
+                aria-current={onRowSelect && k === selectedKey ? 'true' : undefined}
                 data-selected={k === selectedKey || undefined}
-                tabIndex={onRowSelect ? 0 : undefined}
+                tabIndex={onRowSelect ? (i === tabRow ? 0 : -1) : undefined}
                 onClick={onRowSelect && (() => onRowSelect(r))}
                 onKeyDown={onRowSelect && ((e) => {
-                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRowSelect(r); }
+                  if (e.target !== e.currentTarget) return; // keys inside a cell's own control are its own
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRowSelect(r); return; }
+                  const to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? sorted.length - 1 : -1;
+                  if (to < 0) return;
+                  e.preventDefault();
+                  (e.currentTarget.parentElement?.children[Math.max(0, Math.min(sorted.length - 1, to))] as HTMLElement | undefined)?.focus();
                 })}
               >
                 {columns.map((c) => <td key={c.key} className={c.align === 'right' ? 'num' : ''}>{c.render(r)}</td>)}

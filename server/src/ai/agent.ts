@@ -65,7 +65,7 @@ function followUpsOf(lines: string[], focus: Focus | null, asked: string[]): str
 
 export type Result = Omit<Answer, 'conversationId' | 'turn'> & { memory: Memory };
 
-export async function ask(store: Store, question: string, context: string, history: Turn[] = [], onStep: (s: Step) => void = () => {}): Promise<Result> {
+export async function ask(store: Store, question: string, context: string, history: Turn[] = [], onStep: (s: Step) => void = () => {}, signal?: AbortSignal): Promise<Result> {
   const t0 = Date.now();
   const coveragePct = Math.round(((await store.national()).coverageShare as number) * 100);
   const messages: Msg[] = [{ role: 'system', content: system(coveragePct) + (context ? `\n\nOn screen now: ${context}` : '') }];
@@ -77,7 +77,8 @@ export async function ask(store: Store, question: string, context: string, histo
   const steps: Step[] = [], results: { tool: string; args: Record<string, unknown>; result: unknown }[] = [], notes: string[] = [];
   let cost = 0, text = '';
   for (let round = 0; round < 4; round++) {
-    const r = await chat(messages, TOOL_DEFS);
+    signal?.throwIfAborted(); // the client left: stop spending
+    const r = await chat(messages, TOOL_DEFS, { signal });
     cost += r.costUsd;
     if (r.reasoning) notes.push(r.reasoning.trim());
     if (!r.toolCalls.length) { text = (r.content ?? '').trim(); break; }

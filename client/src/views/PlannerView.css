@@ -85,6 +85,7 @@
 .plan-stop .milestone { transition: border-color 140ms var(--ease-out); }
 .plan-stop:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .ff-pt { cursor: pointer; }
+.ff-pt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ff-dot { transition: fill 140ms var(--ease-out); }
 @media (max-width: 1180px) { .plan-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -122,7 +123,7 @@
 .areamap-focus[data-b="4"], .areamap-sw[data-b="4"] { fill: var(--gap-4); background: var(--gap-4); }
 .areamap-focus[data-b="5"], .areamap-sw[data-b="5"] { fill: var(--gap-5); background: var(--gap-5); }
 .areamap-focus.is-link { cursor: pointer; }
-.areamap-focus.is-link:hover { stroke: var(--ink); stroke-width: 2; }
+.areamap-focus.is-link:active { stroke: var(--ink); stroke-width: 2; }
 .areamap-city { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
 .areamap-city-case { fill: none; stroke: var(--white); stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
 .areamap-chargers circle { fill: var(--white); stroke: var(--ink); stroke-width: 0.75; pointer-events: none; }

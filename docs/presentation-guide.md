@@ -242,7 +242,7 @@ The full spoken script is in `docs/demo-script.md`. The sections below give each
 
 - **Fragmentation in one number.** Adding the EV Charge India open dataset (ChargeZone, Ather Grid, Bolt.Earth, Jio-bp, MG eHUB, KSEB and more) raised coverage from **59.3% to 86.0%**. It added 14,938 stations no other source had and confirmed 15,188 we already had.
 - **We found a bug in our own distances and fixed it.** Our early flat-earth formula stretched north-south offsets: 100 m due north read as 118 m in Delhi. We moved every distance to India's national metric grid (EPSG:7755). That merged 55 more duplicates and moved the headline from 86.1% to 86.0%. We re-baselined instead of hiding it.
-- **Privacy by design.** The BEE file holds names and phone numbers. It is git-ignored and never published. The CSV and API carry only id, position, source, operator and district. A build check fails if any published name contains a phone-like run of 7+ digits.
+- **Privacy by design.** The BEE file holds names and phone numbers. It is git-ignored and never published. The CSV and API carry only id, position, source, operator and district. No published file carries a station name, and a build check fails if one does.
 - **We say what we left out and why.** Zeon is collected but pending. Paid (Dataful) and CAPTCHA-locked (data.gov.in) sources are listed as "dug into, not used" in the README.
 
 ### Say this (about 35 seconds)

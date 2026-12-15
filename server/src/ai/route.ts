@@ -2,7 +2,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { z } from 'zod';
-import { answerCache, conversations } from '../db/sqlite.js';
+import { answerCache, conversations, seededHash } from '../db/sqlite.js';
 import type { Store } from '../store.js';
 import { ask, type Memory, type Result } from './agent.js';
 import { ASK_LIMITS, SCREEN, type Answer, type AskRejection, type ScreenContext } from './contract.js';
@@ -26,9 +26,12 @@ const Body = z.object({
 }).strict();
 
 // Per-IP limits and one global concurrency cap: the budget is small and a public link could be hammered.
-const PER_MIN = Number(process.env.AI_PER_MIN ?? 6), PER_DAY = Number(process.env.AI_PER_DAY ?? 60), CONCURRENT = 3;
+const positive = (v: string | undefined, fallback: number) => { const n = Number(v); return v?.trim() && Number.isFinite(n) && n > 0 ? n : fallback; };
+const PER_MIN = positive(process.env.AI_PER_MIN, 6), PER_DAY = positive(process.env.AI_PER_DAY, 60), CONCURRENT = 3;
 const hits = new Map<string, number[]>();
 let running = 0;
+// Drop IPs whose whole window has passed, so the map cannot grow with every address ever seen.
+setInterval(() => { const now = Date.now(); for (const [ip, ts] of hits) if (!ts.some((t) => now - t < 86_400_000)) hits.delete(ip); }, 600_000).unref();
 function limited(ip: string) {
   const now = Date.now(), day = (hits.get(ip) ?? []).filter((t) => now - t < 86_400_000);
   hits.set(ip, day);
@@ -39,7 +42,10 @@ function limited(ip: string) {
 
 // First questions are kept by question + screen: a repeat is replayed free, and the scripted demo works offline.
 // Follow-ups are never cached: they depend on the conversation before them.
-const keyOf = (q: string, ctx: string) => crypto.createHash('sha256').update(`${q.toLowerCase().replace(/\s+/g, ' ')}|${ctx}`).digest('hex').slice(0, 24);
+// The data revision is part of the key, so a re-seed (or a different ev.db) never replays answers about old numbers.
+let hashAt = -1, hash = '';
+const dataKey = (store: Store) => { const v = store.revision(); if (v !== hashAt) { hashAt = v; hash = seededHash() ?? ''; } return `${v}:${hash}`; };
+const keyOf = (q: string, ctx: string, data: string) => crypto.createHash('sha256').update(`${q.toLowerCase().replace(/\s+/g, ' ')}|${ctx}|${data}`).digest('hex').slice(0, 24);
 type Cached = { answer: Omit<Result, 'memory'>; memory: Memory };
 const reject = (res: express.Response, status: number, error: string, code: AskRejection['code']) => res.status(status).json({ error, code } satisfies AskRejection);
 
@@ -72,7 +78,7 @@ function describeScreen(c: ScreenContext, d: { name: string; state: string } | n
 }
 
 export function decisions(store: Store) {
-  void index(store); // build the station index at start, not on the first question
+  index(store).catch((e) => console.error('station index:', (e as Error).message)); // build at start, not on the first question
   const r = express.Router();
   r.post('/decisions', express.json({ limit: '2kb' }), async (req, res) => {
     const parsed = Body.safeParse(req.body);
@@ -100,22 +106,27 @@ export function decisions(store: Store) {
       return { ...r, costUsd: cached ? 0 : r.costUsd, conversationId: id, turn, cached };
     };
 
-    const k = convo ? null : keyOf(question, ctx);
+    const k = convo ? null : keyOf(question, ctx, dataKey(store));
+    // Replays count against the per-IP limit too, so the cache cannot be used to hammer the server.
+    if (limited(req.ip ?? 'unknown')) return reject(res, 429, 'Too many questions; try again in a minute.', 'rate');
     const hit = k ? answerCache.get(k) as Cached | null : null;
     if (hit) { open(); send('answer', finish(hit.answer, hit.memory, true)); return res.end(); }
     if (!process.env.OPENROUTER_API_KEY) return reject(res, 503, 'Decisions is not configured on this server.', 'offline');
-    if (limited(req.ip ?? 'unknown')) return reject(res, 429, 'Too many questions; try again in a minute.', 'rate');
     if (running >= CONCURRENT) return reject(res, 429, 'Busy answering others; try again in a moment.', 'rate');
 
-    running++;
-    open();
-    const ping = setInterval(() => res.write(': ping\n\n'), 10_000);
+    const ac = new AbortController();
+    res.on('close', () => { if (!res.writableFinished) ac.abort(); }); // the client left: stop calling the model
+    let ping: NodeJS.Timeout | undefined;
     try {
+      running++;
+      open();
+      ping = setInterval(() => res.write(': ping\n\n'), 10_000);
       const history = convo ? conversations.recent(convo.id, ASK_LIMITS.turnsRemembered).map((t) => ({ question: t.question, memory: JSON.parse(t.memory) as Memory })) : [];
-      const { memory, ...answer } = await ask(store, question, ctx, history, (step) => send('step', step));
+      const { memory, ...answer } = await ask(store, question, ctx, history, (step) => send('step', step), ac.signal);
       if (k) answerCache.set(k, { answer, memory } satisfies Cached);
       send('answer', finish(answer, memory, false));
     } catch (e) {
+      if (ac.signal.aborted) return;
       if (e instanceof BudgetError) send('error', { code: 'budget', message: 'The AI budget for this demo is used up.' });
       else { console.error('decisions:', (e as Error).message); send('error', { code: 'failed', message: 'The model did not answer. Try again.' }); }
     } finally {

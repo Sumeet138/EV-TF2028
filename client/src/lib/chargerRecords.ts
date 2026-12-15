@@ -1,9 +1,10 @@
 // Privacy-safe charger rows for the Data page download. The server builds the same rows for GET /api/chargers
-// (server/src/index.ts, chargerRecords); keep the two in step. Station names are dropped: some carry phone numbers or
+// (server/src/store.ts, jsonStore and sqliteStore); keep the two in step. Station names are dropped: some carry phone numbers or
 // a person's name, and the BEE snapshot behind many of them holds contact details.
 import type { ChargerRecord, Chargers, District } from '../types';
 
 /** Sources that are an operator's own map: the operator is known. BEE, OCM, EV Charge India and OSM list many operators. */
+// Same set as the server's: keep in step with OPERATOR_SOURCES in server/src/store.ts (seed.ts imports it from there).
 const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
 
 type DistrictRef = Pick<District, 'id' | 'name' | 'state'>;

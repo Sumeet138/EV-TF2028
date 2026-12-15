@@ -29,7 +29,9 @@ function CumulativeLine({ rows, name, onOpen }: { rows: FundRow[]; name: (id: st
         <text x={W - R} y={H - 6} textAnchor="end" className="ff-tick">{n}th district</text>
         <path d={d} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
         {rows.map((r, i) => (
-          <g key={r.id} className="ff-pt" onClick={() => onOpen(r.id)}>
+          <g key={r.id} className="ff-pt" role="button" tabIndex={0} onClick={() => onOpen(r.id)}
+            aria-label={`${i + 1}. ${name(r.id)}: ${formatIN(r.toAdd)} to add (modelled), ${formatPct(r.cumShare, 1)} of the shortfall so far. Plan this district`}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(r.id); } }}>
             <title>{`${i + 1}. ${name(r.id)}: ${formatIN(r.toAdd)} to add (modelled), ${formatPct(r.cumShare, 1)} of the shortfall so far`}</title>
             <circle cx={sx(i)} cy={sy(r.cumShare)} r="9" fill="transparent" />
             <circle className="ff-dot" cx={sx(i)} cy={sy(r.cumShare)} r="2.5" fill="var(--ink)" />

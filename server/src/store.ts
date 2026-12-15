@@ -25,6 +25,8 @@ export const DATASETS = {
   validation: 'validation.json',
 } as const;
 export type Dataset = keyof typeof DATASETS;
+/** Sources that are an operator's own map: the operator is known there only. Client copy: client/src/lib/chargerRecords.ts. */
+export const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
 export const isDataset = (name: string): name is Dataset => Object.hasOwn(DATASETS, name);
 
 export interface ChargerRecord {
@@ -69,7 +71,6 @@ export function jsonStore(dir: string): Store {
   // Privacy-safe charger rows: same fields and order as the Data page download (client/src/lib/chargerRecords.ts).
   // Operator is filled only where the source is the operator's own map.
   const meta = read<Row>('meta');
-  const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']);
   const records: ChargerRecord[] = file.rows.map(([lat, lon, si, , di], i) => {
     const source = file.sources[si];
     const d = districts[di];

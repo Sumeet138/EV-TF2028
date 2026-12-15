@@ -293,7 +293,8 @@ g.loc[dup, "id"] = g.id[dup] + "-" + g.groupby("id").cumcount().add(1).astype(st
 clean["districtId"] = g.id[clean.pi].values
 clean["state"] = g.state[clean.pi].values
 clean.insert(0, "id", [f"ch{n:05d}" for n in range(1, len(clean) + 1)])
-clean[["id", "name", "lat", "lon", "state", "districtId", "sources", "listings", "connectors"]].round({"lat": 6, "lon": 6}).to_csv(OUT / "chargers_clean.csv", index=False)
+# Names stay out of the committed file (empty column, same shape): BEE and OSM listings can hold a person's name or phone.
+clean.assign(name="")[["id", "name", "lat", "lon", "state", "districtId", "sources", "listings", "connectors"]].round({"lat": 6, "lon": 6}).to_csv(OUT / "chargers_clean.csv", index=False)
 
 cent = g.to_crs(AREA_CRS).centroid.to_crs(4326)
 g["lat"], g["lon"] = cent.y, cent.x

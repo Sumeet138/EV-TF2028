@@ -36,7 +36,7 @@ Source list from `meta.json` (`sources`, `integration.sources`, `charger-snapsho
 | OpenStreetMap (`amenity=charging_station`) | 611 | 2026-10-29 | ODbL |
 | Zeon locator (pending, not counted) | 504 | 2026-10-30 | Scraped from public site |
 
-The BEE file holds contact names and phone numbers. It is git-ignored and never published. The app's download and `/api/chargers` carry only id, position, source, operator, charger type and district (`docs/CONTRACT.md`). The map file `chargers.json` keeps a station name only when the name comes from a company map (Tata Power, Statiq, Ola, ChargeMOD, Relux; 9,912 of 45,361 stations), with phone numbers and any run of 7 or more digits removed. BEE, OCM, EV Charge India and OSM stations carry no name, because those listings can name a person. The EV Charge India copy in `data/raw/` is written by `scripts/fetch_ev_charge_india.py`, which drops its phone, URL and address columns and its 33 private sites.
+The BEE file holds contact names and phone numbers. It is git-ignored and never published. The app's download and `/api/chargers` carry only id, position, source, operator, charger type and district (`docs/CONTRACT.md`). No published file carries a station name: `chargers.json` keeps an empty name slot on every row, and `data/processed/chargers_clean.csv` an empty name column, because listings can name a person or carry a phone number. The EV Charge India copy in `data/raw/` is written by `scripts/fetch_ev_charge_india.py`, which drops its phone, URL and address columns and its 33 private sites.
 
 ### Official figures
 

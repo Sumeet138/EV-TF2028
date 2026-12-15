@@ -433,7 +433,7 @@ export function Engraving({ flip = false, className = '' }: { flip?: boolean; cl
     const ink = css('--ink') || '#10201f', gold = css('--marigold') || '#ffb000', chalk = css('--chalk') || '#f7f8f6';
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     let dots: Dots | null = null, base: HTMLCanvasElement | null = null, lines: HTMLCanvasElement | null = null;
-    let raf = 0, start = 0, w = 0, h = 0, seen = false, visible = false;
+    let raf = 0, start = 0, w = 0, h = 0, seen = false, visible = false, alive = true; // alive: the font promise can land after unmount
     const arc = (c: Ctx | Path2D, x: number, y: number, r: number) => { if (r > 0.2) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832); } };
 
     /** Drawn once and reused every frame: the ink dots at rest, and the foreground's crisp line layer. */
@@ -461,7 +461,7 @@ export function Engraving({ flip = false, className = '' }: { flip?: boolean; cl
     const frame = (now: number) => {
       raf = 0;
       const d = dots;
-      if (!d || !seen) return;
+      if (!alive || !d || !seen) return;
       const t = still ? Infinity : now - start;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
@@ -507,9 +507,9 @@ export function Engraving({ flip = false, className = '' }: { flip?: boolean; cl
       // the crisp foreground goes on last, arriving with the dots
       if (arrived) g.drawImage(lines!, 0, 0, w, h);
       else { g.save(); g.beginPath(); g.arc(d.gate.x, d.gate.y, Math.max(0, edge - BAND * 0.5), 0, 6.2832); g.clip(); g.drawImage(lines!, 0, 0, w, h); g.restore(); }
-      if (!still && visible) raf = requestAnimationFrame(frame);
+      if (!still && visible && alive) raf = requestAnimationFrame(frame);
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const kick = () => { if (alive && !raf) raf = requestAnimationFrame(frame); };
 
     const size = () => {
       const r = canvas.getBoundingClientRect();
@@ -533,7 +533,7 @@ export function Engraving({ flip = false, className = '' }: { flip?: boolean; cl
     document.fonts.load("600 16px 'Geist Variable'").then(() => { base = null; kick(); }).catch(() => {});
 
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      alive = false; cancelAnimationFrame(raf); raf = 0; ro.disconnect(); io.disconnect();
     };
   }, [flip]);
   return <canvas ref={ref} className={`engraving ${className}`} aria-hidden="true" />;

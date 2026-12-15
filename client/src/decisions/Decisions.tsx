@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { ArrowUp, X } from 'lucide-react';
 import { Button } from '../ui';
-import { hrefFor, useRoute, setParams } from '../lib/route';
+import { currentRoute, hrefFor, useRoute, setParams } from '../lib/route';
 import { useData } from '../lib/data';
 import { formatIN } from '../lib/format';
 import { parseSSE } from './stream';
@@ -104,24 +104,140 @@ function AnswerView({ a, latest, onAsk, where }: { a: Answer; latest: boolean; o
   );
 }
 
+// The thread lives at module level, so it survives view switches (each view mounts its own <Decisions />) and an
+// in-flight question is not aborted when its view unmounts. Only reset() and a new question abort.
+interface Thread { turns: Turn[]; shut: boolean; busy: boolean }
+let thread: Thread = { turns: [], shut: false, busy: false };
+let convId: string | undefined;
+let abort: AbortController | null = null;
+let nextId = 1;
+const subs = new Set<() => void>();
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+const getThread = () => thread;
+const setThread = (p: Partial<Thread>) => { thread = { ...thread, ...p }; subs.forEach((f) => f()); };
+const patch = (id: number, f: (t: Turn) => Turn) => setThread({ turns: thread.turns.map((t) => (t.id === id ? f(t) : t)) });
+const validQ = (q: string) => q.trim().length >= LIMITS.minChars && q.trim().length <= LIMITS.maxChars;
+
+function reset() {
+  abort?.abort();
+  abort = null;
+  convId = undefined;
+  setThread({ turns: [], busy: false, shut: false });
+}
+
+/** Runs one request. Resolves 'expired' when the server no longer knows the conversation, so the caller can retry once. */
+async function run(id: number, q: string, ctl: AbortController): Promise<'done' | 'expired'> {
+  const live = () => abort === ctl;
+  const fail = (message: string) => { if (live()) patch(id, (t) => ({ ...t, error: message })); return 'done' as const; };
+  const at = currentRoute();
+  const view = at.view === 'map' || at.view === 'insights' || at.view === 'corridors' ? at.view : undefined;
+  const body: AskRequest = { question: q, context: { view, d: at.d ?? undefined, s: at.s ?? undefined, ...screenOptions() }, conversationId: convId };
+  try {
+    const res = await fetch(`${API_BASE}/decisions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctl.signal,
+    });
+    if (!res.ok || !res.body) {
+      const j = (await res.json().catch(() => null)) as Partial<AskRejection> | null;
+      if (res.status === 404 && j?.code === 'expired') return 'expired';
+      return fail((j?.code && ERRORS[j.code]) || j?.error || 'Decisions could not answer that.');
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let finished = false;
+    for (;;) {
+      const { done, value } = await reader.read();
+      buf += decoder.decode(value, { stream: !done });
+      const parsed = parseSSE(done ? `${buf}\n\n` : buf);
+      buf = parsed.rest;
+      for (const ev of parsed.events) {
+        if (!live()) return 'done';
+        let msg: AskEvent;
+        try { msg = { event: ev.event, data: JSON.parse(ev.data) } as AskEvent; } catch { continue; }
+        if (msg.event === 'step') {
+          const step = msg.data;
+          patch(id, (t) => ({ ...t, steps: [...t.steps, step] }));
+        } else if (msg.event === 'answer') {
+          const a = msg.data;
+          finished = true;
+          convId = a.conversationId;
+          patch(id, (t) => ({ ...t, answer: a, steps: a.steps }));
+          // The user may have switched views while it ran: read the route now, and only steer the pages that have a focus.
+          const now = currentRoute().view;
+          if (now === 'map' || now === 'insights' || now === 'corridors') {
+            if (a.focus?.corridor && now === 'corridors') setParams({ c: a.focus.corridor, d: null });
+            else if (a.focus?.districtId) setParams({ d: a.focus.districtId, s: null }); // the district names its state
+            else if (a.focus?.state) setParams({ s: a.focus.state, d: null });
+          }
+        } else if (msg.event === 'error') {
+          finished = true;
+          fail(msg.data.code === 'budget' ? ERRORS.budget : msg.data.message || 'Decisions could not answer that.');
+        }
+      }
+      if (done) break;
+    }
+    if (!finished) fail('The connection closed before an answer arrived.');
+    return 'done';
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return 'done';
+    return fail(ERRORS.offline);
+  }
+}
+
+async function ask(raw: string) {
+  const q = raw.trim();
+  if (!validQ(q)) return;
+  abort?.abort();
+  const id = nextId++;
+  setThread({
+    turns: [...thread.turns.map((t) => (t.answer || t.error ? t : { ...t, error: 'Cancelled.' })), { id, q, steps: [] }],
+    shut: false, busy: true,
+  });
+  let ctl = new AbortController();
+  abort = ctl;
+  let out = await run(id, q, ctl);
+  if (out === 'expired' && abort === ctl) {
+    convId = undefined; // the server forgot it: start fresh, once
+    patch(id, (t) => ({ ...t, steps: [] }));
+    ctl = new AbortController();
+    abort = ctl;
+    out = await run(id, q, ctl);
+    if (out === 'expired' && abort === ctl) patch(id, (t) => ({ ...t, error: ERRORS.expired }));
+  }
+  if (abort === ctl) { abort = null; setThread({ busy: false }); }
+}
+
+/** Rotates the empty input's placeholder by setting the attribute directly, so the 4 s timer never re-renders the chat. */
+function RotatingPlaceholder({ input, items }: { input: RefObject<HTMLInputElement | null>; items: string[] }) {
+  useEffect(() => {
+    let i = 0;
+    const el = input.current;
+    if (el) el.placeholder = items[0];
+    const t = window.setInterval(() => {
+      if (document.hidden || !input.current) return;
+      i = (i + 1) % items.length;
+      input.current.placeholder = items[i];
+    }, 4000);
+    return () => window.clearInterval(t);
+  }, [input, items]);
+  return null;
+}
+
 /**
- * The Decisions chat: a floating ask bar with a thread above it, on the Map and on Insights. Each question carries
+ * The Decisions chat: a floating ask bar with a thread above it, on the Map, Insights and Corridors. Each question carries
  * what the page is showing (place, colouring, layers, ranking, filter), and an answer's focus becomes the selection.
  */
 export default function Decisions() {
   const route = useRoute();
   const { districtById, corridors } = useData();
+  const { turns, shut, busy } = useSyncExternalStore(subscribe, getThread);
   const [question, setQuestion] = useState('');
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [shut, setShut] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [tick, setTick] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const convRef = useRef<string | undefined>(undefined);
-  const nextId = useRef(1);
   const inputId = useId();
 
   const place = route.d ? districtById.get(route.d) : undefined;
@@ -146,12 +262,6 @@ export default function Decisions() {
   const prompts = useMemo(() => ['What is this page showing?', ...suggestions], [suggestions]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 4000);
-    return () => window.clearInterval(id);
-  }, []);
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -167,106 +277,15 @@ export default function Decisions() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [turns, shut]);
 
-  const patch = useCallback((id: number, f: (t: Turn) => Turn) => setTurns((ts) => ts.map((t) => (t.id === id ? f(t) : t))), []);
-
-  const reset = useCallback(() => {
-    abortRef.current?.abort();
-    abortRef.current = null;
-    convRef.current = undefined;
-    setTurns([]);
-    setBusy(false);
-    setShut(false);
-  }, []);
-
-  /** Runs one request. Resolves 'expired' when the server no longer knows the conversation, so the caller can retry once. */
-  const run = useCallback(
-    async (id: number, q: string, ctl: AbortController): Promise<'done' | 'expired'> => {
-      const live = () => abortRef.current === ctl;
-      const fail = (message: string) => { if (live()) patch(id, (t) => ({ ...t, error: message })); return 'done' as const; };
-      const view = route.view === 'map' || route.view === 'insights' || route.view === 'corridors' ? route.view : undefined;
-      const body: AskRequest = { question: q, context: { view, d: route.d ?? undefined, s: route.s ?? undefined, ...screenOptions() }, conversationId: convRef.current };
-      try {
-        const res = await fetch(`${API_BASE}/decisions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          signal: ctl.signal,
-        });
-        if (!res.ok || !res.body) {
-          const j = (await res.json().catch(() => null)) as Partial<AskRejection> | null;
-          if (res.status === 404 && j?.code === 'expired') return 'expired';
-          return fail((j?.code && ERRORS[j.code]) || j?.error || 'Decisions could not answer that.');
-        }
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buf = '';
-        let finished = false;
-        for (;;) {
-          const { done, value } = await reader.read();
-          buf += decoder.decode(value, { stream: !done });
-          const parsed = parseSSE(done ? `${buf}\n\n` : buf);
-          buf = parsed.rest;
-          for (const ev of parsed.events) {
-            if (!live()) return 'done';
-            let msg: AskEvent;
-            try { msg = { event: ev.event, data: JSON.parse(ev.data) } as AskEvent; } catch { continue; }
-            if (msg.event === 'step') {
-              const step = msg.data;
-              patch(id, (t) => ({ ...t, steps: [...t.steps, step] }));
-            } else if (msg.event === 'answer') {
-              const a = msg.data;
-              finished = true;
-              convRef.current = a.conversationId;
-              patch(id, (t) => ({ ...t, answer: a, steps: a.steps }));
-              if (a.focus?.corridor && route.view === 'corridors') setParams({ c: a.focus.corridor, d: null });
-              else if (a.focus?.districtId) setParams({ d: a.focus.districtId, s: null }); // the district names its state
-              else if (a.focus?.state) setParams({ s: a.focus.state, d: null });
-            } else if (msg.event === 'error') {
-              finished = true;
-              fail(msg.data.code === 'budget' ? ERRORS.budget : msg.data.message || 'Decisions could not answer that.');
-            }
-          }
-          if (done) break;
-        }
-        if (!finished) fail('The connection closed before an answer arrived.');
-        return 'done';
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return 'done';
-        return fail(ERRORS.offline);
-      }
-    },
-    [route.view, route.d, route.s, patch],
-  );
-
-  const ask = useCallback(
-    async (raw: string) => {
-      const q = raw.trim();
-      if (q.length < LIMITS.minChars || q.length > LIMITS.maxChars) return;
-      abortRef.current?.abort();
-      const id = nextId.current++;
-      setTurns((ts) => [...ts.map((t) => (t.answer || t.error ? t : { ...t, error: 'Cancelled.' })), { id, q, steps: [] }]);
-      setQuestion('');
-      setShut(false);
-      setBusy(true);
-      let ctl = new AbortController();
-      abortRef.current = ctl;
-      let out = await run(id, q, ctl);
-      if (out === 'expired' && abortRef.current === ctl) {
-        convRef.current = undefined; // the server forgot it: start fresh, once
-        patch(id, (t) => ({ ...t, steps: [] }));
-        ctl = new AbortController();
-        abortRef.current = ctl;
-        out = await run(id, q, ctl);
-        if (out === 'expired' && abortRef.current === ctl) patch(id, (t) => ({ ...t, error: ERRORS.expired }));
-      }
-      if (abortRef.current === ctl) { abortRef.current = null; setBusy(false); }
-    },
-    [run, patch],
-  );
+  const send = (raw: string) => {
+    if (!validQ(raw)) return;
+    setQuestion('');
+    void ask(raw);
+  };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!busy) void ask(question);
+    if (!busy) send(question);
   };
 
   const len = question.length;
@@ -283,7 +302,7 @@ export default function Decisions() {
           {prompts.map((s) => (
             <li key={s}>
               {/* onMouseDown keeps the input focused so the chips do not vanish before the click lands */}
-              <button type="button" className="dec-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => void ask(s)}>{s}</button>
+              <button type="button" className="dec-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => send(s)}>{s}</button>
             </li>
           ))}
         </ul>
@@ -293,7 +312,7 @@ export default function Decisions() {
         <header className="dec-head">
           <span className="dec-title">Decisions</span>
           <Button variant="ghost" className="dec-new" onClick={reset}>New</Button>
-          <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setShut(true)}><X aria-hidden="true" /></Button>
+          <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setThread({ shut: true })}><X aria-hidden="true" /></Button>
         </header>
         <div className="dec-thread" ref={threadRef} aria-live="polite">
           {turns.map((t) => (
@@ -302,7 +321,7 @@ export default function Decisions() {
               {t.error ? (
                 <p className="dec-error" role="alert">{t.error}</p>
               ) : t.answer ? (
-                <AnswerView a={t.answer} latest={t.id === lastId} onAsk={(q) => void ask(q)} where={where} />
+                <AnswerView a={t.answer} latest={t.id === lastId} onAsk={send} where={where} />
               ) : (
                 <ol className="dec-steps dec-live">
                   {t.steps.map((s, i) => <StepRow key={i} s={s} />)}
@@ -314,6 +333,7 @@ export default function Decisions() {
         </div>
       </section>
 
+      <RotatingPlaceholder input={inputRef} items={suggestions} />
       <form className="dec-bar" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor={inputId}>Ask Decisions</label>
         <input
@@ -323,7 +343,7 @@ export default function Decisions() {
           type="text"
           value={question}
           maxLength={LIMITS.maxChars}
-          placeholder={suggestions[tick % suggestions.length]}
+          placeholder={suggestions[0]}
           autoComplete="off"
           onChange={(e) => setQuestion(e.target.value)}
           onFocus={() => setFocused(true)}
