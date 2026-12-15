@@ -106,7 +106,7 @@ Geography: **Maharashtra**. Pune (best-served large district) against Amravati (
 | 1:00 | Map | Colour by **EVs and chargers**; hover Pune, then Amravati | O2 VAHAN vs chargers | "VAHAN gives state totals. We split them by RTO registrations. Pune 116 per charger, Amravati 574." |
 | 1:20 | Method, Validation | scroll to "District EVs against RTO registrations" | O2 trust | "Checked against real RTO counts: 5.6% error all India, 4.7% in Maharashtra." |
 | 1:40 | Map | Colour by **Gap score**; read Amravati's drivers | O3 Gaps | "Gap score 89.8, worst in India. 13.6 km to the nearest charger on average." |
-| 2:00 | Corridors | click the **NH 53** row | O3 Highway gaps | "1,722 km, longest gap 75 km against a 25 km norm, 8 stations to add." |
+| 2:00 | Corridors | pick **NH 53** in Corridor | O3 Highway gaps | "1,722 km, longest gap 75 km against a 25 km norm, 8 stations to add." |
 | 2:10 | Map | Layers: **Candidate sites**; click Amravati site 2 | O3 → O5 | "2,140 sites, chosen by an exact optimisation. Site 2 is next to a substation on NH 53." |
 | 2:20 | Planner, Amravati, 2030 | move **Public charging share** slider | O4 Need | "1,390 chargers to add by 2030, range 1,072 to 1,606. Fleet mix measured: 84% two-wheelers." |
 | 2:50 | Planner, "Fund these first" | point at the line chart | O5 Planning | "Top 15 districts hold 15% of India's 7,77,030 shortfall, 10 of them in Uttar Pradesh. Nagpur 26th, Pune 39th, Amravati 140th." |
@@ -264,11 +264,13 @@ The full spoken script is in `docs/demo-script.md`. The sections below give each
 
 ### What is on screen
 
-- Header: "Highway stretches checked against the 25 km spacing norm", with a link to the map.
-- A note: paths are MoRTH GatiShakti geometry from June 2022; holes are bridged, so lengths run slightly short; chargers counted are from our partial inventory.
-- **All corridors** table (sortable, default by stations to add): corridor, length, chargers near (within 5 km), longest gap, stations to add.
-- **Detail panel** for the selected corridor: length, mean spacing, longest gap, stations needed, stations to add, states crossed.
-- **Strip diagram**: the highway as a line from start to end, gap stretches as bars (dark when longer than 25 km), chargers as dots at gap ends, ticks every 25 km or a multiple.
+- **Scope bar**: **State** (only corridors through it), **Corridor**, **Rank by** (stations to add, longest gap, mean spacing, stations per 100 km). All in the URL (`?s=`, `?c=`, `?cby=`).
+- **Figures** for the scope: corridors checked and km, stations within 5 km, roads with a gap over 25 km, stations to add. With a corridor picked: its length, stations near, longest gap against the norm, stations to add.
+- **Ranking**: every road drawn to one scale as a strip, each red block a stretch longer than 25 km without a station, with the chosen metric beside it. Click a road to open it.
+- **Selected corridor**: its strip from start to end with km ticks, the six longest stretches (km from, km to, stations to add), and the recommended sites within 5 km by district, each linking to the Planner.
+- **Table** of every corridor in scope, sortable, **Export CSV**; **Map** opens the map with the corridor layer on.
+- **Ask** bar: knows the scope and the selected road, so "What is this page showing?" explains it.
+- Note: paths are MoRTH GatiShakti geometry from June 2022; holes are bridged, so lengths run 5 to 12% short; stations counted are from our inventory (86% of the official count).
 
 ### Key corridors
 
@@ -284,10 +286,10 @@ All 18 corridors: 28,346 km, **166 stations to add**.
 
 ### How to show it
 
-1. Open `/corridors`. The table is sorted by stations to add.
-2. Click the **NH 53** row. Read the facts, point at the dark bars on the strip.
-3. Contrast: click **NH 48**. Almost no dark bars.
-4. Click "See them on the map" and turn on **Highway corridors**: marigold stretches are the gaps.
+1. Open `/corridors`. Point at the strips: NH 2 is mostly red, NH 48 almost clear.
+2. Pick **Maharashtra** in State, then **NH 53** in Corridor (or open `/corridors?s=Maharashtra&c=nh-53`). Read the figures and the longest stretches.
+3. Contrast: pick **NH 48**. Two short red blocks.
+4. Click **Map**: the corridor layer is on, marigold stretches are the gaps.
 
 ### How it works
 

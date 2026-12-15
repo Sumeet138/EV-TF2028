@@ -111,7 +111,12 @@ export default function MapView() {
   const [mode, setMode] = useState<Mode>('biv');
   const [basemap, setBasemap] = useState<Basemap>(() => (navigator.onLine === false ? 'none' : 'light'));
   const [tilesFailed, setTilesFailed] = useState(false);
-  const [on, setOn] = useState<Record<Overlay, boolean>>({ chargers: false, substations: false, corridors: false, sites: false, context: false, power: false, cities: false });
+  // ?layers=corridors,sites opens the map with those layers on (Corridors links here).
+  const [on, setOn] = useState<Record<Overlay, boolean>>(() => {
+    const asked = new Set((route.params.get('layers') ?? '').split(','));
+    const all: Overlay[] = ['chargers', 'substations', 'corridors', 'sites', 'context', 'power', 'cities'];
+    return Object.fromEntries(all.map((k) => [k, asked.has(k)])) as Record<Overlay, boolean>;
+  });
   const [threeD, setThreeD] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [query, setQuery] = useState('');

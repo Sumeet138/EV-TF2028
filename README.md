@@ -95,6 +95,6 @@ npm install && npm run dev   # client :5173, server :5050
 
 ## Decisions (AI) and disclosure
 
-The Map and Insights screens have a Decisions bar: ask a question in plain words and get a short answer, a chart and the map moved to the place. The model (Qwen 3.8 27B on Cerebras, through OpenRouter) only phrases the answer; every figure comes from deterministic tools over this repo's data and is checked against them. Set `OPENROUTER_API_KEY` in the root `.env` to enable it; spend is capped at $1. Details: [docs/ai-features.md](docs/ai-features.md).
+The Map, Insights and Corridors screens have a Decisions bar: ask a question in plain words and get a short answer, a chart and the map moved to the place. The model (Qwen 3.8 27B on Cerebras, through OpenRouter) only phrases the answer; every figure comes from deterministic tools over this repo's data and is checked against them. Set `OPENROUTER_API_KEY` in the root `.env` to enable it; spend is capped at $1. Details: [docs/ai-features.md](docs/ai-features.md).
 
 Checks: `npm run check` (types and build) before a commit or demo. The data ships as a committed SQLite file (`server/db/ev.db`); `npm run seed` rebuilds it from `client/public/data`, and `dev` and `start` do so automatically when it is missing or stale. See `docs/sqlite.md`.

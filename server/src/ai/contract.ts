@@ -3,10 +3,11 @@
 
 /** What the asker is looking at. The server turns it into a plain description, so "what is this?" has an answer. */
 export const SCREEN = {
-  views: ['map', 'insights'],
+  views: ['map', 'insights', 'corridors'],
   colours: ['biv', 'gap', 'evpc'], // map: EVs against chargers, gap score, EVs per charger
   layers: ['chargers', 'substations', 'corridors', 'sites', 'context', 'power', 'cities'],
   ranks: ['gap', 'epc', 'add', 'evs'], // insights: gap score, EVs per charger, chargers to add, EVs
+  corridorRanks: ['add', 'maxgap', 'spacing', 'near'], // corridors: stations to add, longest gap, mean spacing, stations near
 } as const;
 export interface ScreenContext {
   view?: (typeof SCREEN.views)[number];
@@ -16,6 +17,8 @@ export interface ScreenContext {
   layers?: (typeof SCREEN.layers)[number][];
   by?: (typeof SCREEN.ranks)[number];
   band?: 1 | 2 | 3 | 4 | 5; // gap band filter
+  c?: string; // corridors: selected corridor id, e.g. "nh-48"
+  cby?: (typeof SCREEN.corridorRanks)[number]; // corridors: ranking
 }
 
 /** POST /api/decisions body. A follow-up sends the conversationId it was given; the server keeps the history. */
@@ -31,7 +34,7 @@ export interface AskRejection {
   code: 'invalid' | 'budget' | 'rate' | 'offline' | 'expired';
 }
 
-export type Focus = { districtId?: string; state?: string; label: string };
+export type Focus = { districtId?: string; state?: string; corridor?: string; label: string };
 export type Figure = { text: string; value: number; ok: boolean };
 export type Step = { tool: string; label: string; ms: number };
 

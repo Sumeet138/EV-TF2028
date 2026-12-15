@@ -1,6 +1,6 @@
 # Decisions (AI)
 
-An ask bar at the foot of the Map and Insights screens. Ask in plain words; get a short answer, the tool steps behind it, up to two charts or tables, a figure check, and the map or Insights scope moved to the place analysed.
+An ask bar at the foot of the Map, Insights and Corridors screens. Ask in plain words; get a short answer, the tool steps behind it, up to two charts or tables, a figure check, and the map or Insights scope moved to the place analysed.
 
 ## The rule
 
@@ -17,7 +17,7 @@ An ask bar at the foot of the Map and Insights screens. Ask in plain words; get 
 `POST /api/decisions`, server-sent events: `step`, then `answer` or `error`. Body (Zod, strict, 2 kB):
 
 - `question`: 3 to 300 characters.
-- `context`: what the screen shows: `view`, `d` (district), `s` (state), and the page options (`colour`, `layers` on the map; `by`, `band` on Insights). The server turns it into an "On screen now" line, so "what is this?" and "here" resolve without asking.
+- `context`: what the screen shows: `view`, `d` (district), `s` (state), and the page options (`colour`, `layers` on the map; `by`, `band` on Insights; `c`, `cby` on Corridors). The server turns it into an "On screen now" line, so "what is this?" and "here" resolve without asking.
 - `conversationId`: for a follow-up. Each turn keeps a compact memory (facts and numbers); the last 4 are sent, up to 12 turns.
 
 Guards: 6 questions a minute and 60 a day per IP, 3 at once, 30 s model timeout, off-topic and prompt-injection refusal in the rules.

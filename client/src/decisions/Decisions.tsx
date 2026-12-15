@@ -110,7 +110,7 @@ function AnswerView({ a, latest, onAsk, where }: { a: Answer; latest: boolean; o
  */
 export default function Decisions() {
   const route = useRoute();
-  const { districtById } = useData();
+  const { districtById, corridors } = useData();
   const [question, setQuestion] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [shut, setShut] = useState(false);
@@ -126,14 +126,21 @@ export default function Decisions() {
 
   const place = route.d ? districtById.get(route.d) : undefined;
   const state = place?.state ?? route.s;
+  const corridor = route.view === 'corridors' ? corridors.find((c) => c.id === route.params.get('c')) : undefined;
   const suggestions = useMemo(
     () =>
-      place
+      route.view === 'corridors'
+        ? corridor
+          ? [`Where are the longest gaps on ${corridor.name}?`, `How many stations does ${corridor.name} need?`, 'Which corridor has the longest gap?']
+          : state
+            ? [`Which highways through ${state} have the longest gaps?`, 'Which corridor needs the most stations?', 'Which corridor is best served?']
+            : ['Which corridor has the longest gap?', 'Which corridor needs the most stations?', 'How far apart are stations on NH 48?']
+      : place
         ? [`How far apart are chargers in ${place.name}?`, `Where should ${place.name} add chargers first?`, `Is ${place.state} adding EVs faster than chargers?`]
         : state
           ? [`Which districts in ${state} have the widest gap?`, `Is ${state} adding EVs faster than chargers?`, `Where should ${state} add chargers first?`]
           : ['Which states are most stretched?', 'Which states are growing EVs fastest?', 'Where should the next 100 chargers go?'],
-    [place, state],
+    [place, state, corridor, route.view],
   );
   // First suggestion everywhere: the page itself.
   const prompts = useMemo(() => ['What is this page showing?', ...suggestions], [suggestions]);
@@ -176,7 +183,7 @@ export default function Decisions() {
     async (id: number, q: string, ctl: AbortController): Promise<'done' | 'expired'> => {
       const live = () => abortRef.current === ctl;
       const fail = (message: string) => { if (live()) patch(id, (t) => ({ ...t, error: message })); return 'done' as const; };
-      const view = route.view === 'map' || route.view === 'insights' ? route.view : undefined;
+      const view = route.view === 'map' || route.view === 'insights' || route.view === 'corridors' ? route.view : undefined;
       const body: AskRequest = { question: q, context: { view, d: route.d ?? undefined, s: route.s ?? undefined, ...screenOptions() }, conversationId: convRef.current };
       try {
         const res = await fetch(`${API_BASE}/decisions`, {
@@ -211,7 +218,8 @@ export default function Decisions() {
               finished = true;
               convRef.current = a.conversationId;
               patch(id, (t) => ({ ...t, answer: a, steps: a.steps }));
-              if (a.focus?.districtId) setParams({ d: a.focus.districtId, s: null }); // the district names its state
+              if (a.focus?.corridor && route.view === 'corridors') setParams({ c: a.focus.corridor, d: null });
+              else if (a.focus?.districtId) setParams({ d: a.focus.districtId, s: null }); // the district names its state
               else if (a.focus?.state) setParams({ s: a.focus.state, d: null });
             } else if (msg.event === 'error') {
               finished = true;

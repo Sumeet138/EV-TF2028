@@ -46,7 +46,7 @@ export function checkFigures(answer: string, results: unknown[]): Figure[] {
 export function focusOf(steps: { tool: string; result: unknown }[]): Focus | null {
   for (let i = steps.length - 1; i >= 0; i--) {
     const r = steps[i].result as Record<string, unknown> | null;
-    if (r && typeof r === 'object' && typeof r.focus === 'object' && r.focus) return r.focus as { districtId?: string; state?: string; label: string };
+    if (r && typeof r === 'object' && typeof r.focus === 'object' && r.focus) return r.focus as Focus;
   }
   return null;
 }

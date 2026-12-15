@@ -19,6 +19,8 @@ const Body = z.object({
     layers: z.array(z.enum(SCREEN.layers)).max(SCREEN.layers.length).optional(),
     by: z.enum(SCREEN.ranks).optional(),
     band: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).optional(),
+    c: z.string().regex(/^nh-[0-9a-z]{1,6}$/).optional(),
+    cby: z.enum(SCREEN.corridorRanks).optional(),
   }).strict().optional(),
   conversationId: z.string().uuid('Unknown conversation.').optional(),
 }).strict();
@@ -45,7 +47,9 @@ const reject = (res: express.Response, status: number, error: string, code: AskR
 const COLOURS = { biv: 'EVs against chargers (a 3 by 3 colour grid)', gap: 'gap score bands', evpc: 'EVs per charger' } as const;
 const RANKS = { gap: 'gap score', epc: 'EVs per charger', add: 'chargers to add by 2030', evs: 'EVs' } as const;
 const BAND_NAMES = ['', 'Well served', 'Adequate', 'Stretched', 'Severe', 'Critical'];
-function describeScreen(c: ScreenContext, d: { name: string; state: string } | null, s: string | null): string {
+const CRANKS = { add: 'stations to add', maxgap: 'longest gap', spacing: 'mean spacing between stations', near: 'stations near the road' } as const;
+type CorridorRow = { name: string; lengthKm: number; maxGapKm: number; stationsToAdd: number; states: string[] };
+function describeScreen(c: ScreenContext, d: { name: string; state: string } | null, s: string | null, cor: CorridorRow | null = null): string {
   const place = d ? `district ${d.name}, ${d.state}` : s ? `state ${s}` : 'all of India';
   if (c.view === 'map') {
     const layers = c.layers?.length ? [...c.layers].sort().join(', ') : 'none';
@@ -57,6 +61,12 @@ function describeScreen(c: ScreenContext, d: { name: string; state: string } | n
     return `Page: Insights for ${place}. It shows headline figures for that scope (EVs, chargers, EVs per charger, districts Severe or Critical, chargers to add by 2030), `
       + `the EV fleet mix, new EV registrations by year, the top districts ranked by ${RANKS[c.by ?? 'gap']}`
       + `${c.band ? ` filtered to the ${BAND_NAMES[c.band]} band` : ''}, and a sortable table of ${table}.`;
+  }
+  if (c.view === 'corridors') {
+    return `Page: Corridors, national highways checked against one public station every 25 km${s ? `, only those through ${s}` : ''}. `
+      + 'It shows totals for those corridors (length, stations near the road, longest gap, stations to add), '
+      + `a ranking by ${CRANKS[c.cby ?? 'add']} with each road drawn as a strip of its gaps, and a table. `
+      + (cor ? `Corridor ${cor.name} is selected: ${cor.lengthKm} km through ${cor.states.join(', ')}, longest gap ${cor.maxGapKm} km, ${cor.stationsToAdd} stations to add; its strip shows where the gaps are.` : 'No corridor is selected.');
   }
   return d ? `district ${d.name}, ${d.state} is selected` : s ? `state ${s} is in focus` : 'all of India';
 }
@@ -72,7 +82,8 @@ export function decisions(store: Store) {
     // The screen context is resolved here, never passed through as free text.
     const d = context.d ? await store.district(context.d) : null;
     const s = !d && context.s ? await store.state(context.s) : null;
-    const ctx = describeScreen(context, d ? { name: d.name as string, state: d.state as string } : null, s ? (s.name as string) : null);
+    const cor = context.c ? ((await store.corridors()) as unknown as (CorridorRow & { id: string })[]).find((x) => x.id === context.c) ?? null : null;
+    const ctx = describeScreen(context, d ? { name: d.name as string, state: d.state as string } : null, s ? (s.name as string) : null, cor);
 
     const convo = conversationId ? conversations.get(conversationId) : null;
     if (conversationId && !convo) return reject(res, 404, 'That conversation has ended. Ask again to start a new one.', 'expired');

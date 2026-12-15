@@ -231,7 +231,7 @@ export const TOOLS = [
       if (a.corridor) {
         const c = cs.find((x) => norm(x.name) === norm(a.corridor!) || x.id === a.corridor);
         if (!c) throw new Error(`No corridor "${a.corridor}". Known: ${cs.map((x) => x.name).join(', ')}.`);
-        return { focus: { state: c.states[0], label: c.name }, corridor: c.name, states: c.states, lengthKm: c.lengthKm, stationsNear: c.chargersNear, meanSpacingKm: c.meanSpacingKm, longestGapKm: c.maxGapKm, gapsOver25Km: c.gapSegments.filter((g: Row) => g.km > 25).length, stationsRequired: c.stationsRequired, stationsToAdd: c.stationsToAdd, norm: 'one public station every 25 km' };
+        return { focus: { state: c.states[0], corridor: c.id, label: c.name }, corridor: c.name, states: c.states, lengthKm: c.lengthKm, stationsNear: c.chargersNear, meanSpacingKm: c.meanSpacingKm, longestGapKm: c.maxGapKm, gapsOver25Km: c.gapSegments.filter((g: Row) => g.km > 25).length, stationsRequired: c.stationsRequired, stationsToAdd: c.stationsToAdd, norm: 'one public station every 25 km' };
       }
       const st = a.state ? norm(a.state) : null;
       const pool = st ? cs.filter((c) => c.states.some((x: string) => norm(x) === st)) : cs;
