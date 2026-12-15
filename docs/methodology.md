@@ -54,6 +54,7 @@ The BEE file holds contact names and phone numbers. It is git-ignored and never 
 | EV registrations by state, 2014-2026 | VAHAN4 dashboard (MoRTH) | Govt open data |
 | EV registrations by RTO, 2022-2026 | India Data Portal VAHAN | ODC-BY |
 | RTO EVs for validation, 2014-2026 | Parivahan analytics dashboard (manual export) | Govt open data |
+| EV fleet mix by vehicle category, 2014-2026 (RTO level in 6 states, state level in 30) | Parivahan analytics dashboard (manual export, 16 Dec 2026) | Govt open data |
 | District polygons (2021) | geoBoundaries gbOpen IND ADM2 | ODbL |
 | National highways (June 2022) | MoRTH / PM GatiShakti | CC0 (India Geodata catalogue) |
 | Toll plazas | MoRTH via PM GatiShakti | CC0 |
@@ -180,7 +181,7 @@ Base fit: r = 0.39, t0 = 2031.5 (`meta.json` `fc_logistic`).
 
 | Parameter | Value |
 |---|---|
-| Fleet mix 2W / 3W / 4W | 60% / 30% / 10% |
+| Fleet mix 2W / 3W / 4W | Measured per district (below). National 57.4% / 35.0% / 7.6% |
 | km per day 2W / 3W / 4W | 30 / 80 / 40 |
 | kWh per 100 km 2W / 3W / 4W | 3.5 / 8 / 15 |
 | Public charging share of energy | 15% (range 10-20%) |
@@ -191,11 +192,22 @@ Base fit: r = 0.39, t0 = 2031.5 (`meta.json` `fc_logistic`).
 | Type mix, rural | AC 45 / DC30 40 / DC60 12 / DC120 3% |
 | Connectors per station | 2.1 |
 
+**Fleet mix (measured).** Energy per EV depends on the mix of two-, three- and four-wheelers, so each district carries its own measured mix in place of the earlier national assumption of 60 / 30 / 10 (`meta.json` `fc_mix`, `fc_mix_classes`, `fc_typemix_mix`; `03_forecast.py` `fleet_mix()`; `data/processed/fleetmix.json`).
+
+- *Source.* Parivahan analytics, Vahan Public Report: Y = RTO or State, X = Vehicle Category Group, fuel ELECTRIC(BOV) + PURE EV, calendar years 2014-2026, exported 16 Dec 2026. RTO level for Uttar Pradesh, Karnataka, Delhi, Gujarat, Rajasthan and Tamil Nadu; state level for the other 30, because RTO-level queries for them timed out.
+- *Classes.* 2W = Two Wheeler; 3W = Three Wheeler; 4W = Four Wheeler + Goods Vehicle (assumed: electric goods vehicles are mostly light, e-LCV, 4W-class). Left out of the public-charging mix: Bus (buses charge at depots), Public Service Vehicle, Ambulance/Hearses, Construction Equipment, Special Category, Tractor, Trailer. They are 0.23% of all EVs nationally (22,758 buses). The portal's Total counts a bus twice, because a bus is also a Public Service Vehicle (Maharashtra's Total exceeds its fuel-export EV count by exactly its buses), so all EVs = the sum of the columns minus Bus.
+- *Districts.* In the six RTO-level states, RTOs are placed in districts with the same crosswalk and office-town placement as the RTO check (`common.rto_district_map`); a district with no placed RTO, or under 200 counted EVs, takes its state mix. In the other 30 states every district takes its state mix; a state under 200 EVs (Sikkim, Ladakh, Nagaland, Lakshadweep) takes the national mix. Result: 218 districts from their own RTOs, 499 from their state, 18 from the national mix (`fleetMixSource`).
+- *Spread.* States run from 4% two-wheelers (Tripura, 95% three-wheelers) to 99% (Mizoram). Maharashtra is 83.7 / 5.45 / 10.85, Uttar Pradesh 23.9 / 73.45 / 2.65. Energy per EV a day, before the 15% public share: 3.30 kWh for the national mix, 1.88 for Maharashtra, 5.11 for Uttar Pradesh, against 3.15 under the old 60 / 30 / 10.
+- *Held constant.* The mix is the stock of all registrations since 2014, held constant to 2035; the mix of new sales is not modelled.
+- *Type split unchanged.* The AC / DC shares still depend on urban and rural area only. No source in our data ties public charger type to vehicle class (e-rickshaws also swap batteries or charge at depots), so no rule was added: the mix moves the number of chargers, not their split.
+- *Check.* Per state, the category export's EVs (all columns minus Bus) are within 0.9% of the fuel export for every state with 1,000 or more EVs; only Lakshadweep differs (131 against 176).
+
 Chargers per type = daily public energy x type share / (power x 16 h x utilisation). A spacing floor applies: one charger per 2.6 x 3² km² of built-up area, with built-up area = urban population / 5,000 per km². Chargers to add = required - adjusted stations x 2.1.
 
-**National result.** Chargers to add by 2030: 7,30,214 (base). Range from the sensitivity run: 2,90,935 (public 10%, utilisation 21%) to 21,32,091 (public 20%, utilisation 7.5%). The range varies demand inputs only; the EV path stays at base.
+**National result.** Chargers to add by 2030: 7,77,030 (base). Range from the sensitivity run: 3,14,434 (public 10%, utilisation 21%) to 22,56,276 (public 20%, utilisation 7.5%). The range varies demand inputs only; the EV path stays at base. Under the earlier assumed 60 / 30 / 10 mix the base was 7,30,214: the measured mix adds 6% nationally but moves need between states, down in two-wheeler states (Maharashtra 79,435 to 41,452) and up in three-wheeler states (Uttar Pradesh 1,38,794 to 2,33,087; Bihar 44,470 to 76,403).
 
-The planner in the app runs the same formula (`client/src/lib/estimator.ts`), so a user can change the assumptions.
+The planner in the app runs the same formula (`client/src/lib/estimator.ts`), so a user can change the assumptions. Its fleet-mix sliders start at the selected district's measured mix, or the EV-weighted mix of the districts in a state or city; moving them sets one mix for every district in scope.
+
 
 ## 8. Corridors
 
@@ -212,25 +224,25 @@ Source: `meta.json` `corridor-*`; `04_corridors.py`; `corridors.json`.
 Source: `meta.json` `site-*`; `04_corridors.py`; `sites.json`.
 
 - **Urban sites: an exact covering model.** Site choice is the Maximal Covering Location Problem (Church and ReVelle, 1974): choose at most `p` candidates so that the most unserved EVs lie within 1.5 km (half the 3 km grid) of a chosen site. It is solved to proven optimality as a mixed-integer program with the open HiGHS solver (`scipy.optimize.milp`), one problem per district, for all 439 Stretched, Severe and Critical districts.
-  - *Sites scale with need.* `p` = one site per 500 chargers to add by 2030 (base forecast), no fewer than 4 and no more than 12. Pune and Nagpur get 12, Amravati 5; 344 districts stay at 4. The 500 and the cap are assumed: they set how many first sites a district gets, not its total need.
+  - *Sites scale with need.* `p` = one site per 500 chargers to add by 2030 (base forecast), no fewer than 4 and no more than 12. Pune gets 12, Nagpur 8, Amravati 4; 322 districts stay at 4. The 500 and the cap are assumed: they set how many first sites a district gets, not its total need. The budgets use the forecast with the measured fleet mix (16 Dec 2026).
   - *Demand.* The district's modelled EVs spread over WorldPop 2025 1 km cells by population. A cell within 1.5 km of a listed charger is served and carries no demand.
   - *Candidates.* OSM substations (grid proximity as a proxy for spare capacity), toll plazas, OSM fuel stations and OSM industrial areas inside the district. Equal coverage is settled in favour of a substation, then a toll plaza, fuel station, industrial area.
-  - *Against the earlier greedy pick.* On the same inputs greedy covers 3,60,661 EVs and the optimal sets 3,61,193, 0.1% more: greedy was already close, so the gain is the proof of optimality and the inputs (real population cells in place of random points, four candidate kinds in place of two).
-  - *What the first sites can do.* The 1,982 sites reach 3,61,193 of 54,80,404 unserved EVs in these districts (6.6%). A 1.5 km radius is small, so these are the first sites to build, not the whole need; the 2030 figures size the rest.
-  - *It scales.* Each district is its own problem, so the work splits cleanly: 439 problems solve in 9 seconds on one laptop core, the largest with 2,159 variables. All 735 districts, a finer grid or more candidates stay within minutes.
+  - *Against the earlier greedy pick.* On the same inputs greedy covers 3,65,479 EVs and the optimal sets 3,66,207, 0.2% more: greedy was already close, so the gain is the proof of optimality and the inputs (real population cells in place of random points, four candidate kinds in place of two).
+  - *What the first sites can do.* The 2,094 sites reach 3,66,207 of 54,80,404 unserved EVs in these districts (6.7%). A 1.5 km radius is small, so these are the first sites to build, not the whole need; the 2030 figures size the rest.
+  - *It scales.* Each district is its own problem, so the work splits cleanly: 439 problems solve in 6 seconds on one laptop core, the largest with 2,159 variables. All 735 districts, a finer grid or more candidates stay within minutes.
 - **Corridor sites.** For the 3 longest gaps on each corridor, the highway point nearest the midpoint, moved to an OSM fuel station within 300 m of the road and 2 km of the midpoint when one exists.
 - **Type.** Corridor sites DC60 (DC120 where the gap exceeds 3 x 25 km). Urban sites DC30 if they cover 150 or more EVs, else AC; DC60 at a toll plaza or within 5 km of a corridor.
 - **Grid readiness.** Distance to the nearest OSM substation: near within 2 km, medium within 10 km, far beyond. No data on spare capacity or voltage.
 - **Context words.** Tourism sites, industrial areas, airports and power plants within 5 km are added to the site's reason. Fuel stations and industrial areas are candidates; the other layers do not change choice or rank.
-- **Corridor words.** An urban site within 5 km of a corridor also names it, with that corridor's longest stretch without a listed charger and the 25 km norm (556 sites). Position, type and rank are unchanged.
+- **Corridor words.** An urban site within 5 km of a corridor also names it, with that corridor's longest stretch without a listed charger and the 25 km norm (590 sites). Position, type and rank are unchanged.
 
-Result: 2,028 sites in 447 districts: 1,982 urban (556 of them also within 5 km of a corridor) and 46 at corridor gap midpoints. The app counts all 602 sites tied to a corridor as corridor sites, and the other 1,426 as urban.
+Result: 2,140 sites in 447 districts: 2,094 urban (590 of them also within 5 km of a corridor) and 46 at corridor gap midpoints. The app counts all 636 sites tied to a corridor as corridor sites, and the other 1,504 as urban.
 
 ## 10. Context, population and uptime
 
 Source: `meta.json`; `05_context.py`.
 
-- **WorldPop 2025.** 1 km constrained raster summed per district. India total 1,45,63,74,921. Census 2011 stays in the gap score.
+- **WorldPop 2025.** 1 km constrained raster summed per district. India total 1,45,63,74,938. Census 2011 stays in the gap score.
 - **Per-capita.** Chargers per lakh people (WorldPop 2025) and per 1,000 modelled EVs. These use found stations, so they are lower bounds.
 - **Urban extent.** Share of the district's GHS-SMOD 2025 cells in class 21 or above.
 - **City clips.** Every GHSL urban centre in India with 10 lakh or more people in 2025 (GHS-UCDB R2024A): 77 cities, named by the UCDB main name. Each is cut to the districts holding at least 1% of its area. Two are set by hand: Pune district only (Pune) and Mumbai City plus Mumbai Suburban (Mumbai; Thane and Navi Mumbai left out). EVs inside = district EVs x the clip's share of WorldPop population. GHSL counts any dense contiguous 1 km area as an urban centre, so a few are dense rural belts named after a town (Hajipur, Maharajganj, Bibhutpur and Mehsi in Bihar), and New Delhi spans the NCR districts of Haryana and Uttar Pradesh.
@@ -332,7 +344,7 @@ Two 2021 polygons are named Balrampur. Census 2011 has that name only in Uttar P
 
 ### Export checks
 
-`07_export.py` runs 27 checks on every build (Method page). Examples: 735 districts and 735 polygons; district chargers sum to 45,361; state EV totals equal district totals; gap scores, bands and forecasts unchanged from the committed files (a deliberate input change, such as a new source, is accepted for one run with `EXPORT_REBASELINE=<reason>`, which the check prints); every site in a known district; no charger name holds a phone-like or 7+ digit run, and BEE, OCM, EV Charge India and OSM rows carry no name; every GHSL urban centre of 10 lakh or more has a city clip; the low-coverage flag matches the 40% threshold; every state with stations has its spot-check.
+`07_export.py` runs 30 checks on every build (Method page). Examples: 735 districts and 735 polygons; district chargers sum to 45,361; state EV totals equal district totals; gap scores, bands and forecasts unchanged from the committed files (a deliberate input change, such as a new source, is accepted for one run with `EXPORT_REBASELINE=<reason>`, which the check prints); every site in a known district; no charger name holds a phone-like or 7+ digit run, and BEE, OCM, EV Charge India and OSM rows carry no name; every GHSL urban centre of 10 lakh or more has a city clip; the low-coverage flag matches the 40% threshold; every state with stations has its spot-check; fleet mix shares sum to 1 in every district, every district names its mix source, and the category export is within 2% of the fuel export per state (1,000+ EVs).
 
 ## 13. Known limits
 
@@ -340,9 +352,10 @@ Two 2021 polygons are named Balrampur. Census 2011 has that name only in Uttar P
 - **District EVs are modelled.** They follow registrations at the RTOs placed in each district (99.8% of RTO EVs), scaled to the state VAHAN total. Against the Parivahan RTO export the WAPE is 5.6% all India, but that check shares the RTO placement with the model.
 - **Registration is not charging.** EVs are counted at their RTO, often a dealer or fleet city.
 - **RTO placement.** By district name, else by office town (GeoNames), else by hand. An office town is not a jurisdiction, one RTO can serve parts of two districts, and a district carved out after 2011 can share its parent's RTO. The 30 districts with no RTO office take a proxy share. Odisha's export uses the old OR codes, read as OD with the same numbers. The lowest state is Lakshadweep at 85% of RTO EVs placed.
-- **Modelled population.** WorldPop and GHSL spread people and built-up area by a model. Mumbai City plus Mumbai Suburban get 40,46,863 people in WorldPop 2025 against 1,24,42,373 in Census 2011, so per-lakh figures there run high.
+- **Modelled population.** WorldPop and GHSL spread people and built-up area by a model. Mumbai City plus Mumbai Suburban get 40,46,864 people in WorldPop 2025 against 1,24,42,373 in Census 2011, so per-lakh figures there run high.
 - **Census 2011** is still the base for households and the gap score proxy.
 - **Forecast.** The backtest over-predicts by 47% at two years out. K is assumed. Utilisation and public share are the largest levers.
+- **Fleet mix.** Measured, but by RTO in only 6 states; the other 30 use one state mix for every district. It is the stock since 2014, held constant to 2035. Three-wheelers (mostly e-rickshaws) carry the most energy per vehicle, so three-wheeler states such as Uttar Pradesh and Bihar now lead the 2030 need; how much of that energy goes through public chargers, rather than depots or swapping, is not measured.
 - **Uptime** covers oil-company stations only.
 - **Sites.** Coverage is straight-line distance, not by road. Demand follows where people live, not where they drive or park. The first sites (4 to 12 per district) reach about 7% of unserved EVs.
 - **Grid readiness** is distance only. No substation load or spare capacity data is public.

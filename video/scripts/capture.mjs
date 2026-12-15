@@ -80,7 +80,7 @@ async function hoverSelected() {
   return p;
 }
 
-// 0:00 the question: Amravati selected, 755 EVs per charger
+// 0:00 the question: Amravati selected, 574 EVs per charger
 await go('#/map?d=maharashtra-amravati', 3500);
 await shot('hook', { focus: await box('.map-sheet .milestone') });
 

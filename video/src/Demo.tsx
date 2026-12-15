@@ -233,7 +233,7 @@ function TitleCard({ title, sub }: { title: string; sub: string }) {
         <Rise at={10}><h1 style={{ fontFamily: display, fontWeight: 800, fontSize: 116, lineHeight: 1.02, margin: 0 }}>{title}</h1></Rise>
         <Rise at={22}><p style={{ fontSize: 36, color: C.mist, marginTop: 36 }}>{sub}</p></Rise>
       </div>
-      <Milestone cap="MH 03" value={755} unit="EVs per charger (modelled)" sub="Amravati, Maharashtra" at={30} />
+      <Milestone cap="MH 03" value={574} unit="EVs per charger (modelled)" sub="Amravati, Maharashtra" at={30} />
     </AbsoluteFill>
   );
 }

@@ -22,6 +22,7 @@ Ticket 9 of the finale build lifted the Maharashtra checks to all of India. Coun
 | Station spot-checks in every state: highest- and lowest-gap district, 70 districts in 36 states, against the official state count and the Tata Power and Statiq maps | Confirmation by eye for each spot-checked district (pending); district-level official counts (step 9) |
 | City clips and city scope for all 77 GHSL urban centres of 10 lakh or more | City boundaries from municipal data instead of GHSL; Thane and Navi Mumbai as their own cities |
 | Low-coverage flag: no state under 40% since the EV Charge India merge (lowest: Ladakh 48%, Lakshadweep 52%) | Better source coverage in the lowest states |
+| Measured EV fleet mix (2W / 3W / 4W) from the Parivahan vehicle-category export: by RTO in 6 states (218 districts use their own RTOs), by state in the other 30 | RTO-level mix for the remaining 30 states (their RTO queries timed out; next step, in smaller state groups); the mix of new sales by year instead of the stock since 2014 |
 | A check for newer official totals (`scripts/check_official_updates.py`, PIB feed) | Automatic monthly refresh (step 2); Parliament replies are still read by hand |
 
 ## Summary
@@ -57,7 +58,7 @@ Ticket 9 of the finale build lifted the Maharashtra checks to all of India. Coun
 
 **Why.** EV sales move fast: registrations were 23,56,971 in 2025 (`national.json`). A yearly snapshot is out of date within months.
 
-**Data needed.** Parivahan analytics exports by month. Today they sit behind a CAPTCHA and the all-India query times out, so the export is manual, in six state groups. A data-sharing route (API or bulk file) from MoRTH would make this automatic.
+**Data needed.** Parivahan analytics exports by month. Today they sit behind a CAPTCHA and the all-India query times out, so the export is manual, in six state groups. The vehicle-category export behind the fleet mix is RTO level for only six states (UP, KA, DL, GJ, RJ, TN); the next export is the same report by RTO for the other 30, a few states per query, which gives 499 more districts their own mix. A data-sharing route (API or bulk file) from MoRTH would make this automatic.
 
 ## 3. Site-submission layer
 
@@ -132,7 +133,7 @@ Ticket 9 of the finale build lifted the Maharashtra checks to all of India. Coun
 3. **Grid limits.** Add a capacity limit per site from DISCOM substation headroom (step 4), so the model cannot place more chargers than the grid can feed.
 4. **Traffic flows on highways.** Site corridor chargers by the traffic they serve, not only by spacing, with the flow-refuelling location model (Kuby and Lim, 2005), which places stations to serve the most origin-to-destination trips within vehicle range.
 
-**Why.** The method already scales: each district is its own small problem, so 439 problems solve in 9 seconds on one laptop core (largest: 2,159 variables) and the work splits cleanly across machines. A finer grid, all districts and ten times the candidates stay within minutes. What limits the answer today is the inputs, not the solver: straight-line distance, no grid limit, and demand placed where people live. The first sites reach about 7% of unserved EVs, which shows how much of the need lies beyond a first phase.
+**Why.** The method already scales: each district is its own small problem, so 439 problems solve in 6 seconds on one laptop core (largest: 2,159 variables) and the work splits cleanly across machines. A finer grid, all districts and ten times the candidates stay within minutes. What limits the answer today is the inputs, not the solver: straight-line distance, no grid limit, and demand placed where people live. The first sites reach about 7% of unserved EVs, which shows how much of the need lies beyond a first phase.
 
 **Data needed.** OpenStreetMap road network (open), DISCOM substation load (step 4), origin-destination traffic or toll-plaza counts from NHAI, and Overture places as candidates (step 8).
 

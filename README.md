@@ -32,6 +32,7 @@ Everything lives in `data/` (`data.csv` = unified table, 1,07,620 rows; `raw/` =
 | EV population | VAHAN4 dashboard (MoRTH), Y=State × X=Fuel, Excel export | Registrations by state × fuel, each year 2014–2026 + cumulative | Govt open data |
 | EV population | India Data Portal, VAHAN by RTO (`raw/vahan_rto/`) | 1,377 RTOs, 2022–2026 (HR207 is an all-India dealer total and is excluded) | ODC-BY |
 | EV population (validation) | Parivahan analytics, Vahan Public Report "RTO Wise and Fuel Data", manual CSV export in six state groups (`raw/vahan_rto/india_rto_2014-2026.csv`) | 1,412 RTOs, 2014–2026, BOV + pure EV. Checks modelled district EVs (WAPE 5.6% all India) | Govt open data |
+| EV fleet mix (2W / 3W / 4W) | Parivahan analytics, Vahan Public Report, Vehicle Category Group x ELECTRIC(BOV) + PURE EV, manual CSV export 16 Dec 2026: by RTO for UP, KA, DL, GJ, RJ, TN, by state for the other 30 (`raw/vahan_rto/parivahan_*_vehcat_ev_2014-2026_*.csv`) | 2014–2026. Sets energy per EV in the forecast, per district; see `data/README.md` | Govt open data |
 | EV population (RTO placement) | GeoNames gazetteer, India (`IN.zip`), via `scripts/build_rto_offices.py` | The office town of each RTO, to place it in a district: `raw/rto/rto_office_locations.csv` (1,413 RTOs). 63 more placed by hand in `raw/rto/rto_manual_placements.csv` | CC BY 4.0 |
 | Chargers | Tata Power EZ Charge public map | 2,572 stations with lat/lon, state, status, connectors | Scraped from public map |
 | Chargers | Statiq public map | 8,164 stations | Scraped from public map |
@@ -59,7 +60,7 @@ Everything lives in `data/` (`data.csv` = unified table, 1,07,620 rows; `raw/` =
 Some raw inputs are not in git and must be fetched into `data/raw/` before the build and pipeline run. Full list, download links and which step needs each: `data/README.md`, "Git-ignored raw files". In short:
 
 - `data/raw/chargers/bee_evyatra_snapshot_2024-12.csv`: holds contact names and phone numbers, and its reuse rights are unclear. Do not publish it.
-- `data/raw/vahan_rto/`: large RTO tables (India Data Portal) and the Parivahan RTO export (step 06, optional).
+- `data/raw/vahan_rto/`: large RTO tables (India Data Portal), the Parivahan RTO export (step 06, optional) and the Parivahan vehicle-category exports (step 03, required for the fleet mix).
 - `data/raw/roads/morth_national_highways.parquet`: large (PM GatiShakti, indiadataportal.com).
 - `data/raw/worldpop/` and `data/raw/ghsl/`: large rasters and zips (step 05).
 - `data/raw/geonames/IN.zip`: GeoNames India gazetteer (15 MB), needed only to rebuild `raw/rto/rto_office_locations.csv`, which is in git.
@@ -87,7 +88,7 @@ npm install && npm run dev   # client :5173, server :5000
 
 ## Project status
 
-- Done: data collection (seven charger sources plus official counts, RTO-level VAHAN, National Highway geometry), integration (45,361 deduplicated stations on 735 districts, 86.0% of the official 52,718), EV allocation (RTO-based for 705 districts, proxy for 30; 99.8% of RTO EVs placed in a district), per-state coverage, gap score, forecast with a low to high sensitivity range, corridors on real geometry, 2,028 candidate sites chosen by an exact covering model (MCLP, HiGHS solver) on the WorldPop grid and scaled to each district's 2030 need, web app and read-only API.
+- Done: data collection (seven charger sources plus official counts, RTO-level VAHAN, National Highway geometry), integration (45,361 deduplicated stations on 735 districts, 86.0% of the official 52,718), EV allocation (RTO-based for 705 districts, proxy for 30; 99.8% of RTO EVs placed in a district), per-state coverage, gap score, forecast with a low to high sensitivity range, corridors on real geometry, 2,140 candidate sites chosen by an exact covering model (MCLP, HiGHS solver) on the WorldPop grid and scaled to each district's 2030 need, web app and read-only API.
 - Demo script: `docs/demo-script.md`.
 - Limits: district EVs are modelled (RTOs are placed by district name or office town, which is not a jurisdiction, and a vehicle counts where it is registered); BEE data is from Dec 2024 and may include closed stations; corridor geometry is from June 2022 with holes; the forecast depends on assumed utilisation and public charging share, so it is shown as a range.
 - Still open: operator feeds, the live EV Yatra or licensed Dataful list, official RTO jurisdictions and VAHAN by owner PIN code, licences for BEE and scraped sources.

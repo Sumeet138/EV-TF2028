@@ -9,7 +9,7 @@ This folder is its own npm package. It is not part of the app build, so the app 
 1. In the repo root: `npm run build`, then `npm start` (serves the app on http://localhost:5000).
 2. Here: `npm install`, then `npx remotion browser ensure` once (downloads the headless Chrome used for capture and render).
 3. `npm run capture` (or `node scripts/capture.mjs http://localhost:<port>`) saves 21 screens as 1920x1080 PNGs in `public/shots/` and writes `src/shots.json`: for each screen, the box the camera zooms to and spotlights, and the points the cursor clicks.
-4. `npm run studio` to preview, `npm run render` to write `out/ev-infra-map-demo.mp4` (1080p, 30 fps, about 4 min 47 s).
+4. `npm run studio` to preview, `npm run render` to write `out/ev-infra-map-demo.mp4` (1080p, 30 fps, about 5 min 1 s).
 
 Re-run steps 3 and 4 after any change to the app or its data; captions with figures live in `src/scenes.ts` and must be updated by hand to match.
 
