@@ -13,6 +13,16 @@
   color: var(--ink);
 }
 
+/* With a district sheet open on desktop, sit centred in the gap between the left panels and the sheet. */
+@media (min-width: 901px) {
+  .mapview[data-sheet] .dec {
+    --dec-left: 304px;
+    --dec-gap: calc(100% - var(--dec-left) - var(--sheet-w) - var(--sp-3) * 2);
+    left: calc(var(--dec-left) + var(--dec-gap) / 2);
+    width: min(640px, calc(var(--dec-gap) - var(--sp-3)));
+  }
+}
+
 .dec-bar {
   display: flex;
   align-items: center;

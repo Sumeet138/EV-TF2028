@@ -8,7 +8,7 @@ import { setParams, useRoute, hrefFor } from '../lib/route';
 import { formatCompactIN, formatDay, formatIN, formatKm, formatPct, gapBandLabel, isUnscored } from '../lib/format';
 import { bivariateBreaks, bivariateCells, bivariateClass, bivariateMeaning, bivariateName, chargersPer1000, describeDistrict, type BivBreaks, type BivClass } from '../lib/bivariate';
 import { cameraPadding, CHARGER_GROUPS, chargerGroup, mapHeadline, outlineOf } from '../lib/mapFocus';
-import { easeOut, MOTION, reducedMotion, useCountUp } from '../lib/motion';
+import { easeOut, MOTION, reducedMotion } from '../lib/motion';
 import { googleMapsUrl, streetViewUrl } from '../lib/mapLinks';
 import { effectiveChargers } from '../lib/planning';
 import { Select, Milestone, ModelledTag } from '../ui';
@@ -455,15 +455,7 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
   const st = stateByName.get(d.state);
   const uptime = st?.uptime;
   const unscored = isUnscored(d);
-  const delay = MOTION.countDelay;
-  // useCountUp resets in an effect, so for the first render of a new district hold the numbers at 0 instead of showing the last one's.
-  const [settled, setSettled] = useState(d.id);
-  useEffect(() => setSettled(d.id), [d.id]);
-  const fresh = (v: number | null) => (settled === d.id || reducedMotion() || v == null ? v : 0);
-  const epc = fresh(useCountUp(d.evsPerCharger, d.id, delay));
-  const evs = fresh(useCountUp(d.evs, d.id, delay + MOTION.stagger));
-  const found = fresh(useCountUp(d.chargers, d.id, delay + 2 * MOTION.stagger));
-  const add = fresh(useCountUp(d.forecast[PLAN_YEAR].chargersToAdd, d.id, delay + 3 * MOTION.stagger));
+  const epc = d.evsPerCharger, evs = d.evs, found = d.chargers, add = d.forecast[PLAN_YEAR].chargersToAdd;
   const ctx = d.context;
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [d.id]);

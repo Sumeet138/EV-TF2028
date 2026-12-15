@@ -1,5 +1,5 @@
 // One timing system for orchestrated changes (DESIGN.md, Motion). CSS mirrors these in tokens.css.
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 export const MOTION = {
   camera: 800, // camera flies first
@@ -24,31 +24,9 @@ export function countAt(to: number, t: number, delay: number, dur: number): numb
   return to * easeOut((t - delay) / dur);
 }
 
-/**
- * Counts from 0 to `value` after `delay` ms, replaying when `key` changes. Reduced motion shows the value at once.
- * A null value passes straight through.
- */
-export function useCountUp(value: number | null, key: string, delay = 0): number | null {
-  // Start at 0 when a count-up will run, so the final value never flashes for a frame before the effect.
-  const [shown, setShown] = useState<number | null>(() => (value == null || reducedMotion() ? value : 0));
-  const lastKey = useRef<string | null>(null);
-  useEffect(() => {
-    const replay = lastKey.current !== key;
-    lastKey.current = key;
-    // A value change without a new key shows straight away; so does everything under reduced motion.
-    if (!replay || value == null || reducedMotion()) { setShown(value); return; }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = now - start;
-      setShown(countAt(value, t, delay, MOTION.count));
-      if (t < delay + MOTION.count) raf = requestAnimationFrame(tick);
-    };
-    setShown(0);
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); setShown(value); };
-  }, [key, value]); // eslint-disable-line react-hooks/exhaustive-deps
-  return shown;
+/** Numbers show their value at once: no count-up, so a throttled tab never shows a stale 0. Kept as a hook so callers stay unchanged. */
+export function useCountUp(value: number | null, _key: string, _delay = 0): number | null {
+  return value;
 }
 
 /** Content-box width of an element, kept current with ResizeObserver, so SVG charts draw at true pixel size. */
