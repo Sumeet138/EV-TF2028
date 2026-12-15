@@ -78,3 +78,47 @@ export function cityScope(city: City, members: { d: Pick<District, 'id' | 'evs'>
     evsPerCharger: city.evsPerCharger,
   };
 }
+
+export type UrgencyLevel = 'critical' | 'high' | 'medium' | 'low' | 'met';
+/** Urgency bands on the share of a year's need already in place. `under` is the upper edge, 0-1. */
+export const URGENCY: { level: UrgencyLevel; label: string; under: number }[] = [
+  { level: 'critical', label: 'Critical', under: 0.1 },
+  { level: 'high', label: 'High', under: 0.25 },
+  { level: 'medium', label: 'Medium', under: 0.5 },
+  { level: 'low', label: 'Low', under: 1 },
+  { level: 'met', label: 'Need met', under: Infinity },
+];
+
+export interface Urgency {
+  level: UrgencyLevel;
+  label: string;
+  inPlace: number; // 0-1, share of the year's required chargers already there
+  per1000Now: number | null; // charge points per 1,000 EVs today; null with no EVs
+  per1000Needed: number | null; // charge points per 1,000 EVs the year's need works out to
+}
+
+/**
+ * How urgent a scope's need is: the smaller the share of the year's required chargers already in place, the higher.
+ * `existing` is today's charge points on the estimator's basis (stations adjusted for coverage x connectors per station).
+ */
+export function urgency(f: Pick<Forecast, 'evs' | 'chargersRequired' | 'chargersToAdd'>, existing: number, evsNow: number): Urgency {
+  const inPlace = f.chargersRequired > 0 ? Math.min(1, Math.max(0, (f.chargersRequired - f.chargersToAdd) / f.chargersRequired)) : 1;
+  const band = URGENCY.find((u) => inPlace < u.under)!;
+  return {
+    level: band.level,
+    label: band.label,
+    inPlace,
+    per1000Now: evsNow > 0 ? (existing / evsNow) * 1000 : null,
+    per1000Needed: f.evs > 0 ? (f.chargersRequired / f.evs) * 1000 : null,
+  };
+}
+
+/** Chargers to add split into build phases: what each forecast year adds over the one before. Never negative. */
+export function phases(toAddByYear: { year: string; toAdd: number }[]): { year: string; from: string | null; add: number }[] {
+  let prev = 0;
+  return toAddByYear.map((p, i) => {
+    const add = Math.max(0, p.toAdd - prev);
+    prev = Math.max(prev, p.toAdd);
+    return { year: p.year, from: i ? String(Number(toAddByYear[i - 1].year) + 1) : null, add };
+  });
+}

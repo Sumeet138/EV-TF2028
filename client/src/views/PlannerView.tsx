@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Download, Printer, RotateCcw } from 'lucide-react';
 import { useCities, useData } from '../lib/data';
 import { useRoute, setParams } from '../lib/route';
-import { formatDay, formatIN, formatPct, formatKm, isUnscored } from '../lib/format';
-import { estimate, scopeMix } from '../lib/estimator';
-import { cityScope, effectiveChargers } from '../lib/planning';
+import { formatIN, formatPct, formatKm, isUnscored } from '../lib/format';
+import { CPS, estimate, scopeMix } from '../lib/estimator';
+import { cityScope, effectiveChargers, phases, urgency, URGENCY } from '../lib/planning';
 import { Button, Milestone, MixBar, ModelledTag, Panel, Select, Slider, Stat, Table, Tabs, type Column } from '../ui';
 import type { Forecast, ScenarioKey, Site } from '../types';
 import { FundFirst } from './FundFirst';
 import { DistrictBrief } from './DistrictBrief';
+import { AreaMap } from './AreaMap';
 import './PlannerView.css';
 import { forecastYears, PLAN_YEAR } from '../lib/horizon';
 
@@ -91,6 +92,20 @@ export default function PlannerView() {
   const cityView = useMemo(() => (city ? cityScope(city, inScope) : null), [city, inScope]);
   const total = useMemo(() => cityView?.forecast ?? sumF(inScope.map((p) => p.f)), [cityView, inScope]);
   const found = city ? city.chargers : scope.reduce((a, d) => a + d.chargers, 0);
+  // Urgency: how much of the year's need is already in place, and charge points per 1,000 EVs today against the need.
+  const urg = useMemo(() => {
+    const k = cityView?.share ?? 1;
+    const existing = scope.reduce((a, d) => a + d.chargersAdjusted, 0) * CPS * k;
+    return urgency(total, existing, cityView?.evsNow ?? scope.reduce((a, d) => a + d.evs, 0));
+  }, [total, scope, cityView]);
+  // Build phases: the same scope, scenario and assumptions in every forecast year.
+  const years = useMemo(() => forecastYears(national) as Year[], [national]);
+  const build = useMemo(() => phases(years.map((y) => {
+    const fs = scope.map((d) => ({ d, f: estimate(d, y, scen, overrides, scenarios) }));
+    return { year: y, toAdd: city ? cityScope(city, fs).forecast.chargersToAdd : sumF(fs.map((x) => x.f)).chargersToAdd };
+  })), [years, scope, city, scen, overrides, scenarios]);
+  const buildMax = Math.max(...build.map((b) => b.add), 1);
+  const typeMax = Math.max(...TYPES.map(([k]) => total.byType[k]), 1);
   const uptime = stateByName.get(state)?.uptime;
   const effective = effectiveChargers(found, uptime);
   const briefDistrict = !city && dist !== ALL ? districtById.get(dist) : undefined;
@@ -140,6 +155,8 @@ export default function PlannerView() {
   };
 
   const siteCols: Column<Site>[] = [
+    // Rank is within a district, so it only reads as an order (and matches the map numbers) when one district is in scope.
+    ...(scope.length === 1 ? [{ key: 'k', header: 'Rank', align: 'right', render: (s) => s.rank } satisfies Column<Site>] : []),
     { key: 'd', header: 'District', render: (s) => districtById.get(s.districtId)?.name ?? s.districtId },
     { key: 't', header: 'Type', render: (s) => TYPES.find((t) => t[0] === s.chargerType)?.[1] ?? s.chargerType },
     { key: 'c', header: 'Connectors', align: 'right', render: (s) => formatIN(s.connectors) },
@@ -156,6 +173,7 @@ export default function PlannerView() {
       </header>
 
       <div className="plan-grid">
+        <div className="plan-side">
         <Panel title="Inputs" className="plan-in" actions={<Button variant="ghost" onClick={reset} disabled={!changed.length}><RotateCcw aria-hidden="true" /> Reset to defaults</Button>}>
           <div className="plan-fields">
             <div className="field">
@@ -186,7 +204,7 @@ export default function PlannerView() {
             )}
             {!city && <Select label="District (optional)" value={dist}
               options={[{ value: ALL, label: 'All districts' }, ...inState.map((d) => ({ value: d.id, label: d.name }))]} onChange={pickDist} />}
-            <Select label="Year" value={year} options={(forecastYears(national) as Year[]).map((y) => ({ value: y, label: y }))} onChange={setYear} />
+            <Select label="Year" value={year} options={years.map((y) => ({ value: y, label: y }))} onChange={setYear} />
           </div>
           <Tabs label="Scenario" value={scen} items={SCEN} onChange={setScen} />
           <div className="plan-mix">
@@ -212,6 +230,13 @@ export default function PlannerView() {
             {changed.length ? <ul>{changed.map((c) => <li key={c}>{c}</li>)}</ul> : <p>None. Using the defaults.</p>}
           </div>
         </Panel>
+        {scope.length > 0 && (
+          <Panel title={`Area: ${scopeName}`}>
+            <AreaMap focus={scope} city={city} sites={picks} onOpen={openDistrict} />
+            {!city && dist === ALL && <p className="plan-sub">Select a district on the map to plan it.</p>}
+          </Panel>
+        )}
+        </div>
 
         <div className="plan-out">
           <Panel title={`${scopeName} in ${year}, ${scen} scenario`}
@@ -224,32 +249,50 @@ export default function PlannerView() {
             </dl>
             {city && cityView && (
               <p className="plan-sub">
-                Inside the {city.name} urban centre ({formatIN(city.areaKm2)} km²): {formatIN(cityView.population2025)} people <ModelledTag />,{' '}
-                {formatIN(cityView.evsNow)} EVs today <ModelledTag />, {formatIN(cityView.chargers)} chargers found,{' '}
+                Inside the {city.name} urban centre ({formatIN(city.areaKm2)} km²): {formatIN(cityView.population2025)} people and{' '}
+                {formatIN(cityView.evsNow)} EVs today, both modelled; {formatIN(cityView.chargers)} chargers found,{' '}
                 {cityView.evsPerCharger == null ? 'no' : formatIN(cityView.evsPerCharger)} EVs per charger. {year} figures are the district totals
                 {' '}times {formatPct(cityView.share)}, the city's share of its districts' modelled EVs.
               </p>
             )}
+            <div className="plan-urg" data-u={urg.level}>
+              <h3 className="plan-h3">
+                Urgency <span className="plan-urg-chip"><i aria-hidden="true" />{urg.label}</span> <ModelledTag />
+              </h3>
+              <dl className="plan-stats">
+                <Stat label={`Of the ${year} need in place`} value={formatPct(urg.inPlace)} />
+                <Stat label="Charge points per 1,000 EVs today" value={formatIN(urg.per1000Now, 1)} />
+                <Stat label={`Needed per 1,000 EVs in ${year}`} value={formatIN(urg.per1000Needed, 1)} />
+              </dl>
+              <p className="plan-sub">
+                Urgency follows the share of the {year} need already in place:{' '}
+                {URGENCY.filter((u) => u.under < 1).map((u) => `under ${formatPct(u.under)} ${u.label}`).join(', ')}, otherwise {URGENCY.find((u) => u.under === 1)?.label}.
+              </p>
+              <ul className="plan-split plan-build" aria-label="Chargers to add by build phase">
+                {build.map((b, i) => (
+                  <li key={b.year}>
+                    <span>{['Now', 'Next', 'Later'][i] ?? 'Later'}, {b.from ? `${b.from} to ${b.year}` : `by ${b.year}`}</span>
+                    <span className="plan-bar"><i style={{ width: `${(b.add / buildMax) * 100}%` }} /></span>
+                    <b>{formatIN(b.add)}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <dl className="plan-stats plan-today">
               <Stat label="Chargers found today" value={formatIN(found)} />
               <Stat label="Effective chargers" value={effective == null ? 'No figure' : formatIN(effective)} unit="oil-company stations only" />
             </dl>
-            {uptime && (
-              <p className="plan-sub plan-note">
-                Effective chargers = chargers found x {formatPct(uptime.share)}, the share of {state}'s oil-company stations working on {formatDay(uptime.asOf)}.
-                {' '}It covers oil-company stations only and is not used in the estimates.
-              </p>
-            )}
-            <h3 className="plan-h3">Type split <ModelledTag /></h3>
-            <ul className="plan-split">
-              {TYPES.map(([k, label]) => {
-                const v = total.byType[k];
-                const max = Math.max(...TYPES.map(([kk]) => total.byType[kk]), 1);
-                return (
-                  <li key={k}><span>{label}</span><span className="plan-bar"><i style={{ width: `${(v / max) * 100}%` }} /></span><b>{formatIN(v)}</b></li>
-                );
-              })}
-            </ul>
+            <details className="plan-adjust plan-types">
+              <summary>
+                Type split <ModelledTag />
+                <span className="plan-types-sum">{TYPES.map(([k, label]) => `${label} ${formatIN(total.byType[k])}`).join(', ')}</span>
+              </summary>
+              <ul className="plan-split">
+                {TYPES.map(([k, label]) => (
+                  <li key={k}><span>{label}</span><span className="plan-bar"><i style={{ width: `${(total.byType[k] / typeMax) * 100}%` }} /></span><b>{formatIN(total.byType[k])}</b></li>
+                ))}
+              </ul>
+            </details>
           </Panel>
 
           <Panel title={`Next stops in ${state}`}>

@@ -88,3 +88,61 @@
 .ff-dot { transition: fill 140ms var(--ease-out); }
 @media (max-width: 1180px) { .plan-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+
+/* Left column: inputs, then the area being planned. */
+.plan-side { display: grid; gap: var(--sp-4); min-width: 0; }
+
+/* Urgency: one chip, three ratios, then the build phases. */
+.plan-urg { margin: var(--sp-2) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.plan-urg .plan-stats { margin-bottom: var(--sp-2); }
+.plan-urg-chip { display: inline-flex; align-items: center; gap: var(--sp-2); padding: 2px var(--sp-3) 2px var(--sp-2); border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-13); font-weight: 600; }
+.plan-urg-chip i { width: 10px; height: 10px; border-radius: 999px; background: var(--gap-none); }
+.plan-urg[data-u="critical"] .plan-urg-chip i { background: var(--gap-5); }
+.plan-urg[data-u="high"] .plan-urg-chip i { background: var(--gap-4); }
+.plan-urg[data-u="medium"] .plan-urg-chip i { background: var(--gap-3); }
+.plan-urg[data-u="low"] .plan-urg-chip i { background: var(--gap-2); }
+.plan-urg[data-u="met"] .plan-urg-chip i { background: var(--gap-1); border: 1px solid var(--line); }
+.plan-build { margin-top: var(--sp-3); }
+.plan-build li { grid-template-columns: 150px 1fr 70px; }
+.plan-build .plan-bar i { background: var(--rani); }
+.plan-types summary { gap: var(--sp-2); }
+.plan-types-sum { margin-left: auto; font-weight: 400; font-size: var(--fs-13); color: var(--ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+.plan-types[open] .plan-types-sum { display: none; }
+.plan-types .plan-split { margin-top: var(--sp-2); }
+
+/* Area map: plain SVG, so it prints as drawn. */
+.areamap { margin: 0; display: grid; gap: var(--sp-2); }
+.areamap svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; }
+.areamap-ground { fill: var(--chalk); }
+.areamap-near { fill: var(--white); stroke: var(--line); stroke-width: 1; }
+.areamap-focus { fill: var(--gap-none); stroke: var(--white); stroke-width: 1; stroke-linejoin: round; }
+.areamap-focus[data-b="1"], .areamap-sw[data-b="1"] { fill: var(--gap-1); background: var(--gap-1); }
+.areamap-focus[data-b="2"], .areamap-sw[data-b="2"] { fill: var(--gap-2); background: var(--gap-2); }
+.areamap-focus[data-b="3"], .areamap-sw[data-b="3"] { fill: var(--gap-3); background: var(--gap-3); }
+.areamap-focus[data-b="4"], .areamap-sw[data-b="4"] { fill: var(--gap-4); background: var(--gap-4); }
+.areamap-focus[data-b="5"], .areamap-sw[data-b="5"] { fill: var(--gap-5); background: var(--gap-5); }
+.areamap-focus.is-link { cursor: pointer; }
+.areamap-focus.is-link:hover { stroke: var(--ink); stroke-width: 2; }
+.areamap-city { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.areamap-city-case { fill: none; stroke: var(--white); stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
+.areamap-chargers circle { fill: var(--white); stroke: var(--ink); stroke-width: 0.75; pointer-events: none; }
+.areamap-sites circle { fill: var(--marigold); stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+.areamap-sites text { font-size: 12px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+.areamap-scale path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.areamap-scale text { font-size: 12px; fill: var(--ink); paint-order: stroke; stroke: var(--chalk); stroke-width: 3px; }
+.areamap-key { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-12); color: var(--ink-soft); }
+.areamap-key span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.areamap-ramp { gap: 2px !important; }
+.areamap-ramp i:first-of-type { margin-left: var(--sp-2); }
+.areamap-ramp i:last-of-type { margin-right: var(--sp-2); }
+.areamap-sw { width: 12px; height: 12px; border-radius: 2px; background: var(--gap-none); display: inline-block; }
+.areamap-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--white); border: 1px solid var(--ink); display: inline-block; }
+.areamap-dot.is-site { width: 11px; height: 11px; background: var(--marigold); border-width: 1.5px; }
+.areamap-line { width: 16px; border-top: 1.5px dashed var(--ink); display: inline-block; }
+
+@media print {
+  .brief-today { display: grid; grid-template-columns: minmax(0, 1fr) 62mm; gap: 12pt; align-items: start; }
+  .brief-foot { font-size: 8pt; }
+  .brief .areamap, .brief .areamap * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .brief .areamap-key { font-size: 8pt; gap: 2pt 8pt; }
+}

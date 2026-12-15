@@ -1,10 +1,11 @@
 import { useData } from '../lib/data';
-import { estimate, type Overrides } from '../lib/estimator';
+import { CPS, estimate, type Overrides } from '../lib/estimator';
 import { formatCoord, formatDay, formatIN, formatKm, formatPct, gapBandLabel } from '../lib/format';
 import { googleMapsUrl } from '../lib/mapLinks';
-import { effectiveChargers } from '../lib/planning';
+import { effectiveChargers, urgency } from '../lib/planning';
 import type { District } from '../types';
 import { PLAN_YEAR } from '../lib/horizon';
+import { AreaMap } from './AreaMap';
 
 const TYPES = [['ac', 'AC'], ['dc30', 'DC 30 kW'], ['dc60', 'DC 60 kW'], ['dc120', 'DC 120 kW']] as const;
 /** Source layers a district brief rests on. */
@@ -19,6 +20,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
   const st = stateByName.get(d.state);
   const eff = effectiveChargers(d.chargers, st?.uptime);
   const range = { low: estimate(d, PLAN_YEAR, 'low', overrides, scenarios), base: estimate(d, PLAN_YEAR, 'base', overrides, scenarios), high: estimate(d, PLAN_YEAR, 'high', overrides, scenarios) };
+  const urg = urgency(range.base, d.chargersAdjusted * CPS, d.evs);
   const top = sites.filter((s) => s.districtId === d.id).sort((a, b) => a.rank - b.rank).slice(0, 5);
   const sources = meta.sources.filter((s) => BRIEF_LAYERS.test(s.layer) && !/pending/i.test(s.name)).map((s) => s.name);
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -35,6 +37,8 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
 
       <section>
         <h2>Today</h2>
+        <div className="brief-today">
+        <div>
         <dl className="brief-nums">
           <div><dt>Registered EVs (M)</dt><dd>{formatIN(d.evs)}</dd></div>
           <div><dt>Chargers found</dt><dd>{formatIN(d.chargers)}</dd></div>
@@ -48,6 +52,9 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
         )}
         <h3>Why this district rates {gapBandLabel(d.gapBand)}</h3>
         <ul>{d.gapDrivers.map((g) => <li key={g}>{g}</li>)}</ul>
+        </div>
+        <AreaMap focus={[d]} sites={top} />
+        </div>
       </section>
 
       <section>
@@ -64,6 +71,9 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
             ))}
           </tbody>
         </table>
+        <p className="brief-small">
+          Urgency, base: <strong>{urg.label}</strong>. {formatPct(urg.inPlace)} of the {PLAN_YEAR} need is in place; {formatIN(urg.per1000Now, 1)} charge points per 1,000 EVs today, {formatIN(urg.per1000Needed, 1)} needed in {PLAN_YEAR}.
+        </p>
         <p className="brief-small">Type split, base: {TYPES.map(([k, l]) => `${l} ${formatIN(range.base.byType[k])}`).join(', ')}.</p>
       </section>
 
@@ -91,7 +101,7 @@ export function DistrictBrief({ d, overrides, changed }: { d: District; override
         {changed.length ? <ul>{changed.map((c) => <li key={c}>{c}</li>)}</ul> : <p>None. The estimates use the default assumptions.</p>}
       </section>
 
-      <footer className="brief-small">
+      <footer className="brief-small brief-foot">
         <strong>Sources:</strong> {sources.join('; ')}. The charger inventory covers part of the official station count, so a gap may be missing data, not a missing charger. Method and every assumption: the Method page.
       </footer>
     </article>
