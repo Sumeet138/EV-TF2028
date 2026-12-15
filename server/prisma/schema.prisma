@@ -95,6 +95,19 @@ model City {
 }
 
 /// Decisions: one conversation per thread of questions. Kept across re-seeds.
+/// Reference facts from public sources, one row per CSV row under data/raw/<category>/: state EV tariffs and policies,
+/// e-bus allocations, tourist visits, population projections, place counts. Read by the Decisions tool state_facts.
+model Reference {
+  id       Int     @id @default(autoincrement())
+  category String /// policy, ebus, tourism, projections, economy: the folder under data/raw
+  dataset  String /// the file it came from, relative to data/raw
+  state    String? /// our state name; null for India totals and unassigned rows
+  data     String /// JSON, the CSV row exactly as read (every column, as text)
+
+  @@index([category, state])
+  @@index([dataset])
+}
+
 model Conversation {
   id        String @id
   context   String /// the screen when it started, e.g. "district Amravati, Maharashtra is selected"

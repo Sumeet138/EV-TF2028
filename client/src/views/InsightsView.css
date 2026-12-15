@@ -1,6 +1,6 @@
 /* Insights. A sticky scope bar, then the figures and charts beside a docked Decisions panel (one column under 1180px). */
-/* The page fills main (App.css). The scope bar is a fixed header; the content column scrolls; the chat is docked full height. */
-.ins { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+/* The page fills main (App.css): a fixed scope bar, then one scrolling column; the Decisions bar floats at the bottom. */
+.ins { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .ins .panel { padding: var(--sp-5); border-radius: 14px; }
 .ins .panel-head { margin-bottom: var(--sp-2); }
 .ins .panel-head h2 { font: 600 var(--fs-16)/1.25 var(--font-display); }
@@ -37,13 +37,11 @@ a.btn { text-decoration: none; }
 .ins-actions .btn { height: 36px; min-height: 36px; }
 
 /* ---------- Body: the scrolling content and the docked chat ---------- */
-.ins-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 420px); }
+.ins-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .ins-main {
-  min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain;
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sp-5);
-  padding: var(--sp-5) var(--sp-6) var(--sp-7);
+  max-width: 1320px; margin: 0 auto; padding: var(--sp-5) var(--sp-6) calc(var(--sp-7) + 72px); /* room for the ask bar */
 }
-.ins-ask { min-height: 0; padding: var(--sp-3); border-left: 1px solid var(--line); background: var(--chalk); }
 
 /* ---------- Figures ---------- */
 .ins-figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); min-width: 0; }
@@ -63,6 +61,13 @@ a.btn { text-decoration: none; }
   display: inline-flex; align-items: center; margin-left: var(--sp-2); padding: 0 var(--sp-2); height: 20px; border-radius: 6px;
   font-size: var(--fs-12); font-weight: 600; color: var(--rani); border: 1px solid var(--rani); white-space: nowrap; cursor: help;
 }
+
+/* Context strip: measured facts that frame the gap */
+.ins-context { margin: 0; display: grid; grid-template-columns: minmax(260px, 1.4fr) repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-3) var(--sp-6); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.ins-context > div { display: grid; gap: var(--sp-1); align-content: start; min-width: 0; }
+.ins-context dt { font-size: var(--fs-12); font-weight: 600; color: var(--ink-soft); }
+.ins-context dd { margin: 0; font-size: var(--fs-13); color: var(--ink-soft); }
+.ins-context dd b { font: 600 var(--fs-16)/1.2 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; margin-right: var(--sp-1); }
 
 /* Gap band pill: swatch plus word, never colour alone */
 .ins-pill {
@@ -165,20 +170,17 @@ a.btn { text-decoration: none; }
 .ins-line.ratio path { stroke: var(--series-ratio); }
 .ins-line.ratio circle { fill: var(--series-ratio); }
 
-/* Narrow: one scrolling column, the chat after the content at a fixed height. */
-@media (max-width: 1179px) {
-  .ins { height: auto; }
-  .ins-body { display: block; }
-  .ins-main { overflow: visible; }
-  .ins-ask { height: 600px; padding: 0 var(--sp-6) var(--sp-6); border-left: 0; }
-}
 @media (max-width: 900px) {
+  /* Small screens: the whole page scrolls (scope bar included) and the ask bar sticks to the bottom edge. */
+  .ins { display: block; overflow: auto; }
+  .ins-body { overflow: visible; }
+  .ins .dec { position: sticky; left: auto; right: auto; bottom: var(--sp-3); transform: none; width: auto; margin: 0 var(--sp-3); }
+  .ins-context { grid-template-columns: minmax(0, 1fr); }
   .ins-scope { padding: var(--sp-3) var(--sp-4); }
   .ins-field, .ins-field .select { width: 100% !important; }
-  .ins-ask { height: 560px; padding: 0 var(--sp-4) var(--sp-4); }
   .ins-scope-fields { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
   .ins-scope-fields > [role='group'] { grid-column: 1 / -1; }
-  .ins-main { padding: var(--sp-4); gap: var(--sp-4); }
+  .ins-main { padding: var(--sp-4) var(--sp-4) calc(var(--sp-6) + 72px); gap: var(--sp-4); }
   .ins-pair { grid-template-columns: minmax(0, 1fr); }
   .ins-figures h1 { font-size: var(--fs-20); }
   .ins-sentence { font-size: var(--fs-14); }

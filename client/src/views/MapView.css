@@ -168,6 +168,8 @@
 .map-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); margin: 0; font-size: var(--fs-13); }
 .map-facts dt { color: var(--ink-soft); font-size: var(--fs-12); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
 .map-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.map-mix { display: grid; gap: var(--sp-2); }
+.map-mix h3 { font-size: var(--fs-14); font-stretch: 100%; }
 .map-ctx { border-top: 1px solid var(--line); padding-top: var(--sp-3); }
 .map-ctx h3 { font-size: var(--fs-13); font-stretch: 100%; margin-bottom: var(--sp-2); }
 .map-ctx ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-4); font-size: var(--fs-13); color: var(--ink-soft); }

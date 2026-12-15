@@ -1,5 +1,5 @@
 // Same formula as scripts/pipeline/03_forecast.py `estimate`. Keep constants in sync; estimator.check.ts proves parity.
-import type { District, Forecast, ScenarioKey, Scenarios } from '../types';
+import type { District, FleetMix, Forecast, ScenarioKey, Scenarios } from '../types';
 
 export const HOURS = 16;
 export const POWER = { ac: 7.4, dc30: 30, dc60: 60, dc120: 120 };
@@ -11,11 +11,23 @@ export const SPACING_KM = 3;
 export const ramp = (year: number) => 0.3 + 0.07 * (year - 2025);
 
 export type Overrides = Partial<Scenarios['defaults']>;
+
+/** EV-weighted average of the districts' measured mixes: the planner's default for a state or city scope. */
+export function scopeMix(districts: Pick<District, 'evs' | 'fleetMix'>[]): FleetMix | null {
+  const w = districts.reduce((a, d) => a + d.evs, 0);
+  if (!districts.length || w <= 0) return districts[0]?.fleetMix ?? null;
+  const share = (t: '2W' | '3W') => districts.reduce((a, d) => a + d.fleetMix[t] * d.evs, 0) / w;
+  const m2 = share('2W'), m3 = share('3W');
+  return { '2W': m2, '3W': m3, '4W': Math.max(0, 1 - m2 - m3) };
+}
 type Year = '2027' | '2030' | '2035';
 
 const round = (x: number) => Math.floor(x + 0.5);
 
-/** Base-scenario EVs come from district.forecast[year]; other scenarios scale by the national series ratio. */
+/**
+ * Base-scenario EVs come from district.forecast[year]; other scenarios scale by the national series ratio.
+ * Fleet mix: overrides.fleetMix when the planner's sliders set one, else the district's measured mix (as in 03_forecast.py).
+ */
 export function estimate(
   district: District,
   year: Year,
@@ -23,7 +35,7 @@ export function estimate(
   overrides: Overrides,
   scenarios: Scenarios,
 ): Forecast {
-  const d = { ...scenarios.defaults, ...overrides };
+  const d = { ...scenarios.defaults, fleetMix: district.fleetMix ?? scenarios.defaults.fleetMix, ...overrides };
   const y = Number(year);
   const nat = (k: ScenarioKey) => scenarios.series[k].find((p) => p.year === y)!.evs;
   const evs = district.forecast[year].evs * (nat(scenario) / nat('base'));

@@ -68,6 +68,7 @@ fc = pd.read_csv(need("districts_forecast.csv"))
 st = pd.read_csv(need("states.csv"))
 chg = pd.read_csv(need("chargers_clean.csv"))
 scen = json.loads(need("scenarios.json").read_text())
+fmix = json.loads(need("fleetmix.json").read_text())  # measured fleet mix, written by 03_forecast.py
 corr = json.loads(need("corridors.json").read_text())
 sites = json.loads(need("sites.json").read_text())
 valid = json.loads(need("validation.json").read_text(encoding="utf-8"))  # written by 06_validation.py
@@ -99,7 +100,7 @@ unscored = d.gapScore.isna()  # no Census match: shown with score 0 / band 1 and
 assert unscored.sum() <= 5 and d.gapDrivers[unscored].str.contains("no gap score").all(), "unexpected unscored districts"
 d.loc[unscored, ["gapScore", "gapBand", "population", "urbanShare", "nightlights"]] = [0, 1, 0, 0, 0]
 d[["population", "urbanShare", "nightlights"]] = d[["population", "urbanShare", "nightlights"]].fillna(0)
-for c in ["evsByYear", "gapDrivers"]:
+for c in ["evsByYear", "gapDrivers", "fleetMix"]:
     d[c] = jcol(d, c)
 
 FY = ["2027", "2030", "2035"]
@@ -123,10 +124,10 @@ for r in d.forecast:
 
 D_COLS = ["id", "name", "state", "code", "lat", "lon", "areaKm2", "population", "urbanShare", "nightlights", "evs", "evsByYear",
           "chargers", "chargersAdjusted", "connectors", "evsPerCharger", "coverageKm", "within3kmShare", "substations",
-          "tollPlazas", "evsSource", "gapScore", "gapBand", "gapDrivers", "confidence", "forecast"]
+          "tollPlazas", "evsSource", "gapScore", "gapBand", "gapDrivers", "confidence", "forecast", "fleetMix", "fleetMixSource", "fleetMixEvs"]
 dist = d[D_COLS].copy()
 dist = dist.astype(object).where(dist.notna(), None)
-districts = records(dist, ints=["population", "evs", "chargers", "substations", "tollPlazas", "gapBand"], nullable_ints=["connectors"])
+districts = records(dist, ints=["population", "evs", "chargers", "substations", "tollPlazas", "gapBand", "fleetMixEvs"], nullable_ints=["connectors"])
 assert len(districts) == len(base) > 700
 id_index = {x["id"]: i for i, x in enumerate(districts)}
 
@@ -139,6 +140,9 @@ S_COLS = ["name", "evs", "evsByYear", "evShare2025", "chargers", "chargersAdjust
 sdf = st[S_COLS].astype(object)
 sdf = sdf.where(sdf.notna(), None)
 states = records(sdf, ints=["evs", "chargers", "gapBand", "districts", "chargersToAdd2030"])
+for x in states:  # measured fleet mix (03_forecast.py): the state's own, or the national one under 200 EVs
+    m = fmix["states"][x["name"]]
+    x.update({"fleetMix": m["fleetMix"], "fleetMixSource": m["fleetMixSource"], "fleetMixLevel": m["level"]})
 assert {s["name"] for s in states} == set(STATES)
 
 # ---------- national.json ----------
@@ -159,6 +163,9 @@ national = {
     "evSeries": [{"year": y, "evs": int(v)} for y, v in sorted(ev_year.items())],
     "chargersToAdd": {y: int(sum(x["forecast"][y]["chargersToAdd"] for x in districts)) for y in FY},
     "chargersToAddRange": json.loads((OUT / "scenarios.json").read_text()).get("sensitivity"),
+    "fleetMix": {**fmix["national"]["fleetMix"]},
+    "fleetMixEvs": fmix["national"]["evs"],
+    "fleetMixExcludedShare": fmix["national"]["excludedShare"],
 }
 
 # ---------- context fields (step 05): added on top, existing fields untouched ----------
@@ -381,6 +388,18 @@ spot_ok = ({s["state"] for s in sc_states} == {s["name"] for s in states if s["c
                    and s["districts"][0]["gapScore"] >= s["districts"][-1]["gapScore"] for s in sc_states)
            and all(districts[id_index[d["id"]]]["state"] == s["state"] and d["confirmedByEye"] == "pending" for s, d in sc_d)
            and all(sum(d["operatorMap"][k] for _, d in sc_d) <= op_tot[k] for k in op_tot))
+# fleet mix: shares, sources, and the category export against the fuel export (data/raw/vahan_rto/india_rto_2014-2026.csv)
+MIX_SRC = {"rto", "state", "national-fallback"}
+mix_bad = [x["id"] for x in districts if set(x["fleetMix"]) != {"2W", "3W", "4W"} or abs(sum(x["fleetMix"].values()) - 1) > 1e-9
+           or min(x["fleetMix"].values()) < 0]
+fuel_file = RAW / "vahan_rto" / "india_rto_2014-2026.csv"
+fuel = pd.read_csv(fuel_file)
+code_state = {v[0]: k for k, v in STATES.items()} | {"OR": "Odisha", "TG": "Telangana", "DD": "Dadra and Nagar Haveli and Daman and Diu"}
+fuel_st = fuel.groupby(fuel.state_code.map(code_state)).evs.sum()
+MIX_TOL, MIX_TOL_MIN = 0.02, 1000  # within 2% for every state with 1,000 EVs or more; smaller ones listed
+mix_diff = {s: v["allEvs"] / fuel_st[s] - 1 for s, v in fmix["states"].items()}
+mix_off = [s for s, e in mix_diff.items() if abs(e) > MIX_TOL]
+mix_off_big = [s for s in mix_off if fuel_st[s] >= MIX_TOL_MIN]
 checks = [
     ("Every district has a polygon and a data row", len(districts) == len(g) == geo.id.nunique(), f"{len(districts)} districts, {len(g)} polygons"),
     ("District population within 5% of Census 2011 total", abs(sum(x["population"] for x in districts) / pop_c - 1) < 0.05,
@@ -439,6 +458,12 @@ checks = [
          for k in ("national", "maharashtra")),
      "national stock " + ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in valid["backtest"]["national"] if r["measure"] == "stock")
      + "; Maharashtra EVs " + ", ".join(f"{r['year']} {r['errorPct']:+.1f}%" for r in valid["backtest"]["maharashtra"] if r["measure"] == "stock")),
+    ("Fleet mix shares (2W, 3W, 4W) are non-negative and sum to 1 in every district", not mix_bad, f"{len(districts)} districts" if not mix_bad else f"{len(mix_bad)} bad, e.g. {mix_bad[:3]}"),
+    ("Every district names its fleet mix source", all(x["fleetMixSource"] in MIX_SRC for x in districts),
+     ", ".join(f"{k} {sum(x['fleetMixSource'] == k for x in districts)}" for k in sorted(MIX_SRC))),
+    ("Vehicle-category EVs per state within 2% of the fuel export (states with 1,000+ EVs)", not mix_off_big and set(mix_diff) == set(STATES),
+     f"{len(mix_diff)} states, largest gap {max((abs(e) for s, e in mix_diff.items() if fuel_st[s] >= MIX_TOL_MIN), default=0):.2%}"
+     + (f"; small states outside 2%: " + ", ".join(f"{s} {fmix['states'][s]['allEvs']:,} vs {int(fuel_st[s]):,}" for s in mix_off) if mix_off else "")),
     ("Polygon file under 2 MB", (STAGE / "districts.geojson").stat().st_size < MAX_GEO, f"{(STAGE / 'districts.geojson').stat().st_size / 2**20:.2f} MB, tolerance {tol:.3f} deg"),
 ]
 assump.append({"id": "charger-snapshots", "label": "Charger source snapshot dates",
@@ -497,6 +522,9 @@ assump += [
 ]
 sources.append({"name": "Ministry of Heavy Industries via ANI (12 Aug 2026)", "layer": "Installed EV chargers, national (footnote only)",
                 "rows": 1, "licence": "News report of a government release", "url": "https://www.aninews.in/news/business/indias-ev-charging-network-expands-to-67657-1672-lakh-evs-sold-under-fame-ii20260812142901/"})
+sources.append({"name": "Parivahan analytics dashboard (vehicle category export)", "layer": "EV fleet mix 2W / 3W / 4W: by RTO in 6 states, by state in 30",
+                "rows": int(fmix["rto"]["rtos"] + len([s for s in fmix["states"].values() if s["level"] == "state"])),
+                "licence": "Govt open data (manual export, git-ignored)", "url": "https://analytics.parivahan.gov.in/analytics/vahanpublicreport"})
 sources.append({"name": "Parivahan analytics dashboard (RTO export, all states)", "layer": "Validation: EV registrations by RTO, 2014-2026",
                 "rows": int(vh.get("rtos", 0)), "licence": "Govt open data (manual export, git-ignored)", "url": "https://analytics.parivahan.gov.in"})
 # Policy moments marked on the Scorecard time charts. Dates from the scheme notifications.

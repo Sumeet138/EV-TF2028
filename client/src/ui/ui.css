@@ -108,6 +108,25 @@
   background: color-mix(in srgb, var(--indigo-dye) 10%, var(--white)); border: 1px solid color-mix(in srgb, var(--indigo-dye) 35%, var(--white));
   transition: border-color var(--dur-1) var(--ease-out);
 }
+/* Measured tag: same chip as Modelled, in ink, for figures read straight from a source */
+.tag-measured {
+  display: inline-flex; align-items: center; padding: 0 var(--sp-2); height: 18px; border-radius: var(--radius-chip);
+  font: 600 var(--fs-12)/1 var(--font-body); color: var(--ink); white-space: nowrap;
+  background: var(--white); border: 1px solid var(--line);
+}
+
+/* MixBar: 2W / 3W / 4W shares as one stacked bar */
+.mixbar { display: grid; gap: var(--sp-1); }
+.mixbar-bar { display: flex; height: 10px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--line) 50%, var(--white)); }
+.mixbar-bar i { display: block; height: 100%; transition: width var(--dur-2) var(--ease-out); }
+.mixbar [data-k="2W"] { background: var(--cat-1); }
+.mixbar [data-k="3W"] { background: var(--cat-2); }
+.mixbar [data-k="4W"] { background: var(--cat-3); }
+.mixbar-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-12); color: var(--ink-soft); }
+.mixbar-legend > span { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.mixbar-legend i { width: 8px; height: 8px; border-radius: 2px; }
+.mixbar-legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .mixbar-bar i { transition: none; } }
 
 /* Panel: flat, bordered */
 .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-panel); padding: var(--sp-4); }

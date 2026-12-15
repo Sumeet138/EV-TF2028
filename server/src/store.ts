@@ -43,6 +43,10 @@ export interface Store {
   chargers(filter?: { state?: string; districtId?: string }): Promise<ChargerRecord[]>;
   corridors(): Promise<Row[]>;
   sites(districtId?: string): Promise<Row[]>;
+  /** Reference facts for a state (and India totals) from public sources, by category; only the SQLite store has them. */
+  references?(state: string | null, category?: string): Promise<{ category: string; dataset: string; state: string | null; data: Record<string, string> }[]>;
+  /** Changes whenever the underlying data changes (a re-seed), so caches built on the store know to rebuild. */
+  revision(): number;
 }
 
 /** The store over the pipeline's JSON files. Loaded once; a missing file stops the server with the file name. */
@@ -80,6 +84,7 @@ export function jsonStore(dir: string): Store {
 
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   return {
+    revision: () => 0, // the files are read once
     dataset: async (name) => read(name),
     national: async () => read<Row>('national'),
     meta: async () => meta,

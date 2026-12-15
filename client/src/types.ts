@@ -5,6 +5,10 @@
 export type DistrictId = string;
 
 export type GapBand = 1 | 2 | 3 | 4 | 5; // 1 well served, 5 critical
+/** Share of EVs by class, 0-1, summing to 1. 4W includes goods vehicles; buses and other classes are left out. */
+export type FleetMix = Record<'2W' | '3W' | '4W', number>;
+/** Where a fleet mix comes from: the district's own placed RTOs, its state, or the national mix (state under 200 EVs). */
+export type FleetMixSource = 'rto' | 'state' | 'national-fallback';
 export type Confidence = 'high' | 'medium' | 'low';
 
 export interface District {
@@ -33,7 +37,10 @@ export interface District {
   gapBand: GapBand;
   gapDrivers: string[]; // Up to 3 plain-language reasons
   confidence: Confidence;
-  forecast: Record<'2027' | '2030' | '2035', Forecast>;
+  forecast: Record<'2027' | '2030' | '2035', Forecast>; // uses fleetMix
+  fleetMix: FleetMix; // MEASURED: Parivahan vehicle-category export, BOV + pure EV, 2014-2026
+  fleetMixSource: FleetMixSource;
+  fleetMixEvs: number; // 2W + 3W + 4W EVs the mix is measured on (the district's RTOs, its state, or India)
   // Context (step 05). Optional so older files still type-check.
   population2025?: number; // MODELLED: WorldPop 2025, 1 km, district zonal sum
   chargersPerLakh?: number; // chargers / population2025 x 100,000
@@ -79,6 +86,9 @@ export interface State {
   gapBand: GapBand;
   districts: number;
   chargersToAdd2030: number;
+  fleetMix: FleetMix; // MEASURED: the state's own mix, or the national one under 200 EVs
+  fleetMixSource: Exclude<FleetMixSource, 'rto'>;
+  fleetMixLevel: 'rto' | 'state'; // Granularity of the export for this state: by RTO (UP, KA, DL, GJ, RJ, TN) or state total
   // Context (step 05)
   population2025?: number;
   chargersPerLakh?: number;
@@ -113,6 +123,9 @@ export interface National {
   evSeries: { year: number; evs: number }[];
   chargersToAdd: Record<'2027' | '2030' | '2035', number>;
   chargersToAddRange?: Record<'low' | 'base' | 'high', Record<'2027' | '2030' | '2035', number>> | null;
+  fleetMix: FleetMix; // MEASURED: all of India
+  fleetMixEvs: number;
+  fleetMixExcludedShare: number; // 0-1, buses and other classes left out of the mix
   /** PM E-DRIVE public chargers, national (Lok Sabha reply, 4 Aug 2026). */
   pmEdrive?: { sanctioned: number; installed: number; asOf: string; source: string; url: string };
   /** Oil-company stations nationally, the uptime proxy. */
@@ -377,7 +390,7 @@ export interface Scenarios {
   series: Record<ScenarioKey, { year: number; evs: number }[]>;
   defaults: {
     kwhPer100km: Record<'2W' | '3W' | '4W', number>;
-    fleetMix: Record<'2W' | '3W' | '4W', number>;
+    fleetMix: FleetMix; // The national measured mix; a fallback only, each district carries its own
     kmPerDay: Record<'2W' | '3W' | '4W', number>;
     publicShare: number;
     utilisation: number;

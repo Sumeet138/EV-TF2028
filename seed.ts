@@ -7,6 +7,7 @@
 // the git-ignored server/db/state.db (see server/src/db/sqlite.ts). Before committing, every Store query runs against
 // both the JSON files and the new tables and is compared value by value; any difference leaves the old file as it was.
 import { deepStrictEqual } from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -17,11 +18,16 @@ import { DATASETS, jsonStore, type Dataset, type Store } from './server/src/stor
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const DATA_TABLES = ['Charger', 'Site', 'District', 'State', 'Corridor', 'City', 'Dataset']; // children first
+const DATA_TABLES = ['Charger', 'Site', 'District', 'State', 'Corridor', 'City', 'Dataset', 'Reference']; // children first
 const DOCUMENTS: Dataset[] = ['national', 'meta', 'scenarios', 'validation', 'geo', 'substations', 'context', 'powerplants'];
 const OPERATOR_SOURCES = new Set(['Tata Power', 'Statiq']); // same rule as jsonStore: operator only from its own map
+const REFERENCE_FILES = ['policy/bee_state_ev_tariff.csv', 'policy/state_ev_policies/index.csv', 'ebus/ebus_allocation_by_state_2026-07-22.csv',
+  'tourism/state_tourist_visits_2024_2025.csv', 'projections/state_population_projections_2011-2036.csv', 'economy/overture_places_counts_2026-11-18.csv'];
 
-const hash = sourceHash();
+// What the database is built from: the pipeline export plus the reference CSVs. --if-stale reseeds when either changes.
+const REFERENCES = REFERENCE_FILES.map((file) => ({ category: file.split('/')[0], file })); // the folder is the category
+const RAW = path.join(ROOT, 'data/raw');
+const hash = `${sourceHash()}.${createHash('sha256').update(REFERENCE_FILES.map((f) => fs.existsSync(path.join(RAW, f)) ? fs.readFileSync(path.join(RAW, f), 'utf8') : f).join('|')).digest('hex').slice(0, 8)}`;
 if (process.argv.includes('--if-stale')) {
   const was = seededHash();
   if (was === hash) process.exit(0);
@@ -72,9 +78,11 @@ try {
   (read('sites') as Row[]).forEach((s, ord) => ins('Site', { id: s.id, ord, districtId: s.districtId, data: json(s) }));
   (read('corridors') as Row[]).forEach((c, ord) => ins('Corridor', { id: c.id, ord, name: c.name, data: json(c) }));
   (read('cities') as Row[]).forEach((c, ord) => ins('City', { id: c.id, ord, name: c.name, data: json(c) }));
+  const refs = seedReferences(db, states.map((s) => s.name as string));
   ins('Dataset', { name: '_source', data: hash }); // what this file was built from; --if-stale compares it
 
   await prove(jsonStore(DATA_DIR), sqliteStore(db), districts, states);
+  proveReferences(db, refs);
   db.exec('COMMIT');
 } catch (e) {
   db.exec('ROLLBACK');
@@ -86,6 +94,73 @@ db.exec('VACUUM'); // compact, so the committed file is as small as it can be
 const count = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM "${t}"`).get() as Row).n;
 console.log(`Seeded ${path.relative(ROOT, DB_PATH)} in ${Date.now() - t0} ms (${(fs.statSync(DB_PATH).size / 1e6).toFixed(1)} MB): ${DATA_TABLES.slice().reverse().map((t) => `${count(t)} ${t}`).join(', ')}.`);
 db.close();
+
+/* ---------- Reference facts (data/raw/<category>/*.csv) ---------- */
+
+/** Public state-level sources, by category. Each file's rows are stored whole; the state column is matched to ours. */
+
+/** RFC 4180 CSV: quoted fields, doubled quotes, commas and newlines inside quotes. */
+function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; } else if (c === '"') quoted = false; else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some((f) => f !== '')) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); if (row.some((f) => f !== '')) rows.push(row); }
+  const [head, ...body] = rows;
+  return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+/** Source spellings to our state names: "&" for "and", "(UT)" tags, and the merged Dadra/Daman territory. */
+function stateMatcher(names: string[]) {
+  const norm = (x: string) => x.toLowerCase().replace(/&/g, ' and ').replace(/\(ut\)|nct of/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).join(' ');
+  const byKey = new Map(names.map((n) => [norm(n), n]));
+  const dnh = names.find((n) => /dadra/i.test(n)) ?? null;
+  const andaman = names.find((n) => /andaman/i.test(n)) ?? null;
+  return (raw: string): string | null => {
+    const k = norm(raw);
+    if (byKey.has(k)) return byKey.get(k)!;
+    if (/dadra|daman/.test(k)) return dnh;
+    if (/andaman/.test(k)) return andaman;
+    return null; // India totals ("INDIA", "Total") and unassigned rows
+  };
+}
+
+type RefCount = { file: string; rows: number; matched: number; data: Record<string, string>[] };
+function seedReferences(db: DatabaseSync, stateNames: string[]): RefCount[] {
+  const match = stateMatcher(stateNames);
+  const insert = db.prepare('INSERT INTO "Reference" (category, dataset, state, data) VALUES (?, ?, ?, ?)');
+  return REFERENCES.filter((r) => fs.existsSync(path.join(RAW, r.file))).map(({ category, file }) => {
+    const data = parseCsv(fs.readFileSync(path.join(RAW, file), 'utf8'));
+    let matched = 0;
+    for (const row of data) {
+      const state = match(row.state ?? '');
+      if (state) matched++;
+      insert.run(category, file, state, JSON.stringify(row));
+    }
+    return { file, rows: data.length, matched, data };
+  });
+}
+
+/** Every stored reference row reads back equal to the CSV row it came from, in file order. */
+function proveReferences(db: DatabaseSync, refs: RefCount[]) {
+  for (const r of refs) {
+    const stored = (db.prepare('SELECT data FROM "Reference" WHERE dataset = ? ORDER BY id').all(r.file) as Row[]).map((x) => JSON.parse(x.data));
+    deepStrictEqual(stored, r.data, `Reference ${r.file} differs from its CSV`);
+  }
+  const total = refs.reduce((n, r) => n + r.rows, 0);
+  console.log(`Reference: ${total} rows from ${refs.length} files read back unchanged; ${refs.map((r) => `${path.basename(r.file)} ${r.matched}/${r.rows} matched to a state`).join(', ')}.`);
+}
 
 /** Move AI tables out of an older ev.db, and the older file ledger, into state.db. Runs once; afterwards a no-op. */
 function moveAiState(from: DatabaseSync) {

@@ -8,7 +8,8 @@ Shared by everyone working on the build. `client/src/types.ts` defines every JSO
 data/raw + data/data.csv + data/india_districts.geojson
   -> scripts/pipeline/01_integrate.py  -> data/processed/districts_base.csv, chargers_clean.csv
   -> scripts/pipeline/02_gap.py        -> data/processed/districts_gap.csv, states.csv
-  -> scripts/pipeline/03_forecast.py   -> data/processed/districts_forecast.csv, scenarios.json
+  -> scripts/pipeline/03_forecast.py   -> data/processed/districts_forecast.csv (forecast, fleetMix, fleetMixSource, fleetMixEvs),
+                                          scenarios.json, fleetmix.json (measured fleet mix per state and India)
   -> scripts/pipeline/04_corridors.py  -> data/processed/corridors.json, sites.json
   -> scripts/pipeline/05_context.py    -> data/processed/districts_context.csv, states_context.csv, sites_context.json,
                                           context_points.json, powerplants.json, cities.json, context_national.json,
@@ -43,6 +44,8 @@ Step 05 never changes existing fields. Step 07's validation list compares every 
 | `validation.json` | `Validation`, lazy-loaded by the Method page (`useValidation()`). `vahan.status` is `pending` until the RTO export is in `data/raw/vahan_rto/`. `spotCheckStates` holds the highest- and lowest-gap district of every state with stations |
 
 Context fields (step 05, all additive): `District.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `urbanExtentShare`, `context`; `State.population2025`, `chargersPerLakh`, `chargersPer1000Evs`, `uptime`; `Site.gridReadiness`; `National.pmEdrive`, `National.omcStations`.
+
+Fleet mix fields (measured, 16 Dec 2026): `District.fleetMix` (`FleetMix`, 2W / 3W / 4W shares summing to 1; 4W includes goods vehicles), `District.fleetMixSource` (`rto` | `state` | `national-fallback`), `District.fleetMixEvs` (EVs the mix is measured on); `State.fleetMix`, `State.fleetMixSource` (`state` | `national-fallback`), `State.fleetMixLevel` (`rto` | `state`, the export's granularity); `National.fleetMix`, `National.fleetMixEvs`, `National.fleetMixExcludedShare` (buses and other classes left out). `Scenarios.defaults.fleetMix` is the national measured mix, a fallback only: `District.forecast` uses the district's own mix, and so does the planner unless its sliders override it. Source and rules: `Meta.assumptions` `fc_mix`, `fc_mix_classes`, `fc_typemix_mix`.
 
 National coverage fields (ticket 9, all additive): `State.coverageLow` (coverage factor under 0.4); `National.nationalCoverage` (`NationalCoverage`: statesWithRtoData, statesValidated, citiesCovered, spotCheckedDistricts, lowCoverageStates and their definitions); `City.ucdbPopulation2025`; `Validation.spotCheckStates`. Every figure, threshold and source behind them is in `Meta.assumptions` and `Meta.sources` (ticket 9: `coverage-low`, `national-coverage`, `validation-spot-check-states`, `charger-names`, `city-clip`).
 

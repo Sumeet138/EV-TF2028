@@ -75,6 +75,15 @@ CREATE TABLE "City" (
 );
 
 -- CreateTable
+CREATE TABLE "Reference" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "category" TEXT NOT NULL,
+    "dataset" TEXT NOT NULL,
+    "state" TEXT,
+    "data" TEXT NOT NULL
+);
+
+-- CreateTable
 CREATE TABLE "Conversation" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "context" TEXT NOT NULL,
@@ -145,6 +154,12 @@ CREATE UNIQUE INDEX "Corridor_ord_key" ON "Corridor"("ord");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "City_ord_key" ON "City"("ord");
+
+-- CreateIndex
+CREATE INDEX "Reference_category_state_idx" ON "Reference"("category", "state");
+
+-- CreateIndex
+CREATE INDEX "Reference_dataset_idx" ON "Reference"("dataset");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Turn_conversationId_ord_key" ON "Turn"("conversationId", "ord");

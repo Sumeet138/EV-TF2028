@@ -5,6 +5,7 @@ import { hrefFor, useRoute, setParams } from '../lib/route';
 import { useData } from '../lib/data';
 import { formatIN } from '../lib/format';
 import { parseSSE } from './stream';
+import { screenOptions } from '../lib/screen';
 import { Visuals } from './Visuals';
 import type { ASK_LIMITS, Answer, AskEvent, AskRejection, AskRequest, Step } from '../../../server/src/ai/contract';
 import './Decisions.css';
@@ -103,14 +104,11 @@ function AnswerView({ a, latest, onAsk, where }: { a: Answer; latest: boolean; o
   );
 }
 
-type Variant = 'float' | 'panel';
-
 /**
- * The Decisions chat. `float` is the ask bar over the map; `panel` is a docked card (Insights) that is always open.
- * Either way an answer's focus becomes the page's selection, so the map or the insights follow the conversation.
+ * The Decisions chat: a floating ask bar with a thread above it, on the Map and on Insights. Each question carries
+ * what the page is showing (place, colouring, layers, ranking, filter), and an answer's focus becomes the selection.
  */
-export default function Decisions({ variant = 'float' }: { variant?: Variant } = {}) {
-  const docked = variant === 'panel';
+export default function Decisions() {
   const route = useRoute();
   const { districtById } = useData();
   const [question, setQuestion] = useState('');
@@ -131,12 +129,14 @@ export default function Decisions({ variant = 'float' }: { variant?: Variant } =
   const suggestions = useMemo(
     () =>
       place
-        ? [`How far apart are chargers in ${place.name}?`, `Where should ${place.name} add chargers first?`, `Is ${place.state} adding EVs faster than chargers?`, `Which districts near ${place.name} are most stretched?`]
+        ? [`How far apart are chargers in ${place.name}?`, `Where should ${place.name} add chargers first?`, `Is ${place.state} adding EVs faster than chargers?`]
         : state
-          ? [`Which districts in ${state} have the widest gap?`, `Is ${state} adding EVs faster than chargers?`, `Where should ${state} add chargers first?`, `Which highways in ${state} need chargers?`]
-          : ['Which states are most stretched?', 'Which states are growing EVs fastest?', 'Where are chargers furthest apart?', 'Where should the next 100 chargers go?'],
+          ? [`Which districts in ${state} have the widest gap?`, `Is ${state} adding EVs faster than chargers?`, `Where should ${state} add chargers first?`]
+          : ['Which states are most stretched?', 'Which states are growing EVs fastest?', 'Where should the next 100 chargers go?'],
     [place, state],
   );
+  // First suggestion everywhere: the page itself.
+  const prompts = useMemo(() => ['What is this page showing?', ...suggestions], [suggestions]);
 
   useEffect(() => {
     const id = window.setInterval(() => setTick((t) => t + 1), 4000);
@@ -176,7 +176,8 @@ export default function Decisions({ variant = 'float' }: { variant?: Variant } =
     async (id: number, q: string, ctl: AbortController): Promise<'done' | 'expired'> => {
       const live = () => abortRef.current === ctl;
       const fail = (message: string) => { if (live()) patch(id, (t) => ({ ...t, error: message })); return 'done' as const; };
-      const body: AskRequest = { question: q, context: { d: route.d ?? undefined, s: route.s ?? undefined }, conversationId: convRef.current };
+      const view = route.view === 'map' || route.view === 'insights' ? route.view : undefined;
+      const body: AskRequest = { question: q, context: { view, d: route.d ?? undefined, s: route.s ?? undefined, ...screenOptions() }, conversationId: convRef.current };
       try {
         const res = await fetch(`${API_BASE}/decisions`, {
           method: 'POST',
@@ -226,7 +227,7 @@ export default function Decisions({ variant = 'float' }: { variant?: Variant } =
         return fail(ERRORS.offline);
       }
     },
-    [route.d, route.s, patch],
+    [route.view, route.d, route.s, patch],
   );
 
   const ask = useCallback(
@@ -262,16 +263,16 @@ export default function Decisions({ variant = 'float' }: { variant?: Variant } =
 
   const len = question.length;
   const valid = question.trim().length >= LIMITS.minChars;
-  const showSuggest = !docked && focused && question === '' && !busy && turns.length === 0;
-  const open = docked || (turns.length > 0 && !shut);
-  const where = docked ? 'here' : 'on the map';
+  const showSuggest = focused && question === '' && !busy && turns.length === 0;
+  const open = turns.length > 0 && !shut;
+  const where = route.view === 'map' ? 'on the map' : 'here';
   const lastId = turns[turns.length - 1]?.id;
 
   return (
-    <div className={docked ? 'dec dec-docked' : 'dec'}>
+    <div className="dec">
       {showSuggest && (
         <ul className="dec-follow" aria-label="Suggested questions">
-          {suggestions.map((s) => (
+          {prompts.map((s) => (
             <li key={s}>
               {/* onMouseDown keeps the input focused so the chips do not vanish before the click lands */}
               <button type="button" className="dec-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => void ask(s)}>{s}</button>
@@ -283,18 +284,10 @@ export default function Decisions({ variant = 'float' }: { variant?: Variant } =
       <section className="dec-card" aria-label="Decisions thread" hidden={!open}>
         <header className="dec-head">
           <span className="dec-title">Decisions</span>
-          {turns.length > 0 && <Button variant="ghost" className="dec-new" onClick={reset}>New</Button>}
-          {!docked && <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setShut(true)}><X aria-hidden="true" /></Button>}
+          <Button variant="ghost" className="dec-new" onClick={reset}>New</Button>
+          <Button variant="ghost" className="dec-close" aria-label="Hide thread" onClick={() => setShut(true)}><X aria-hidden="true" /></Button>
         </header>
         <div className="dec-thread" ref={threadRef} aria-live="polite">
-          {docked && turns.length === 0 && (
-            <div className="dec-intro">
-              <p>Ask about {place ? `${place.name}, ${place.state}` : state ?? 'India'}. The model answers only from tools that compute over this data, and every figure is checked against them.</p>
-              <ul className="dec-follow" aria-label="Suggested questions">
-                {suggestions.map((q) => <li key={q}><button type="button" className="dec-chip" onClick={() => void ask(q)}>{q}</button></li>)}
-              </ul>
-            </div>
-          )}
           {turns.map((t) => (
             <article key={t.id} className="dec-turn">
               <p className="dec-q">{t.q}</p>

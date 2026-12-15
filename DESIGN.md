@@ -36,7 +36,7 @@ The NH milestone is the one place the world becomes literal: a white stone with 
 
 Motion only explains state: a loading shimmer, progress, and a press response. No hover rules, no keyframe flourishes or pulses. Light mode only (`color-scheme: light`). Buttons (`.btn`) are marigold and press in on `:active`: scale 0.97, a small inset shadow and a darker tint, 140ms `cubic-bezier(0.4, 0, 0.2, 1)` on colour, background, border, shadow and transform only. Focus is one ring (`--ring`). Radii: controls 8px, chips 6px, panels 14px.
 
-One orchestrated sequence, for selecting a district on the map, from one timing system (`--dur-camera`, `--delay-panel`, `--dur-3`, `--dur-crossfade` in tokens.css, mirrored in `client/src/lib/motion.ts`): the camera flies first (800 ms, ease-out), the docked sheet slides 16 px and fades in as it settles, then its key numbers count up with a 70 ms stagger. Colour-mode and 3D switches crossfade over 400 ms. Under `prefers-reduced-motion` every change is instant, delays included.
+One orchestrated sequence, for selecting a district on the map, from one timing system (`--dur-camera`, `--delay-panel`, `--dur-3`, `--dur-crossfade` in tokens.css, mirrored in `client/src/lib/motion.ts`): the camera flies first (800 ms, ease-out), the docked sheet slides 16 px and fades in as it settles; its numbers show at once, with no count-up. Colour-mode and 3D switches crossfade over 400 ms. Under `prefers-reduced-motion` every change is instant, delays included.
 
 ## Landing page
 

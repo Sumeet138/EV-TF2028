@@ -10,8 +10,9 @@ import { bivariateBreaks, bivariateCells, bivariateClass, bivariateMeaning, biva
 import { cameraPadding, CHARGER_GROUPS, chargerGroup, mapHeadline, outlineOf } from '../lib/mapFocus';
 import { easeOut, MOTION, reducedMotion } from '../lib/motion';
 import { googleMapsUrl, streetViewUrl } from '../lib/mapLinks';
+import { useScreenOptions } from '../lib/screen';
 import { effectiveChargers } from '../lib/planning';
-import { Select, Milestone, ModelledTag } from '../ui';
+import { Select, Milestone, MixBar, ModelledTag } from '../ui';
 import type { District, GapBand, Site } from '../types';
 import './MapView.css';
 import Decisions from '../decisions/Decisions';
@@ -148,6 +149,7 @@ export default function MapView() {
   });
   const duration = (ms: number) => (reducedMotion() ? 0 : ms);
 
+  useScreenOptions({ colour: mode, layers: (Object.keys(on) as Overlay[]).filter((k) => on[k]) });
   const pick = (id: string | null) => setParams({ d: id });
 
   // init map once
@@ -159,6 +161,14 @@ export default function MapView() {
       minZoom: 2.5, maxZoom: 16, maxPitch: 60,
     });
     m.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
+    // Credits stay one tap away behind the (i) button (the tile licences require them), but start folded on every screen.
+    const foldCredit = () => {
+      const c = el.current?.querySelector('.maplibregl-ctrl-attrib');
+      c?.removeAttribute('open');
+      c?.classList.remove('maplibregl-compact-show');
+    };
+    m.once('load', foldCredit);
+    m.once('idle', foldCredit);
     // Basemap fallback: if tiles keep failing before any arrives, drop to the blank style.
     let tileErrors = 0, tileLoaded = false;
     m.on('error', (e) => {
@@ -490,6 +500,13 @@ function DistrictSheet({ d, cls, onClose }: { d: District; cls: BivClass; onClos
           <div id="map-sheet-more" className="map-sheet-more">
         <p className="map-band"><i className={`biv-${cls.ev}-${cls.ch}`} />{bivariateMeaning(cls)}</p>
         {d.gapDrivers.length > 0 && <ul className="map-drivers">{d.gapDrivers.map((x) => <li key={x}>{x}</li>)}</ul>}
+        {d.fleetMix && (
+          <div className="map-mix">
+            <h3>EV fleet mix</h3>
+            <MixBar mix={d.fleetMix} source={d.fleetMixSource}
+              note={`${formatIN(d.fleetMixEvs)} electric 2W, 3W and 4W registered 2014-2026 ${d.fleetMixSource === 'rto' ? "at this district's RTOs" : d.fleetMixSource === 'state' ? `in ${d.state}` : 'in India'} (Parivahan vehicle-category export). Sets energy per EV in the forecast.`} />
+          </div>
+        )}
         {st?.coverageLow && (
           <p className="map-lowcov map-lowcov-block"><TriangleAlert aria-hidden="true" size={14} />
             Low coverage: we found {formatPct(st.coverageFactor)} of {d.state}'s official stations, so chargers here are undercounted.</p>

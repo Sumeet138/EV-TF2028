@@ -5,7 +5,8 @@ import { useChargers, useData, type DataShape } from '../lib/data';
 import { formatDay, formatIN, formatPct, formatSnapshot } from '../lib/format';
 import { PLAN_YEAR } from '../lib/horizon';
 import { hrefFor } from '../lib/route';
-import { Button } from '../ui';
+import { Button, MixBar } from '../ui';
+import { findSource } from '../lib/sources';
 import { Doc, DocSection, type TocPart } from './Doc';
 import './DataView.css';
 
@@ -70,9 +71,12 @@ function DownloadButton() {
 
 /** How far the checks reach across India: the counts behind every "validated" claim, as one ruled band. */
 function Coverage() {
-  const { national, states } = useData();
+  const { national, states, districts, meta } = useData();
   const c = national.nationalCoverage;
   if (!c) return null;
+  const mixSrc = findSource(meta, 'vehicle category');
+  const count = (k: string) => districts.filter((d) => d.fleetMixSource === k).length;
+  const rtoStates = states.filter((s) => s.fleetMixLevel === 'rto').map((s) => s.name);
   const low = c.lowCoverageStateNames.map((n) => states.find((s) => s.name === n)).filter((s) => s != null);
   return (
     <DocSection id="reach" title="How far the checks reach">
@@ -85,6 +89,17 @@ function Coverage() {
         <div><dd>{formatIN(c.citiesCovered)}</dd><dt>Urban centres</dt>
           <p>GHSL centres of {formatIN(c.cityMinPopulation / 1e5)} lakh people or more; some are dense rural belts</p></div>
       </dl>
+      {national.fleetMix && (<>
+        <h3>EV fleet mix</h3>
+        <p>
+          The share of two-, three- and four-wheelers sets the energy each EV needs, so it drives the forecast. It is measured from
+          the {mixSrc ? <a href={mixSrc.url} target="_blank" rel="noreferrer">{mixSrc.name}</a> : 'Parivahan vehicle-category export'}:
+          {' '}by RTO in {rtoStates.join(', ')}, by state total elsewhere. {formatIN(count('rto'))} districts use their own RTOs,
+          {' '}{formatIN(count('state'))} their state's mix and {formatIN(count('national-fallback'))} the national mix (states under 200 EVs).
+          Buses and other classes, {formatPct(national.fleetMixExcludedShare, 1)} of EVs, are left out.
+        </p>
+        <MixBar mix={national.fleetMix} source="national-fallback" note={`${formatIN(national.fleetMixEvs)} electric 2W, 3W and 4W registered 2014-2026, all India`} />
+      </>)}
       {low.length > 0 && (<>
         <h3>Low coverage states</h3>
         <p>We found under {formatPct(c.lowCoverageThreshold)} of the official station count in {formatIN(c.lowCoverageStates)} states, so their charger figures are the least reliable.</p>

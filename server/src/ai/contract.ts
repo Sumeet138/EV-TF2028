@@ -1,10 +1,27 @@
 // The Decisions wire contract: the one definition both sides use. The server builds these shapes; the client
 // imports this file type-only (client/src/decisions), so a change here fails the client's typecheck until it follows.
 
+/** What the asker is looking at. The server turns it into a plain description, so "what is this?" has an answer. */
+export const SCREEN = {
+  views: ['map', 'insights'],
+  colours: ['biv', 'gap', 'evpc'], // map: EVs against chargers, gap score, EVs per charger
+  layers: ['chargers', 'substations', 'corridors', 'sites', 'context', 'power', 'cities'],
+  ranks: ['gap', 'epc', 'add', 'evs'], // insights: gap score, EVs per charger, chargers to add, EVs
+} as const;
+export interface ScreenContext {
+  view?: (typeof SCREEN.views)[number];
+  d?: string; // selected district id
+  s?: string; // state in focus
+  colour?: (typeof SCREEN.colours)[number];
+  layers?: (typeof SCREEN.layers)[number][];
+  by?: (typeof SCREEN.ranks)[number];
+  band?: 1 | 2 | 3 | 4 | 5; // gap band filter
+}
+
 /** POST /api/decisions body. A follow-up sends the conversationId it was given; the server keeps the history. */
 export interface AskRequest {
   question: string; // 3 to 300 characters
-  context?: { d?: string; s?: string }; // the selected district id or state name on screen
+  context?: ScreenContext;
   conversationId?: string;
 }
 

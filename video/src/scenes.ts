@@ -15,7 +15,7 @@ export type Scene =
 export const SCENES: Scene[] = [
   { kind: 'title', id: 'title', title: 'Where India’s next chargers should go', sub: 'EV Infra Map India · Techfest 2026-27 finale · Challenge 1', seconds: 4 },
   { kind: 'shot', id: 'hook', shot: 'hook', obj: null, chip: 'The question', captions: [
-    '755 modelled EVs share each charger in Amravati. The district median is 174.',
+    '574 modelled EVs share each charger in Amravati. The district median is 156.',
     'Chargers in India are not where the EVs are, and nobody could see that in one place.',
     'We walk the brief’s five objectives on one state: Maharashtra, Pune against Amravati.',
   ] },
@@ -66,20 +66,20 @@ export const SCENES: Scene[] = [
   ], zoom: false },
   { kind: 'shot', id: 'o3-corridors', shot: 'o3-corridors', obj: 'O3', chip: 'Corridors · NH 27', captions: [
     'Highways against the 25 km spacing norm, on MoRTH GatiShakti geometry from June 2022. Lengths are lower bounds.',
-    'NH 27 needs 19 more stations, the most of 18 corridors, which need 166. Its longest stretch without a charger: 129 km.',
+    'NH 27 needs 19 more stations, tied with NH 2 for the most of 18 corridors, which need 166. Its longest stretch without a charger: 129 km.',
   ] },
   { kind: 'shot', id: 'o3-sites', shot: 'o3-sites', obj: 'O3', chip: 'Candidate sites', captions: [
-    '2,028 candidate sites: 1,426 urban, chosen by an exact covering model and scaled to the 2030 need, and 602 on corridors at 60 or 120 kW, each within 5 km of its highway.',
-    'Amravati’s corridor site sits on NH 53, next to a substation. Every site carries a grid tag: near, medium or far.',
+    '2,140 candidate sites: 1,504 urban, chosen by an exact covering model and scaled to the 2030 need, and 636 on corridors at 60 or 120 kW, each within 5 km of its highway.',
+    'Amravati’s second site sits by NH 53, next to a substation. Every site carries a grid tag: near, medium or far.',
   ] },
 
   { kind: 'chapter', id: 'c4', obj: 'O4', title: '2030 need', sub: 'An estimate with its range, and a backtest', seconds: 2.6 },
   { kind: 'shot', id: 'o4-planner', shot: 'o4-planner', obj: 'O4', chip: 'Planner · Amravati, 2030', captions: [
-    'Amravati needs 2,409 chargers added by 2030, modelled. Range: 1,876 to 2,771.',
-    'Pune needs 12,881, range 9,072 to 15,485. We never quote the base without the range.',
+    'Amravati needs 1,390 chargers added by 2030, modelled. Range: 1,072 to 1,606.',
+    'Pune needs 5,590, range 3,319 to 7,143. We never quote the base without the range.',
   ] },
   { kind: 'shot', id: 'o4-slider', shot: 'o4-slider', obj: 'O4', chip: 'Every input is editable', captions: [
-    'Public charging share from 15% to 20%: Amravati’s need rises to 3,250, and the change is listed.',
+    'Public charging share from 15% to 20%: Amravati’s need rises to 1,892, and the change is listed.',
     'Utilisation of 15% is a 2035 target, ramping from 4.5% today.',
   ] },
   { kind: 'shot', id: 'o4-backtest', shot: 'o4-backtest', obj: 'O4', chip: 'Method · Backtest', captions: [
@@ -89,8 +89,8 @@ export const SCENES: Scene[] = [
 
   { kind: 'chapter', id: 'c5', obj: 'O5', title: 'Planning output', sub: 'What a funding meeting can use', seconds: 2.6 },
   { kind: 'shot', id: 'o5-fund', shot: 'o5-fund', obj: 'O5', chip: 'Fund these first', captions: [
-    'Ranked by chargers to add times gap band, the top 15 districts hold 16% of India’s 2030 shortfall of 7,30,214.',
-    'Pune is 4th, Nagpur 5th, Kolhapur 9th. Amravati ranks 48th: worst gap, smaller absolute need.',
+    'Ranked by chargers to add times gap band, the top 15 districts hold 15% of India’s 2030 shortfall of 7,77,030.',
+    'Lucknow leads; 10 of the 15 are in Uttar Pradesh. Nagpur is 26th, Pune 39th. Amravati ranks 140th: worst gap, smaller absolute need.',
   ] },
   { kind: 'shot', id: 'o5-scorecard', shot: 'o5-scorecard', obj: 'O5', chip: 'Scorecard', captions: [
     'Installed is not working: on 1 Mar 2026, 82% of oil-company stations were operational.',

@@ -53,9 +53,11 @@ class Grid {
 type Place = { kind: 'district' | 'city' | 'state' | 'india'; label: string; at: [number, number] | null; districtIds: string[]; focus: Focus; row?: Row };
 type Index = { chargers: ChargerRecord[]; grid: Grid; nn: Map<string, number>; districts: Row[]; byDistrict: Map<string, ChargerRecord[]>; cities: Row[]; places: Map<string, Place[]> };
 
-const indexes = new WeakMap<Store, Promise<Index>>();
+// Built once per store and data revision: a re-seed while the server runs rebuilds it on the next question.
+const indexes = new WeakMap<Store, { rev: number; p: Promise<Index> }>();
 export function index(store: Store): Promise<Index> {
-  let p = indexes.get(store);
+  const rev = store.revision();
+  let p = indexes.get(store)?.rev === rev ? indexes.get(store)!.p : undefined;
   if (!p) {
     p = (async () => {
       const [chargers, districts, cities, states] = await Promise.all([store.chargers(), store.districts(), store.dataset('cities') as Promise<Row[]>, store.states()]);
@@ -75,7 +77,7 @@ export function index(store: Store): Promise<Index> {
       add('India', { kind: 'india', label: 'India', at: null, districtIds: districts.map((d) => d.id), focus: { label: 'India' } });
       return { chargers, grid, nn, districts, byDistrict, cities, places };
     })();
-    indexes.set(store, p);
+    indexes.set(store, { rev, p });
   }
   return p;
 }
@@ -250,6 +252,45 @@ export const TOOLS = [
       return { focus: pl.focus, area: pl.label, modelled: true, sites: sites.length, byType, evsCovered: sites.reduce((n, s) => n + s.evsCovered, 0), onCorridor: sites.filter((s) => s.corridor).length, medianSubstationKm: r1(q(sites.map((s) => s.nearestSubstationKm).filter((x) => x != null), 0.5)), gridNear: sites.filter((s) => s.gridReadiness === 'near').length };
     },
   }),
+  tool({
+    name: 'state_facts',
+    description: 'Public facts that frame charging in a state, or India: EV electricity tariff (BEE), whether BEE lists a state EV policy, e-buses allocated (PM E-DRIVE, PM e-Bus Sewa), tourist visits, projected population, the measured EV fleet mix (2W/3W/4W), the share of oil-company stations working, and the most common mapped place types. All measured or official; nothing modelled.',
+    input: z.object({ state: z.string().max(60).describe('A state or union territory, or "India".') }),
+    async run(store, a) {
+      if (!store.references) throw new Error('Reference facts need the SQLite store.');
+      const india = /^(india|all india)$/i.test(a.state.trim());
+      const st = india ? null : await store.state(a.state);
+      if (!india && !st) throw new Error(`No state or union territory named "${a.state}".`);
+      const rows = await store.references(st ? st.name : null);
+      const of = (file: string) => rows.filter((r) => r.dataset.endsWith(file)).map((r) => r.data);
+      const num = (v: string | undefined) => (v == null || v === '' ? null : Number(v.replace(/,/g, '')));
+      const tariff = of('bee_state_ev_tariff.csv')[0];
+      const policy = of('state_ev_policies/index.csv')[0];
+      const bus = of('ebus_allocation_by_state_2026-07-22.csv')[0];
+      const tour = of('state_tourist_visits_2024_2025.csv').find((r) => india ? /total/i.test(r.state) : true);
+      const pop = of('state_population_projections_2011-2036.csv').filter((r) => !india || /^india$/i.test(r.state));
+      const popIn = (y: number) => { const p = pop.filter((r) => Number(r.year) === y); return p.length ? p.reduce((n, r) => n + (num(r.persons) ?? 0), 0) : null; };
+      const places = of('overture_places_counts_2026-11-18.csv').filter((r) => !india || !/unassigned/i.test(r.state));
+      const byKind = new Map<string, number>();
+      for (const r of places) byKind.set(r.kind, (byKind.get(r.kind) ?? 0) + (num(r.records) ?? 0));
+      const n = india ? await store.national() : null;
+      const mix = (india ? n?.fleetMix : st?.fleetMix) as Record<string, number> | undefined;
+      const uptime = (india ? n?.omcStations : st?.uptime) as { share: number; asOf: string } | null | undefined;
+      return {
+        focus: st ? { state: st.name, label: st.name } : null, area: st?.name ?? 'India', measured: 'every figure here',
+        evTariffRsPerUnit: num(tariff?.ev_tariff_rs_per_unit), evTariffLtRsPerUnit: num(tariff?.ev_tariff_lt_rs_per_unit), fixedChargeRsPerKwMonth: num(tariff?.fixed_charge_rs_per_kw_month),
+        evPolicy: india ? null : policy ? 'listed by BEE' : 'none listed by BEE',
+        eBusesAllocated: bus ? { pmEdrive: num(bus.pm_edrive_mhi), pmEbusSewa: num(bus.pm_ebus_sewa_mohua), other: num(bus.other), total: num(bus.total) } : null,
+        touristVisits2025: tour ? { domestic: num(tour.dtv_2025), foreign: num(tour.ftv_2025) } : null,
+        populationProjected: { 2026: popIn(2026), 2030: popIn(2030), 2036: popIn(2036) },
+        fleetMixPct: mix ? { '2W': r1(mix['2W'] * 100), '3W': r1(mix['3W'] * 100), '4W': r1(mix['4W'] * 100) } : null,
+        oilCompanyStationsWorkingPct: uptime ? r1(uptime.share * 100) : null,
+        ...(india && n?.pmEdrive ? { pmEdriveChargers: { sanctioned: n.pmEdrive.sanctioned, installed: n.pmEdrive.installed, asOf: n.pmEdrive.asOf } } : {}),
+        commonPlaces: [...byKind].sort((x, y) => y[1] - x[1]).slice(0, 5).map(([kind, records]) => ({ kind: kind.replace(/_/g, ' '), records })),
+        sources: 'BEE tariff annexure and state policy list; Lok Sabha reply on e-bus allocation (Jul 2026); India Tourism Statistics 2025; MoHFW population projections 2011-2036; Overture Maps places (Nov 2026); Parivahan vehicle-category export; PIB on oil-company stations',
+      };
+    },
+  }),
 ];
 
 export const TOOL_DEFS: ToolDef[] = TOOLS.map((t) => {
@@ -277,6 +318,7 @@ export function stepLabel(name: string, args: Row, r: Row): string {
     case 'stations_near': return `Counted stations around the centre of ${r.area}`;
     case 'rank_districts': return `Ranked ${r.ranked} districts in ${r.scope} by ${args.metric}`;
     case 'rank_states': return `Ranked ${r.ranked} states by ${args.metric}`;
+    case 'state_facts': return `Read public facts for ${r.area}`;
     case 'ev_trend': return `Read yearly EV registrations for ${r.area}`;
     case 'corridor_gaps': return r.corridor ? `Checked spacing along ${r.corridor}` : `Ranked ${r.corridors} corridors${r.state ? ` through ${r.state}` : ''} by longest gap`;
     case 'recommended_sites': return `Listed ${r.sites} recommended sites in ${r.area}`;

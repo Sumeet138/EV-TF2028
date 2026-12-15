@@ -5,13 +5,21 @@ import { z } from 'zod';
 import { answerCache, conversations } from '../db/sqlite.js';
 import type { Store } from '../store.js';
 import { ask, type Memory, type Result } from './agent.js';
-import { ASK_LIMITS, type Answer, type AskRejection } from './contract.js';
+import { ASK_LIMITS, SCREEN, type Answer, type AskRejection, type ScreenContext } from './contract.js';
 import { BudgetError } from './llm.js';
 import { index } from './tools.js';
 
 const Body = z.object({
   question: z.string().trim().min(ASK_LIMITS.minChars, 'Ask a question of at least 3 characters.').max(ASK_LIMITS.maxChars, 'Keep the question under 300 characters.'),
-  context: z.object({ d: z.string().max(80).optional(), s: z.string().max(60).optional() }).strict().optional(),
+  context: z.object({
+    view: z.enum(SCREEN.views).optional(),
+    d: z.string().max(80).optional(),
+    s: z.string().max(60).optional(),
+    colour: z.enum(SCREEN.colours).optional(),
+    layers: z.array(z.enum(SCREEN.layers)).max(SCREEN.layers.length).optional(),
+    by: z.enum(SCREEN.ranks).optional(),
+    band: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).optional(),
+  }).strict().optional(),
   conversationId: z.string().uuid('Unknown conversation.').optional(),
 }).strict();
 
@@ -33,6 +41,26 @@ const keyOf = (q: string, ctx: string) => crypto.createHash('sha256').update(`${
 type Cached = { answer: Omit<Result, 'memory'>; memory: Memory };
 const reject = (res: express.Response, status: number, error: string, code: AskRejection['code']) => res.status(status).json({ error, code } satisfies AskRejection);
 
+// The screen, in words, from validated fields only. Order and wording are fixed so equal screens share a cache key.
+const COLOURS = { biv: 'EVs against chargers (a 3 by 3 colour grid)', gap: 'gap score bands', evpc: 'EVs per charger' } as const;
+const RANKS = { gap: 'gap score', epc: 'EVs per charger', add: 'chargers to add by 2030', evs: 'EVs' } as const;
+const BAND_NAMES = ['', 'Well served', 'Adequate', 'Stretched', 'Severe', 'Critical'];
+function describeScreen(c: ScreenContext, d: { name: string; state: string } | null, s: string | null): string {
+  const place = d ? `district ${d.name}, ${d.state}` : s ? `state ${s}` : 'all of India';
+  if (c.view === 'map') {
+    const layers = c.layers?.length ? [...c.layers].sort().join(', ') : 'none';
+    return `Page: the Map of India's 735 districts, coloured by ${COLOURS[c.colour ?? 'biv']}. Extra layers on: ${layers}. `
+      + (d ? `District ${d.name}, ${d.state} is selected; its panel shows EVs, chargers found and chargers to add by 2030.` : s ? `State ${s} is in focus.` : 'No district is selected.');
+  }
+  if (c.view === 'insights') {
+    const table = d || s ? `every district in ${d?.state ?? s}` : 'every state and union territory';
+    return `Page: Insights for ${place}. It shows headline figures for that scope (EVs, chargers, EVs per charger, districts Severe or Critical, chargers to add by 2030), `
+      + `the EV fleet mix, new EV registrations by year, the top districts ranked by ${RANKS[c.by ?? 'gap']}`
+      + `${c.band ? ` filtered to the ${BAND_NAMES[c.band]} band` : ''}, and a sortable table of ${table}.`;
+  }
+  return d ? `district ${d.name}, ${d.state} is selected` : s ? `state ${s} is in focus` : 'all of India';
+}
+
 export function decisions(store: Store) {
   void index(store); // build the station index at start, not on the first question
   const r = express.Router();
@@ -44,7 +72,7 @@ export function decisions(store: Store) {
     // The screen context is resolved here, never passed through as free text.
     const d = context.d ? await store.district(context.d) : null;
     const s = !d && context.s ? await store.state(context.s) : null;
-    const ctx = d ? `district ${d.name}, ${d.state} is selected` : s ? `state ${s.name} is in focus` : 'all of India';
+    const ctx = describeScreen(context, d ? { name: d.name as string, state: d.state as string } : null, s ? (s.name as string) : null);
 
     const convo = conversationId ? conversations.get(conversationId) : null;
     if (conversationId && !convo) return reject(res, 404, 'That conversation has ended. Ask again to start a new one.', 'expired');

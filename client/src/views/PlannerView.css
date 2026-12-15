@@ -10,6 +10,8 @@
 .plan-changed ul { padding-left: var(--sp-4); list-style: disc; display: grid; gap: var(--sp-1); }
 .plan-out { display: grid; gap: var(--sp-4); min-width: 0; }
 .plan-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.plan-mix { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.plan-mix h3 { font-size: var(--fs-13); font-weight: 600; color: var(--ink-soft); }
 .plan-split { list-style: none; padding: 0; display: grid; gap: var(--sp-2); font-size: var(--fs-14); }
 .plan-split li { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; gap: var(--sp-3); }
 .plan-split b { text-align: right; font-variant-numeric: tabular-nums; }

@@ -1,17 +1,18 @@
 // Insights: India, a state or a district, chosen from one scope bar. Every figure, chart and table follows the scope,
-// and the scope lives in the address (?s, ?d, ?by, ?band) so any view can be linked. Decisions sits docked beside it;
-// an answer's focus moves the scope.
+// and the scope lives in the address (?s, ?d, ?by, ?band) so any view can be linked. The Decisions ask bar floats over
+// it, knows the scope and options, and an answer's focus moves the scope.
 import { useMemo, type ReactNode } from 'react';
 import { MapPinned, SlidersHorizontal } from 'lucide-react';
 import Decisions from '../decisions/Decisions';
 import { useData } from '../lib/data';
+import { useScreenOptions } from '../lib/screen';
 import { PLAN_YEAR } from '../lib/horizon';
 import { hrefFor, setParams, useRoute } from '../lib/route';
-import { formatCompactIN, formatIN, formatPct, gapBandLabel, isUnscored } from '../lib/format';
+import { formatCompactIN, formatDay, formatIN, formatPct, gapBandLabel, isUnscored } from '../lib/format';
 import { bandCounts, evsPerStation, median, ordinal } from '../lib/spotlight';
-import { Button, EmptyState, ModelledTag, Table, type Column } from '../ui';
+import { Button, EmptyState, MixBar, ModelledTag, Table, type Column } from '../ui';
 import { BandBar, ChartTables, Meter, RangeBar, RatioChart, RegistrationsChart, SparkBars, StationsChart } from './InsightsCharts';
-import type { District, GapBand, State } from '../types';
+import type { District, FleetMix, FleetMixSource, GapBand, State, Uptime } from '../types';
 import './InsightsView.css';
 
 /* ---------- Metrics: one definition drives the ranking, the bars and the table's default sort ---------- */
@@ -89,7 +90,7 @@ function ScopeBar({ states, inState, stateName, district, by, band }: {
 
 type Kpi = { label: ReactNode; value: string; unit?: string; viz?: ReactNode; note: ReactNode };
 
-function Figures({ title, sentence, kpis, drivers, actions }: { title: string; sentence: ReactNode; kpis: Kpi[]; drivers?: string[]; actions: ReactNode }) {
+function Figures({ title, sentence, kpis, drivers, actions, context }: { title: string; sentence: ReactNode; kpis: Kpi[]; drivers?: string[]; actions: ReactNode; context: ReactNode }) {
   return (
     <header className="ins-figures">
       <div className="ins-title"><h1>{title}</h1><div className="ins-actions">{actions}</div></div>
@@ -104,8 +105,38 @@ function Figures({ title, sentence, kpis, drivers, actions }: { title: string; s
           </div>
         ))}
       </dl>
+      {context}
       {drivers && drivers.length > 0 && <ul className="ins-drivers" aria-label="Why the gap">{drivers.map((g) => <li key={g}>{g}</li>)}</ul>}
     </header>
+  );
+}
+
+/** Measured facts that frame the gap: what the fleet is made of, and whether chargers that exist actually work. */
+function Context({ mix, mixSource, mixNote, uptime, uptimeWhere, pmEdrive }: {
+  mix?: FleetMix | null; mixSource: FleetMixSource; mixNote: string; uptime?: Uptime | null; uptimeWhere: string;
+  pmEdrive?: { sanctioned: number; installed: number; asOf: string } | null;
+}) {
+  return (
+    <dl className="ins-context">
+      {mix && (
+        <div className="ins-ctx-mix">
+          <dt>EV fleet mix</dt>
+          <dd><MixBar mix={mix} source={mixSource} note={mixNote} /></dd>
+        </div>
+      )}
+      {uptime && (
+        <div>
+          <dt>Oil-company stations working, {uptimeWhere}</dt>
+          <dd><b>{formatPct(uptime.share)}</b> <span>{formatIN(uptime.operational)} of {formatIN(uptime.installed)}, {formatDay(uptime.asOf)}</span></dd>
+        </div>
+      )}
+      {pmEdrive && (
+        <div>
+          <dt>PM E-DRIVE public chargers</dt>
+          <dd><b>{formatIN(pmEdrive.installed)} installed</b> <span>of {formatIN(pmEdrive.sanctioned)} sanctioned, {formatDay(pmEdrive.asOf)}</span></dd>
+        </div>
+      )}
+    </dl>
   );
 }
 
@@ -174,6 +205,7 @@ export default function InsightsView() {
   const bandN = Number(route.params.get('band'));
   const band = (BANDS as number[]).includes(bandN) ? (bandN as GapBand) : null;
   const m = METRICS[by];
+  useScreenOptions({ by, band: band ?? undefined });
 
   const inState = useMemo(() => (stateName ? districts.filter((d) => d.state === stateName) : districts), [districts, stateName]);
   const filtered = useMemo(() => {
@@ -220,6 +252,8 @@ export default function InsightsView() {
         ]}
         drivers={district.gapDrivers}
         actions={actions}
+        context={<Context mix={district.fleetMix} mixSource={district.fleetMixSource} uptime={stateRow?.uptime} uptimeWhere={district.state}
+          mixNote={`${formatIN(district.fleetMixEvs)} electric 2W, 3W and 4W registered 2014-2026 ${district.fleetMixSource === 'rto' ? "at this district's RTOs" : district.fleetMixSource === 'state' ? `in ${district.state}` : 'in India'}. Sets energy per EV in the forecast.`} />}
       />
     );
   } else if (stateRow) {
@@ -236,6 +270,8 @@ export default function InsightsView() {
           { label: <>Chargers to add by {PLAN_YEAR} <ModelledTag /></>, value: `+${formatIN(stateRow.chargersToAdd2030)}`, note: 'Sum of its districts, base case' },
         ]}
         actions={actions}
+        context={<Context mix={stateRow.fleetMix} mixSource={stateRow.fleetMixSource} uptime={stateRow.uptime} uptimeWhere={stateRow.name}
+          mixNote={stateRow.fleetMixSource === 'state' ? `Electric 2W, 3W and 4W registered in ${stateRow.name}, 2014-2026. Sets energy per EV in the forecast.` : 'Too few EVs to measure a state mix, so the national mix is used.'} />}
       />
     );
   } else {
@@ -252,6 +288,8 @@ export default function InsightsView() {
           { label: <>Chargers to add by {PLAN_YEAR} <ModelledTag /></>, value: formatCompactIN(r?.base[PLAN_YEAR] ?? nat.chargersToAdd[PLAN_YEAR]), viz: r && <RangeBar low={r.low[PLAN_YEAR]} base={r.base[PLAN_YEAR]} high={r.high[PLAN_YEAR]} />, note: r ? `Range ${formatCompactIN(r.low[PLAN_YEAR])} to ${formatCompactIN(r.high[PLAN_YEAR])}` : 'Base case' },
         ]}
         actions={actions}
+        context={<Context mix={nat.fleetMix} mixSource="national-fallback" uptime={nat.omcStations} uptimeWhere="India" pmEdrive={nat.pmEdrive}
+          mixNote={`${formatIN(nat.fleetMixEvs)} electric 2W, 3W and 4W registered 2014-2026; buses and other classes (${formatPct(nat.fleetMixExcludedShare)}) left out.`} />}
       />
     );
   }
@@ -344,10 +382,8 @@ export default function InsightsView() {
           </section>
         </div>
 
-        <aside className="ins-ask" aria-label="Ask Decisions">
-          <Decisions variant="panel" />
-        </aside>
       </div>
+      <Decisions />
     </div>
   );
 }

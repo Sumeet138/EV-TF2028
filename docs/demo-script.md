@@ -12,7 +12,7 @@ Before you start: run the production build (`npm run build`, then `npm start`) a
 
 Screen: `/map`, Amravati selected (`?d=maharashtra-amravati`).
 
-"755 modelled EVs share each charger in Amravati, against a district median of 174. Chargers in India are not where the EVs are, and nobody could see that in one place. We walk the brief's five objectives on one state, Maharashtra: Pune, the best-served large district, against Amravati, the worst-ranked of all 735."
+"574 modelled EVs share each charger in Amravati, against a district median of 156. Chargers in India are not where the EVs are, and nobody could see that in one place. We walk the brief's five objectives on one state, Maharashtra: Pune, the best-served large district, against Amravati, the worst-ranked of all 735."
 
 ## 0:30 to 1:00, O1: integrated chargers
 
@@ -42,15 +42,17 @@ Click "Open in Google Maps" or "Street View" on the panel to show the ground. To
 
 Screen: `/corridors`, pick NH 53.
 
-"Highways are measured against the 25 km spacing norm on MoRTH and GatiShakti geometry from June 2022; lengths are lower bounds. NH 53 is Maharashtra's east-west spine through Jalgaon, Akola and Amravati into Chhattisgarh and Odisha: 1,722 km, 8 more stations needed, and its longest stretch without a charger is 75 km. Across all 18 corridors India needs 166 more; the worst is NH 27 in the north, with 19 to add and a 129 km gap."
+"Highways are measured against the 25 km spacing norm on MoRTH and GatiShakti geometry from June 2022; lengths are lower bounds. NH 53 is Maharashtra's east-west spine through Jalgaon, Akola and Amravati into Chhattisgarh and Odisha: 1,722 km, 8 more stations needed, and its longest stretch without a charger is 75 km. Across all 18 corridors India needs 166 more. NH 27, east-west across the north, and NH 2 in the Northeast need the most, 19 each; NH 2 has the longest single gap, 202 km."
 
-Back to `/map`, turn on Candidate sites. "2,028 candidate sites in 447 districts: 1,426 urban, 602 on corridors at 60 or 120 kW, each within 5 km of its highway. Urban sites are not hand-picked: for every Stretched, Severe and Critical district we solve a covering problem to proven optimality, choosing the sites that put the most unserved EVs within 1.5 km, with EVs spread over the WorldPop population grid. The number of sites scales with the 2030 need: Pune gets 12, Amravati 5. All 439 districts solve in 9 seconds, so it scales to every district. Amravati's second site sits by NH 53, next to a substation. Every site carries a grid tag: near, medium or far."
+Back to `/map`, turn on Candidate sites. "2,140 candidate sites in 447 districts: 1,504 urban, 636 on corridors at 60 or 120 kW, each within 5 km of its highway. Urban sites are not hand-picked: for every Stretched, Severe and Critical district we solve a covering problem to proven optimality, choosing the sites that put the most unserved EVs within 1.5 km, with EVs spread over the WorldPop population grid. The number of sites scales with the 2030 need: Pune gets 12, Nagpur 8, Amravati 4. All 439 districts solve in 6 seconds, so it scales to every district. Amravati's second site sits by NH 53, next to a substation. Every site carries a grid tag: near, medium or far."
 
 ## 2:20 to 2:50, O4: the 2030 need
 
 Screen: `/planner`, district Amravati, year 2030.
 
-"Amravati needs 2,409 chargers added by 2030, modelled, with a range of 1,876 to 2,771. Pune needs 12,881, range 9,072 to 15,485." Never quote the base without the range.
+"Amravati needs 1,390 chargers added by 2030, modelled, with a range of 1,072 to 1,606. Pune needs 5,590, range 3,319 to 7,143." Never quote the base without the range.
+
+Point at the fleet-mix bar above the sliders. "The fleet mix is now measured, not assumed: VAHAN's vehicle categories put Maharashtra's EVs, and so Amravati's, at 84% two-wheelers, 5% three-wheelers and 11% four-wheelers, against the 60, 30 and 10 we assumed in Round 1. Two-wheelers need the least energy, so Amravati's need fell from 2,409 to 1,390. In Uttar Pradesh, 73% three-wheelers, it went up."
 
 Move one slider (public charging share) and point at the update. "Utilisation of 15% is a 2035 target, ramping from 4.5%. The backtest on the Method page fits the curve to 2023: it ran 16.7% high on 2024 national stock and 47.0% on 2025, while Maharashtra's share held within 1.5%. So we read the forecast as an upper-leaning path."
 
@@ -58,7 +60,7 @@ Move one slider (public charging share) and point at the update. "Utilisation of
 
 Screen: `/planner`, "Fund these first".
 
-"Ranked by chargers to add times gap band, the top 15 districts hold 16% of the national 2030 shortfall of 7,30,214. Pune is fourth, Nagpur fifth, Kolhapur ninth. Amravati ranks 48th: worst gap, smaller absolute need."
+"Ranked by chargers to add times gap band, the top 15 districts hold 15% of the national 2030 shortfall of 7,77,030, modelled. Lucknow is first, and 10 of the 15 are in Uttar Pradesh: e-rickshaw fleets need the most energy. In Maharashtra, Nagpur is 26th, Pune 39th, Kolhapur 57th. Amravati ranks 140th: worst gap, smaller absolute need."
 
 Screen: `/insights`, India figures; then pick a state in the scope bar.
 
@@ -76,7 +78,7 @@ Screen: deck, "What we do not claim", then "From one state to a national plannin
 
 ## Do not say
 
-- "There are no chargers in Amravati." We listed 35; the official list may hold more.
+- "There are no chargers in Amravati." We listed 52; the official list may hold more.
 - "2025 guidelines." The norms are the 2022 guidelines, amended in 2023.
 - Any EV, gap or forecast number without the word modelled.
 - A 2030 base figure without its range.

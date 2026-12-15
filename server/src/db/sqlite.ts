@@ -66,8 +66,18 @@ const all = (db: DatabaseSync, sql: string, ...args: (string | number)[]) => db.
 
 /** The Store over SQLite. Returns exactly what jsonStore returns for the same files (seed.ts checks this). */
 export function sqliteStore(db: DatabaseSync): Store {
-  const docs = new Map<string, unknown>(); // whole documents are immutable while the server runs
+  // Whole documents are cached, and dropped when another connection commits (npm run seed while the server runs):
+  // SQLite bumps data_version for exactly that, so a re-seed is picked up without a restart.
+  const docs = new Map<string, unknown>();
+  const versionOf = db.prepare('PRAGMA data_version');
+  let seen = -1;
+  const revision = () => {
+    const v = (versionOf.get() as { data_version: number }).data_version;
+    if (v !== seen) { seen = v; docs.clear(); }
+    return v;
+  };
   const doc = (name: string) => {
+    revision();
     if (!docs.has(name)) docs.set(name, parse(db.prepare('SELECT data FROM Dataset WHERE name = ?').get(name) as Row | undefined));
     return docs.get(name);
   };
@@ -97,6 +107,14 @@ export function sqliteStore(db: DatabaseSync): Store {
   };
 
   return {
+    revision,
+    references: async (state, category) => {
+      const where = [state ? 'state = (SELECT name FROM State WHERE key = ?)' : 'state IS NULL'];
+      const args: string[] = state ? [state.toLowerCase()] : [];
+      if (category) { where.push('category = ?'); args.push(category); }
+      return all(db, `SELECT category, dataset, state, data FROM Reference WHERE ${where.join(' AND ')} ORDER BY id`, ...args)
+        .map((r) => ({ category: r.category, dataset: r.dataset, state: r.state, data: JSON.parse(r.data) }));
+    },
     dataset: async (name) => dataset(name),
     national: async () => doc('national') as Row,
     meta: async () => doc('meta') as Row,

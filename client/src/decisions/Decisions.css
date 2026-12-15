@@ -157,15 +157,6 @@
   .mapview:has(.dec-card:not([hidden])) .map-sheet { visibility: hidden; }
 }
 
-/* Docked (Insights): a full-height card in the page's side column, always open, ask bar at its foot. */
-.dec.dec-docked {
-  position: static; transform: none; width: auto; height: 100%; min-height: 0;
-  gap: 0; background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
-}
-.dec-docked .dec-card { flex: 1; max-height: none; border: 0; border-radius: 0; }
-.dec-docked .dec-thread { flex: 1; }
-.dec-docked .dec-bar { margin: var(--sp-3); flex: none; }
-.dec-intro { display: grid; gap: var(--sp-3); color: var(--ink-soft); line-height: 1.5; }
-.dec-intro p { margin: 0; }
-.dec-intro .dec-follow { margin: 0; flex-direction: column; align-items: flex-start; }
-.dec-docked .dec-head { min-height: 41px; }
+
+/* Insights: the same floating bar, over the scrolling content (the page leaves room for it at the bottom). */
+.ins .dec { z-index: 15; }

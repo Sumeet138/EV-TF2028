@@ -1,0 +1,699 @@
+{
+ "national": {
+  "fleetMix": {
+   "2W": 0.574,
+   "3W": 0.3497,
+   "4W": 0.0763
+  },
+  "evs": 11289473,
+  "allEvs": 11315040,
+  "excludedShare": 0.0023,
+  "excluded": {
+   "Bus": 22758,
+   "Public Service Vehicle": 23057,
+   "Ambulance/Hearses": 4,
+   "Construction Equipment Vehicle": 598,
+   "Special Category Vehicles": 407,
+   "Tractor": 648,
+   "Trailer": 853
+  }
+ },
+ "states": {
+  "Delhi": {
+   "fleetMix": {
+    "2W": 0.3822,
+    "3W": 0.4872,
+    "4W": 0.1306
+   },
+   "fleetMixSource": "state",
+   "level": "rto",
+   "evs": 567162,
+   "mixEvs": 567162,
+   "allEvs": 572851,
+   "excludedShare": 0.0099,
+   "measuredMix": {
+    "2W": 0.3822,
+    "3W": 0.4872,
+    "4W": 0.1306
+   }
+  },
+  "Gujarat": {
+   "fleetMix": {
+    "2W": 0.8342,
+    "3W": 0.0452,
+    "4W": 0.1206
+   },
+   "fleetMixSource": "state",
+   "level": "rto",
+   "evs": 446880,
+   "mixEvs": 446880,
+   "allEvs": 449026,
+   "excludedShare": 0.0048,
+   "measuredMix": {
+    "2W": 0.8342,
+    "3W": 0.0452,
+    "4W": 0.1206
+   }
+  },
+  "Karnataka": {
+   "fleetMix": {
+    "2W": 0.8654,
+    "3W": 0.0437,
+    "4W": 0.0909
+   },
+   "fleetMixSource": "state",
+   "level": "rto",
+   "evs": 982927,
+   "mixEvs": 982927,
+   "allEvs": 985136,
+   "excludedShare": 0.0022,
+   "measuredMix": {
+    "2W": 0.8654,
+    "3W": 0.0437,
+    "4W": 0.0909
+   }
+  },
+  "Rajasthan": {
+   "fleetMix": {
+    "2W": 0.6595,
+    "3W": 0.2544,
+    "4W": 0.0861
+   },
+   "fleetMixSource": "state",
+   "level": "rto",
+   "evs": 629868,
+   "mixEvs": 629868,
+   "allEvs": 630289,
+   "excludedShare": 0.0007,
+   "measuredMix": {
+    "2W": 0.6595,
+    "3W": 0.2544,
+    "4W": 0.0861
+   }
+  },
+  "Tamil Nadu": {
+   "fleetMix": {
+    "2W": 0.8544,
+    "3W": 0.0573,
+    "4W": 0.0883
+   },
+   "fleetMixSource": "state",
+   "level": "rto",
+   "evs": 772320,
+   "mixEvs": 772320,
+   "allEvs": 773611,
+   "excludedShare": 0.0017,
+   "measuredMix": {
+    "2W": 0.8544,
+    "3W": 0.0573,
+    "4W": 0.0883
+   }
+  },
+  "Uttar Pradesh": {
+   "fleetMix": {
+    "2W": 0.239,
+    "3W": 0.7345,
+    "4W": 0.0265
+   },
+   "fleetMixSource": "state",
+   "level": "rto",
+   "evs": 1954266,
+   "mixEvs": 1954266,
+   "allEvs": 1955485,
+   "excludedShare": 0.0006,
+   "measuredMix": {
+    "2W": 0.239,
+    "3W": 0.7345,
+    "4W": 0.0265
+   }
+  },
+  "Andaman and Nicobar Islands": {
+   "fleetMix": {
+    "2W": 0.5066,
+    "3W": 0.0495,
+    "4W": 0.4439
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 606,
+   "mixEvs": 606,
+   "allEvs": 648,
+   "excludedShare": 0.0648,
+   "measuredMix": {
+    "2W": 0.5066,
+    "3W": 0.0495,
+    "4W": 0.4439
+   }
+  },
+  "Andhra Pradesh": {
+   "fleetMix": {
+    "2W": 0.8424,
+    "3W": 0.0761,
+    "4W": 0.0815
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 307505,
+   "mixEvs": 307505,
+   "allEvs": 307895,
+   "excludedShare": 0.0013,
+   "measuredMix": {
+    "2W": 0.8424,
+    "3W": 0.0761,
+    "4W": 0.0815
+   }
+  },
+  "Arunachal Pradesh": {
+   "fleetMix": {
+    "2W": 0.3631,
+    "3W": 0.0446,
+    "4W": 0.5923
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 336,
+   "mixEvs": 336,
+   "allEvs": 348,
+   "excludedShare": 0.0345,
+   "measuredMix": {
+    "2W": 0.3631,
+    "3W": 0.0446,
+    "4W": 0.5923
+   }
+  },
+  "Assam": {
+   "fleetMix": {
+    "2W": 0.0464,
+    "3W": 0.9471,
+    "4W": 0.0065
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 407972,
+   "mixEvs": 407972,
+   "allEvs": 408744,
+   "excludedShare": 0.0019,
+   "measuredMix": {
+    "2W": 0.0464,
+    "3W": 0.9471,
+    "4W": 0.0065
+   }
+  },
+  "Bihar": {
+   "fleetMix": {
+    "2W": 0.2028,
+    "3W": 0.7873,
+    "4W": 0.0099
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 604468,
+   "mixEvs": 604468,
+   "allEvs": 604603,
+   "excludedShare": 0.0002,
+   "measuredMix": {
+    "2W": 0.2028,
+    "3W": 0.7873,
+    "4W": 0.0099
+   }
+  },
+  "Chandigarh": {
+   "fleetMix": {
+    "2W": 0.2832,
+    "3W": 0.4464,
+    "4W": 0.2704
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 28188,
+   "mixEvs": 28188,
+   "allEvs": 28374,
+   "excludedShare": 0.0066,
+   "measuredMix": {
+    "2W": 0.2832,
+    "3W": 0.4464,
+    "4W": 0.2704
+   }
+  },
+  "Chhattisgarh": {
+   "fleetMix": {
+    "2W": 0.663,
+    "3W": 0.282,
+    "4W": 0.055
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 234116,
+   "mixEvs": 234116,
+   "allEvs": 234508,
+   "excludedShare": 0.0017,
+   "measuredMix": {
+    "2W": 0.663,
+    "3W": 0.282,
+    "4W": 0.055
+   }
+  },
+  "Dadra and Nagar Haveli and Daman and Diu": {
+   "fleetMix": {
+    "2W": 0.6522,
+    "3W": 0.0989,
+    "4W": 0.2489
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 1406,
+   "mixEvs": 1406,
+   "allEvs": 1436,
+   "excludedShare": 0.0209,
+   "measuredMix": {
+    "2W": 0.6522,
+    "3W": 0.0989,
+    "4W": 0.2489
+   }
+  },
+  "Goa": {
+   "fleetMix": {
+    "2W": 0.8477,
+    "3W": 0.0048,
+    "4W": 0.1475
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 50050,
+   "mixEvs": 50050,
+   "allEvs": 50276,
+   "excludedShare": 0.0045,
+   "measuredMix": {
+    "2W": 0.8477,
+    "3W": 0.0048,
+    "4W": 0.1475
+   }
+  },
+  "Haryana": {
+   "fleetMix": {
+    "2W": 0.3713,
+    "3W": 0.5226,
+    "4W": 0.1061
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 207484,
+   "mixEvs": 207484,
+   "allEvs": 207882,
+   "excludedShare": 0.0019,
+   "measuredMix": {
+    "2W": 0.3713,
+    "3W": 0.5226,
+    "4W": 0.1061
+   }
+  },
+  "Himachal Pradesh": {
+   "fleetMix": {
+    "2W": 0.6443,
+    "3W": 0.0709,
+    "4W": 0.2848
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 9067,
+   "mixEvs": 9067,
+   "allEvs": 9485,
+   "excludedShare": 0.0441,
+   "measuredMix": {
+    "2W": 0.6443,
+    "3W": 0.0709,
+    "4W": 0.2848
+   }
+  },
+  "Jammu and Kashmir": {
+   "fleetMix": {
+    "2W": 0.2607,
+    "3W": 0.7022,
+    "4W": 0.0371
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 58230,
+   "mixEvs": 58230,
+   "allEvs": 58470,
+   "excludedShare": 0.0041,
+   "measuredMix": {
+    "2W": 0.2607,
+    "3W": 0.7022,
+    "4W": 0.0371
+   }
+  },
+  "Jharkhand": {
+   "fleetMix": {
+    "2W": 0.3695,
+    "3W": 0.6054,
+    "4W": 0.0251
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 154179,
+   "mixEvs": 154179,
+   "allEvs": 154206,
+   "excludedShare": 0.0002,
+   "measuredMix": {
+    "2W": 0.3695,
+    "3W": 0.6054,
+    "4W": 0.0251
+   }
+  },
+  "Kerala": {
+   "fleetMix": {
+    "2W": 0.7665,
+    "3W": 0.0683,
+    "4W": 0.1652
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 471533,
+   "mixEvs": 471533,
+   "allEvs": 471745,
+   "excludedShare": 0.0004,
+   "measuredMix": {
+    "2W": 0.7665,
+    "3W": 0.0683,
+    "4W": 0.1652
+   }
+  },
+  "Ladakh": {
+   "fleetMix": {
+    "2W": 0.574,
+    "3W": 0.3497,
+    "4W": 0.0763
+   },
+   "fleetMixSource": "national-fallback",
+   "level": "state",
+   "evs": 88,
+   "mixEvs": 11289473,
+   "allEvs": 110,
+   "excludedShare": 0.2,
+   "measuredMix": {
+    "2W": 0.7273,
+    "3W": 0.0114,
+    "4W": 0.2613
+   }
+  },
+  "Lakshadweep": {
+   "fleetMix": {
+    "2W": 0.574,
+    "3W": 0.3497,
+    "4W": 0.0763
+   },
+   "fleetMixSource": "national-fallback",
+   "level": "state",
+   "evs": 131,
+   "mixEvs": 11289473,
+   "allEvs": 131,
+   "excludedShare": 0.0,
+   "measuredMix": {
+    "2W": 0.8626,
+    "3W": 0.084,
+    "4W": 0.0534
+   }
+  },
+  "Madhya Pradesh": {
+   "fleetMix": {
+    "2W": 0.6822,
+    "3W": 0.2823,
+    "4W": 0.0355
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 564536,
+   "mixEvs": 564536,
+   "allEvs": 565065,
+   "excludedShare": 0.0009,
+   "measuredMix": {
+    "2W": 0.6822,
+    "3W": 0.2823,
+    "4W": 0.0355
+   }
+  },
+  "Maharashtra": {
+   "fleetMix": {
+    "2W": 0.837,
+    "3W": 0.0545,
+    "4W": 0.1085
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 1272768,
+   "mixEvs": 1272768,
+   "allEvs": 1279076,
+   "excludedShare": 0.0049,
+   "measuredMix": {
+    "2W": 0.837,
+    "3W": 0.0545,
+    "4W": 0.1085
+   }
+  },
+  "Manipur": {
+   "fleetMix": {
+    "2W": 0.3068,
+    "3W": 0.6126,
+    "4W": 0.0806
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 4817,
+   "mixEvs": 4817,
+   "allEvs": 4817,
+   "excludedShare": 0.0,
+   "measuredMix": {
+    "2W": 0.3068,
+    "3W": 0.6126,
+    "4W": 0.0806
+   }
+  },
+  "Meghalaya": {
+   "fleetMix": {
+    "2W": 0.2135,
+    "3W": 0.604,
+    "4W": 0.1825
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 3035,
+   "mixEvs": 3035,
+   "allEvs": 3054,
+   "excludedShare": 0.0062,
+   "measuredMix": {
+    "2W": 0.2135,
+    "3W": 0.604,
+    "4W": 0.1825
+   }
+  },
+  "Mizoram": {
+   "fleetMix": {
+    "2W": 0.9914,
+    "3W": 0.0003,
+    "4W": 0.0083
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 3123,
+   "mixEvs": 3123,
+   "allEvs": 3123,
+   "excludedShare": 0.0,
+   "measuredMix": {
+    "2W": 0.9914,
+    "3W": 0.0003,
+    "4W": 0.0083
+   }
+  },
+  "Nagaland": {
+   "fleetMix": {
+    "2W": 0.574,
+    "3W": 0.3497,
+    "4W": 0.0763
+   },
+   "fleetMixSource": "national-fallback",
+   "level": "state",
+   "evs": 128,
+   "mixEvs": 11289473,
+   "allEvs": 128,
+   "excludedShare": 0.0,
+   "measuredMix": {
+    "2W": 0.6094,
+    "3W": 0.0156,
+    "4W": 0.375
+   }
+  },
+  "Odisha": {
+   "fleetMix": {
+    "2W": 0.8643,
+    "3W": 0.0808,
+    "4W": 0.0549
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 382576,
+   "mixEvs": 382576,
+   "allEvs": 383326,
+   "excludedShare": 0.002,
+   "measuredMix": {
+    "2W": 0.8643,
+    "3W": 0.0808,
+    "4W": 0.0549
+   }
+  },
+  "Puducherry": {
+   "fleetMix": {
+    "2W": 0.8938,
+    "3W": 0.0718,
+    "4W": 0.0344
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 21319,
+   "mixEvs": 21319,
+   "allEvs": 21370,
+   "excludedShare": 0.0024,
+   "measuredMix": {
+    "2W": 0.8938,
+    "3W": 0.0718,
+    "4W": 0.0344
+   }
+  },
+  "Punjab": {
+   "fleetMix": {
+    "2W": 0.527,
+    "3W": 0.3981,
+    "4W": 0.0749
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 197648,
+   "mixEvs": 197648,
+   "allEvs": 197698,
+   "excludedShare": 0.0003,
+   "measuredMix": {
+    "2W": 0.527,
+    "3W": 0.3981,
+    "4W": 0.0749
+   }
+  },
+  "Sikkim": {
+   "fleetMix": {
+    "2W": 0.574,
+    "3W": 0.3497,
+    "4W": 0.0763
+   },
+   "fleetMixSource": "national-fallback",
+   "level": "state",
+   "evs": 39,
+   "mixEvs": 11289473,
+   "allEvs": 39,
+   "excludedShare": 0.0,
+   "measuredMix": {
+    "2W": 0.359,
+    "3W": 0.0,
+    "4W": 0.641
+   }
+  },
+  "Telangana": {
+   "fleetMix": {
+    "2W": 0.7621,
+    "3W": 0.0545,
+    "4W": 0.1834
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 403179,
+   "mixEvs": 403179,
+   "allEvs": 404304,
+   "excludedShare": 0.0028,
+   "measuredMix": {
+    "2W": 0.7621,
+    "3W": 0.0545,
+    "4W": 0.1834
+   }
+  },
+  "Tripura": {
+   "fleetMix": {
+    "2W": 0.0439,
+    "3W": 0.9487,
+    "4W": 0.0074
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 47562,
+   "mixEvs": 47562,
+   "allEvs": 47562,
+   "excludedShare": 0.0,
+   "measuredMix": {
+    "2W": 0.0439,
+    "3W": 0.9487,
+    "4W": 0.0074
+   }
+  },
+  "Uttarakhand": {
+   "fleetMix": {
+    "2W": 0.3492,
+    "3W": 0.6067,
+    "4W": 0.0441
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 122845,
+   "mixEvs": 122845,
+   "allEvs": 122905,
+   "excludedShare": 0.0005,
+   "measuredMix": {
+    "2W": 0.3492,
+    "3W": 0.6067,
+    "4W": 0.0441
+   }
+  },
+  "West Bengal": {
+   "fleetMix": {
+    "2W": 0.2959,
+    "3W": 0.6423,
+    "4W": 0.0618
+   },
+   "fleetMixSource": "state",
+   "level": "state",
+   "evs": 377116,
+   "mixEvs": 377116,
+   "allEvs": 377314,
+   "excludedShare": 0.0005,
+   "measuredMix": {
+    "2W": 0.2959,
+    "3W": 0.6423,
+    "4W": 0.0618
+   }
+  }
+ },
+ "rto": {
+  "rtos": 408,
+  "rtosPlaced": 402,
+  "evSharePlaced": 0.9965
+ },
+ "categories": {
+  "2W": [
+   "Two Wheeler"
+  ],
+  "3W": [
+   "Three Wheeler"
+  ],
+  "4W": [
+   "Four Wheeler",
+   "Goods Vehicle"
+  ]
+ },
+ "excludedCategories": [
+  "Bus",
+  "Public Service Vehicle",
+  "Ambulance/Hearses",
+  "Construction Equipment Vehicle",
+  "Special Category Vehicles",
+  "Tractor",
+  "Trailer"
+ ],
+ "minEvs": 200,
+ "source": "Parivahan analytics, Vahan Public Report: Y = RTO (UP, KA, DL, GJ, RJ, TN) or State (other 30), X = Vehicle Category Group, fuel ELECTRIC(BOV) + PURE EV, calendar years 2014-2026, exported 16 Dec 2026"
+}
