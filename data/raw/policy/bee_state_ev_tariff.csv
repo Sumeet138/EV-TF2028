@@ -1,0 +1,37 @@
+state,fixed_charge_rs_per_kw_month,ev_tariff_rs_per_unit,ev_tariff_lt_rs_per_unit,source_url,page
+Andaman & Nicobar,0,10.0,10.0,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Andhra Pradesh,0,6.7,6.7,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Arunachal Pradesh,Not defined,Not defined,,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Assam,"LT: 150, HT: 180","LT: 5.90, HT: 7.40",5.90,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Bihar,0,"LT: 8.87, HT: 8.00",8.87,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Chandigarh,0,"LT: 3.80, HT: 3.60",3.80,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Chhattisgarh,0,5.00,5.00,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Delhi,0,"LT: 4.50, HT: 4.00",4.50,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Goa,0,"LT: 4.70, HT: 4.50",4.70,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Gujarat,"LT: 25/installation/month, HT: 25/kVA/month","LT: 4.10, HT: 4.00",4.10,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Haryana,0,"LT: 6.62, HT: 6.22",6.62,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Himachal Pradesh,0,5.82,5.82,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Jammu & Kashmir,"LT: 100/kW, 11kV: 175/kW, 33kV: 150/kW","LT: 5.1, 11kV: 5, 33kV: 4.9",5.1,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Jharkhand,"Rural: 50/kW, Urban: 100/kW","Rural: 5.80, Urban: 6.15",6.15,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Karnataka,"LT: 70/kW (<50 kW), LT: 170/kW (>50 kW), HT: 200/kVA",5,5,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Kerala,"LT: 90/kW, HT: 270/kVA","LT: 5.50, HT: 6.00",5.50,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Ladakh,"LT: 100/kW, 11kV: 175/kW, 33kV: 150/kW","LT: 5.1, 11kV: 5, 33kV: 4.9",5.1,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Lakshadweep,0,7.8,7.8,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Madhya Pradesh,0,"LT: 6.79, HT: 6.96",6.79,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Maharashtra,"LT: 75/kW, HT: 75/kVA","LT: 6.08, HT: 6.9",6.08,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Manipur,Not defined,Not defined,,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Meghalaya,"LT: 120/kVA, HT: 230/kVA","LT: 9.70, HT: 9.90",9.70,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Mizoram,"LT: 75/kW/month, HT: 75/kVA/month","LT: 8.20/kWh, HT: 8.65/kVAh",8.20,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Nagaland,Not defined,Not defined,,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Odisha,0,5.5,5.5,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Puducherry,0,"HT: 5.33, LT: 5.53",5.53,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Punjab,0,6.28/kVAh,6.28,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Rajasthan,"LT: 40/kVA, HT: 135/kVA",6,6,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Sikkim,"500/month below 45 kW, 150/kVA above 45 kW",5.5,5.5,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Tamil Nadu,"LT: 25-138/kVA, HT: 138/kVA","LT: 6 to 9 (ToD), HT: 6 to 9 (ToD)",,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Telangana,"LT: 50/kW, HT: 100/kVA","LT: 6.00, HT: 5.00-7.00",6.00,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Tripura,50/kW,6.9,6.9,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+DNH and Daman & Diu,0,"LT: 5.10, HT: 4.90",5.10,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Uttar Pradesh,0,"LT: 7.7, HT: 7.3",7.7,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+Uttarakhand,0,6.25,6.25,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
+West Bengal,0,6,6,https://beeindia.gov.in/WriteReadData/RTF1984/annexure-A.pdf,1
